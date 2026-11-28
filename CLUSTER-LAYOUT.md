@@ -21,7 +21,15 @@ Before 2026-09-03 it was spread across the scratch root, mixed with four other p
 │   ├── superseded-20260915-issue17/  empty
 │   └── v1-and-earlier/          l0, stratatrace-v1, agentic-runs    2.8 TB
 ├── repo/          the git clone
-├── data/          symlinks back to the above, plus packs/ and ctfcache/
+├── v4/controlled/ v4 (the controlled tier) archives, one .tar.gz per family, plus
+│                 v4_provenance_batch<n> (each batch's logs and run list). Added 28-11-2026.
+├── agentic-traces/ the agentic OS-noise runs from the laptop, kept apart from the dataset:
+│   ├── agentic-runs/          1_svc_cpu_cap ... 4_io_cap, provenance (6.1 GB). NOT the same
+│   │                          data as attic/v1-and-earlier/agentic-runs (v1 sockshop/trainticket)
+│   └── agentic-runs-phase2/   runs, runs-rev, runs-oh, oh-smoke, osn-export(-rev) (271 GB)
+├── data/          symlinks back to the above, plus packs/ and ctfcache/; also the
+│                 extracted v3 and v4 runs: data/stratatrace-v3/sockshop/<family>/,
+│                 data/stratatrace-v4/controlled/<family>/
 ├── results/       one dir per experiment. The agent matrices are exactly two:
 │                 q2-ss (Sock Shop) and q2-tt (Train Ticket), 360 scored cells each,
 │                 with charts-ss/ charts-tt/ and the two RESULTS-*.md beside them.
