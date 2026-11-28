@@ -33,4 +33,11 @@ to Trillium with `transfer/pull_from_vm.sh` like v3.
 
 - Register each problem's prediction in `fault_catalog.md` before its first run.
 - Check one run per problem and language before the rest.
-- The pilot problems: deadlock, lock_contention, priority_inversion, cpu_starvation, slow_consumer, io_stall.
+- Batch 1 (28-11-2026): deadlock, lock_contention, priority_inversion, cpu_starvation, slow_consumer,
+  io_stall. 28 problem-and-language pairs, 3 fault runs and 1 healthy twin each (`collect_batch.sh`).
+
+## On Trillium
+
+- archives: `/scratch/yuvraj17/stratatrace/v4/controlled/<family>.tar.gz`
+- runs: `/scratch/yuvraj17/stratatrace/data/stratatrace-v4/controlled/<family>/<run>/`
+- each batch's logs and run list: `.../controlled/v4_provenance_batch<n>/`

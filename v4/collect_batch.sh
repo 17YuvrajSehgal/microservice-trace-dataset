@@ -1,8 +1,9 @@
 #!/bin/bash
-# run_pilot.sh - the v4 pilot on the collection VM: every problem and language, 3 fault runs and 1
+# collect_batch.sh - one v4 batch on the collection VM: every problem and language, 3 fault runs and 1
 # healthy twin each. Run 1 of each pair is checked first; a pair whose run 1 is not "confirmed" is
 # skipped (and listed). Ends by shutting the VM down.
-#   setsid nohup bash v4/run_pilot.sh > ~/v4_pilot.log 2>&1 &
+#   PROBLEMS="..." setsid nohup bash v4/collect_batch.sh > ~/v4_batch.log 2>&1 &
+# Batch 1 (28-11-2026) ran this file under its first name, run_pilot.sh, logging to ~/v4_pilot.log.
 cd ~/microservice-trace-dataset && git pull -q --ff-only; git log --oneline -1 | cut -c1-70
 V4=~/microservice-trace-dataset/v4
 bash $V4/lib/setup_vm.sh | grep -v "^$" | tail -3
@@ -23,7 +24,7 @@ for p in ${PROBLEMS:-deadlock lock_contention priority_inversion cpu_starvation 
     echo "$(date -u +%H:%M) $p/$l healthy r1: $(verdict $A/v4_${p}_${l}_healthy_r1)"
   done
 done
-echo "PILOT END $(date -u +%H:%M)"
+echo "BATCH END $(date -u +%H:%M)"
 cut -d, -f6 ~/v4_manifest.csv | sort | uniq -c
 du -sh ~/archive/runs/v4_* 2>/dev/null; df -h / | tail -1
 echo "stopping the VM $(date -u +%H:%M)"; sleep 60; sudo shutdown -h now

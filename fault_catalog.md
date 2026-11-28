@@ -354,7 +354,7 @@ Not collected from the planned batch, decided 28-11-2026 from measurements on th
 - H4 I/O stall: the databases acknowledge a write before it reaches the disk (the same finding as `io_cap`), so freezing the device is not expected to reach any service. Parked with `io_cap`.
 - 2026-11-28, after check run r1 of `code_rate_limit` (the prediction above is kept as written): the 429s were few (27 in the run); the catalogue's stock circuit breaker opened and answered about 4,190 list requests with 500 ("circuit breaker is open"). The family is a rate limit that trips a circuit breaker. Its verification target now counts 429 and 5xx; r1 was deleted and the family re-collected.
 
-### 2026-11-28: v4 (the controlled tier) pilot, registered BEFORE the first collection run
+### 2026-11-28: v4 (the controlled tier) batch 1, registered BEFORE the first collection run
 
 Small programs on the VM's host, one problem each, in C, Go, Java, Python and Node.js (priority inversion: no Node), with the same background noise in every run and a healthy twin for each. Same LTTng kernel profile as v2 and v3. Short smoke runs were made first to check the programs work; they are not part of the dataset.
 
