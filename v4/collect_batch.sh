@@ -25,6 +25,6 @@ for p in ${PROBLEMS:-deadlock lock_contention priority_inversion cpu_starvation 
   done
 done
 echo "BATCH END $(date -u +%H:%M)"
-cut -d, -f6 ~/v4_manifest.csv | sort | uniq -c
+cut -d, -f6 "${V4_MANIFEST:-$HOME/v4_manifest.csv}" | sort | uniq -c
 du -sh ~/archive/runs/v4_* 2>/dev/null; df -h / | tail -1
 echo "stopping the VM $(date -u +%H:%M)"; sleep 60; sudo shutdown -h now
