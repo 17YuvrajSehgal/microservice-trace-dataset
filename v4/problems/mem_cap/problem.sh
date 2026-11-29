@@ -14,7 +14,12 @@ KERNEL_EXTRA="mm_vmscan_* writeback_*"      # reclaim is what this fault is abou
 CG=/sys/fs/cgroup/v4mem
 post_start() {
     sudo mkdir -p $CG && echo max | sudo tee $CG/memory.high > /dev/null && echo "$1" | sudo tee $CG/cgroup.procs > /dev/null
+    # A page already in the cache stays charged to the cgroup that first read it, so the cache is dropped
+    # first (host-wide, before tracing starts). Without this the smoke test (29-11-2026) showed 0 file
+    # pages in the program's cgroup and the limit had nothing to reclaim.
+    echo 1 | sudo tee /proc/sys/vm/drop_caches > /dev/null
     sudo sh -c "echo \$\$ > $CG/cgroup.procs; cat $V4_READ_FILE > /dev/null"     # charge the whole file to the cgroup
+    echo "[v4] file pages charged to $CG: $(awk '/^file /{print int($2/1048576)}' $CG/memory.stat) MB"
 }
 inject_fault() { echo 64M | sudo tee $CG/memory.high > /dev/null; }
 cleanup_fault() { echo max | sudo tee $CG/memory.high > /dev/null; return 0; }

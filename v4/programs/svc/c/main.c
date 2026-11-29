@@ -17,7 +17,7 @@
 
 enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER };
 static atomic_int mode;
-static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1;
+static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
 static atomic_long reqs, errs, calls, accepted, open_conns, nth;
 static pthread_mutex_t lat_m = PTHREAD_MUTEX_INITIALIZER;
@@ -35,7 +35,7 @@ static void *forever(void *a) { for (;;) pause(); }
 
 static void work(void) {
     atomic_fetch_add(&calls, 1);
-    spin_us(100);
+    spin_us(work_us);
     if (read_fd >= 0) { static __thread char b[65536]; pread(read_fd, b, sizeof b, (rand() % (read_size / 65536)) * 65536); }
     switch (atomic_load(&mode)) {
     case SPIN: spin_us(2000); break;
@@ -126,6 +126,7 @@ static int cmp(const void *x, const void *y) { double a = *(double *)x, b = *(do
 int main(void) {
     const char *flag = getenv("V4_FLAG") ? getenv("V4_FLAG") : "/dev/shm/v4_fault";
     if (getenv("V4_PORT")) port = atoi(getenv("V4_PORT"));
+    if (getenv("V4_WORK_US")) work_us = atoi(getenv("V4_WORK_US"));
     if (getenv("V4_BACKLOG")) backlog = atoi(getenv("V4_BACKLOG"));
     churn_env = getenv("V4_CHURN") && atoi(getenv("V4_CHURN"));
     retry_env = getenv("V4_RETRY") && atoi(getenv("V4_RETRY"));

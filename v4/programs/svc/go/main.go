@@ -27,6 +27,7 @@ var big = make([]byte, 1<<20)
 var leaked []*os.File
 var readFile *os.File
 var readSize int64
+var workUs = 100
 
 func env(k string, d int) int {
 	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
@@ -43,7 +44,7 @@ func spin(d time.Duration) {
 
 func work() {
 	atomic.AddInt64(&calls, 1)
-	spin(100 * time.Microsecond)
+	spin(time.Duration(workUs) * time.Microsecond)
 	if readFile != nil {
 		b := make([]byte, 65536)
 		readFile.ReadAt(b, rand.Int63n(readSize/65536)*65536)
@@ -183,6 +184,7 @@ func main() {
 		flag = "/dev/shm/v4_fault"
 	}
 	port := env("V4_PORT", 9100)
+	workUs = env("V4_WORK_US", 100)
 	mode.Store("")
 	if p := os.Getenv("V4_READ_FILE"); p != "" {
 		if f, err := os.Open(p); err == nil {

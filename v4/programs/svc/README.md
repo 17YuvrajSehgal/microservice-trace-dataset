@@ -24,7 +24,7 @@ The fault is the word in the flag file `V4_FLAG` (read every 100 ms; no file = n
 
 Settings from the environment, the same in a family's fault and healthy runs:
 `V4_BACKLOG` (listen backlog, 128), `V4_CHURN=1` (always a new connection per request),
-`V4_RETRY=1` (20 ms timeout and up to 3 retries per request), `V4_READ_FILE` (each request
+`V4_WORK_US` (CPU per request, 100 µs), `V4_RETRY=1` (20 ms timeout and up to 3 retries per request), `V4_READ_FILE` (each request
 also reads 64 KB at a random place in this file).
 
 Faults from outside the program (SYN flood, port scan, slow readers, a real-time hog, CPU and

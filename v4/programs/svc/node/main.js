@@ -7,6 +7,7 @@ const fs = require('fs');
 const FLAG = process.env.V4_FLAG || '/dev/shm/v4_fault';
 const PORT = +(process.env.V4_PORT || 9100);
 const BACKLOG = +(process.env.V4_BACKLOG || 128);
+const WORK_US = +(process.env.V4_WORK_US || 100);
 const CHURN = process.env.V4_CHURN === '1';
 const RETRY = process.env.V4_RETRY === '1';
 const READ = process.env.V4_READ_FILE;
@@ -24,7 +25,7 @@ const readBuf = Buffer.alloc(65536);
 function spinUs(us) { const t0 = now(); while ((now() - t0) * 1000 < us) { } }
 function work(done) {
   c.calls++;
-  spinUs(100);
+  spinUs(WORK_US);
   if (readFd !== null) fs.readSync(readFd, readBuf, 0, 65536, Math.floor(Math.random() * (readSize / 65536)) * 65536);
   if (mode === 'spin_loop') spinUs(2000);
   else if (mode === 'fd_leak' && ++c.nth % 10 === 0) leaked.push(fs.openSync('/etc/passwd', 'r'));

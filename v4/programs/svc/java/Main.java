@@ -15,7 +15,7 @@ public class Main {
     static final byte[] big = new byte[1 << 20];
     static RandomAccessFile readFile;
     static long readSize;
-    static int port;
+    static int port, workUs;
 
     static int env(String k, int d) { try { return Integer.parseInt(System.getenv(k)); } catch (Exception e) { return d; } }
     static void spinUs(long us) { long t0 = System.nanoTime(); while (System.nanoTime() - t0 < us * 1000) { } }
@@ -23,7 +23,7 @@ public class Main {
 
     static void work() throws IOException {
         calls.incrementAndGet();
-        spinUs(100);
+        spinUs(workUs);
         if (readFile != null) {
             byte[] b = new byte[65536];
             synchronized (readFile) { readFile.seek((long) new Random().nextInt((int) (readSize / 65536)) * 65536); readFile.readFully(b); }
@@ -89,6 +89,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
         String flag = System.getenv().getOrDefault("V4_FLAG", "/dev/shm/v4_fault");
         port = env("V4_PORT", 9100);
+        workUs = env("V4_WORK_US", 100);
         String rf = System.getenv("V4_READ_FILE");
         if (rf != null && !rf.isEmpty()) { readFile = new RandomAccessFile(rf, "r"); readSize = readFile.length(); }
         Arrays.fill(big, (byte) 'x');

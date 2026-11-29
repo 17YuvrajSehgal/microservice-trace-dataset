@@ -8,6 +8,7 @@ import time
 FLAG = os.environ.get("V4_FLAG", "/dev/shm/v4_fault")
 PORT = int(os.environ.get("V4_PORT", "9100"))
 BACKLOG = int(os.environ.get("V4_BACKLOG", "128"))
+WORK_US = int(os.environ.get("V4_WORK_US", "100"))
 CHURN = os.environ.get("V4_CHURN") == "1"
 RETRY = os.environ.get("V4_RETRY") == "1"
 READ = os.environ.get("V4_READ_FILE")
@@ -35,7 +36,7 @@ def spin_us(us):
 
 def work():
     add("calls")
-    spin_us(100)
+    spin_us(WORK_US)
     if read_fd is not None:
         os.pread(read_fd, 65536, random.randrange(read_size // 65536) * 65536)
     m = mode
