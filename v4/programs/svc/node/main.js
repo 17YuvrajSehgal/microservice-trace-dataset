@@ -102,6 +102,6 @@ setInterval(() => {
   if (++tick % 10) return;
   lat.sort((a, b) => a - b);
   const p99 = lat.length ? lat[Math.floor(lat.length * 99 / 100)] : 0;
-  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs ? c.calls / c.reqs : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open}`);
+  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open}`);
   lat = []; c.reqs = c.errs = c.calls = c.accepted = 0;
 }, 100);

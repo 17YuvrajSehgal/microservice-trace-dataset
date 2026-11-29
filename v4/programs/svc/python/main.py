@@ -151,4 +151,4 @@ while True:
         r, c, e, a = cnt["reqs"], cnt["calls"], cnt["errs"], cnt["accepted"]
         cnt.update(reqs=0, calls=0, errs=0, accepted=0)
         o = cnt["open"]
-    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / r) if r else 0:.2f} accepted={a} open_conns={o}", flush=True)
+    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o}", flush=True)

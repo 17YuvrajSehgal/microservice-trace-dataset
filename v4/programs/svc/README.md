@@ -8,7 +8,7 @@ readers). Each request costs the server 0.1 ms of CPU.
 Every second the program prints:
 
     stats reqs=<answered> p99_ms=<client latency> errs=<failed> calls=<requests the server got>
-          calls_per_req=<calls/reqs> accepted=<new connections> open_conns=<connections now>
+          calls_per_req=<calls/(reqs+errs): server calls per client request> accepted=<new connections> open_conns=<connections now>
 
 The fault is the word in the flag file `V4_FLAG` (read every 100 ms; no file = no fault):
 

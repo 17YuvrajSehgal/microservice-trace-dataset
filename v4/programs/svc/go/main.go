@@ -228,12 +228,12 @@ func main() {
 		}
 		lat = lat[:0]
 		latMu.Unlock()
-		r, c := atomic.SwapInt64(&reqs, 0), atomic.SwapInt64(&calls, 0)
+		r, c, e := atomic.SwapInt64(&reqs, 0), atomic.SwapInt64(&calls, 0), atomic.SwapInt64(&errs, 0)
 		cpr := 0.0
-		if r > 0 {
-			cpr = float64(c) / float64(r)
+		if r+e > 0 {
+			cpr = float64(c) / float64(r+e)
 		}
 		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d\n",
-			r, p99, atomic.SwapInt64(&errs, 0), c, cpr, atomic.SwapInt64(&accepted, 0), atomic.LoadInt64(&openConns))
+			r, p99, e, c, cpr, atomic.SwapInt64(&accepted, 0), atomic.LoadInt64(&openConns))
 	}
 }

@@ -121,9 +121,9 @@ public class Main {
             if (tick % 10 != 0) continue;
             double p99;
             synchronized (lat) { Collections.sort(lat); p99 = lat.isEmpty() ? 0 : lat.get(lat.size() * 99 / 100); lat.clear(); }
-            long r = reqs.getAndSet(0), c = calls.getAndSet(0);
+            long r = reqs.getAndSet(0), c = calls.getAndSet(0), e = errs.getAndSet(0);
             System.out.printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d%n",
-                    r, p99, errs.getAndSet(0), c, r > 0 ? (double) c / r : 0.0, accepted.getAndSet(0), openConns.get());
+                    r, p99, e, c, r + e > 0 ? (double) c / (r + e) : 0.0, accepted.getAndSet(0), openConns.get());
         }
     }
 }

@@ -150,9 +150,9 @@ int main(void) {
         qsort(lat, nlat, sizeof(double), cmp);
         double p99 = nlat ? lat[nlat * 99 / 100] : 0; nlat = 0;
         pthread_mutex_unlock(&lat_m);
-        long r = atomic_exchange(&reqs, 0), c = atomic_exchange(&calls, 0);
+        long r = atomic_exchange(&reqs, 0), c = atomic_exchange(&calls, 0), e = atomic_exchange(&errs, 0);
         printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld\n",
-               r, p99, atomic_exchange(&errs, 0), c, r ? (double)c / r : 0.0, atomic_exchange(&accepted, 0), atomic_load(&open_conns));
+               r, p99, e, c, r + e ? (double)c / (r + e) : 0.0, atomic_exchange(&accepted, 0), atomic_load(&open_conns));
         fflush(stdout);
     }
 }
