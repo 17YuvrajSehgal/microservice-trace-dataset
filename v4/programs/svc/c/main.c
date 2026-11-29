@@ -39,7 +39,7 @@ static void work(void) {
     if (read_fd >= 0) { static __thread char b[65536]; pread(read_fd, b, sizeof b, (rand() % (read_size / 65536)) * 65536); }
     switch (atomic_load(&mode)) {
     case SPIN: spin_us(2000); break;
-    case FD: if (atomic_fetch_add(&nth, 1) % 10 == 0) open("/etc/hostname", O_RDONLY); break;
+    case FD: if (atomic_fetch_add(&nth, 1) % 10 == 0) open("/etc/passwd", O_RDONLY); break;
     case ZOMBIE: if (atomic_fetch_add(&nth, 1) % 10 == 0 && fork() == 0) _exit(0); break;
     case THREAD: if (atomic_fetch_add(&nth, 1) % 10 == 0) { pthread_t t; pthread_create(&t, NULL, forever, NULL); pthread_detach(t); } break;
     case SLOW_SERVER: usleep(30000); break;

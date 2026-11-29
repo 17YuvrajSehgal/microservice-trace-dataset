@@ -42,7 +42,7 @@ def work():
     if m == "spin_loop":
         spin_us(2000)
     elif m == "fd_leak" and add("nth") % 10 == 0:
-        leaked.append(open("/etc/hostname"))
+        leaked.append(open("/etc/passwd"))
     elif m == "zombie_procs" and add("nth") % 10 == 0:
         if os.fork() == 0:                       # the child exits at once; nobody waits for it
             os._exit(0)

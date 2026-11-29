@@ -2,7 +2,7 @@
 # else changes.
 # Program: the shared svc (v4/programs/svc/README.md).
 CAND="F3 (descriptor leak; v3 code_fd_leak)"
-MECH="every 10th request opens /etc/hostname and keeps it"
+MECH="every 10th request opens /etc/passwd and keeps it"
 REMEDIATION="close every file you open"
 LANGS="c go java python node"
 SHORT=svc

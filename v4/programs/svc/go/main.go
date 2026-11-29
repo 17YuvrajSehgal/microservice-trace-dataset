@@ -53,7 +53,7 @@ func work() {
 		spin(2 * time.Millisecond)
 	case "fd_leak":
 		if atomic.AddInt64(&nth, 1)%10 == 0 {
-			if f, err := os.Open("/etc/hostname"); err == nil {
+			if f, err := os.Open("/etc/passwd"); err == nil {
 				latMu.Lock()
 				leaked = append(leaked, f)
 				latMu.Unlock()

@@ -27,7 +27,7 @@ function work(done) {
   spinUs(100);
   if (readFd !== null) fs.readSync(readFd, readBuf, 0, 65536, Math.floor(Math.random() * (readSize / 65536)) * 65536);
   if (mode === 'spin_loop') spinUs(2000);
-  else if (mode === 'fd_leak' && ++c.nth % 10 === 0) leaked.push(fs.openSync('/etc/hostname', 'r'));
+  else if (mode === 'fd_leak' && ++c.nth % 10 === 0) leaked.push(fs.openSync('/etc/passwd', 'r'));
   if (mode === 'slow_server') setTimeout(done, 30); else done();
 }
 

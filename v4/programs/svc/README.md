@@ -15,7 +15,7 @@ The fault is the word in the flag file `V4_FLAG` (read every 100 ms; no file = n
 | word | what changes |
 |---|---|
 | `spin_loop` | every request spins 2 ms more on the CPU |
-| `fd_leak` | every 10th request opens `/etc/hostname` and never closes it |
+| `fd_leak` | every 10th request opens `/etc/passwd` and never closes it |
 | `zombie_procs` | every 10th request starts a child that exits at once and is never waited for |
 | `thread_leak` | every 10th request starts a thread that waits forever |
 | `conn_churn` | the client opens a new connection for every request (no keep-alive) |

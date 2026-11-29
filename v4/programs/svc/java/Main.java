@@ -30,7 +30,7 @@ public class Main {
         }
         switch (mode) {
             case "spin_loop": spinUs(2000); break;
-            case "fd_leak": if (nth.getAndIncrement() % 10 == 0) leaked.add(new FileInputStream("/etc/hostname")); break;
+            case "fd_leak": if (nth.getAndIncrement() % 10 == 0) leaked.add(new FileInputStream("/etc/passwd")); break;
             case "thread_leak":
                 if (nth.getAndIncrement() % 10 == 0) { Thread t = new Thread(() -> sleepMs(Long.MAX_VALUE)); t.setDaemon(true); t.start(); }
                 break;
