@@ -8,7 +8,9 @@ REMEDIATION="stop the real-time task or give it its own CPU"
 LANGS="c go java python node"
 SHORT=svc
 PROGRAM=svc
-KPI=reqs; KPI_DIR=down; KPI_FACTOR=2
+# Second smoke test: the starved program printed only 5-6 stats lines in 40 s, so its own per-line
+# counts say little. The check is the program's CPU, read from outside by the sampler.
+KPI=m:cpu_cores; KPI_DIR=down; KPI_FACTOR=3
 # CHANGED AFTER THE SMOKE TEST (29-11-2026): this kernel (7.0) has the "fair server": normal tasks get
 # 50 ms in every second even beside a real-time task that never sleeps. The service needed about 5%
 # of a CPU, fitted in that budget, and nothing changed (C, Go, Java and Python; only Node, all on one

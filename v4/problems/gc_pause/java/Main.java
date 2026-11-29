@@ -30,10 +30,11 @@ public class Main {
             for (int k = 0; k < 16; k++) sink = new byte[4096];        // 64 KB of garbage per ms
             if (i % 100 == 0) {
                 boolean fault = Files.exists(Paths.get(flag));
-                if (fault && live.size() < target) for (int k = 0; k < 10 && live.size() < target; k++) live.add(new byte[1 << 20]);
-                else if (fault) for (int k = 0; k < 10; k++) live.set(rnd.nextInt(live.size()), new byte[1 << 20]);   // the live set keeps changing
+                // 256 KB pieces, 4 per MB: a 1 MB array is a "humongous" object for G1 and takes twice its size
+                if (fault && live.size() < target * 4) for (int k = 0; k < 40 && live.size() < target * 4; k++) live.add(new byte[1 << 18]);
+                else if (fault) for (int k = 0; k < 40; k++) live.set(rnd.nextInt(live.size()), new byte[1 << 18]);   // the live set keeps changing
                 if (!fault && !live.isEmpty()) live.clear();
-                liveMb = live.size();
+                liveMb = live.size() / 4;
             }
             if (System.nanoTime() >= report) {
                 System.out.printf("stats pause_max_ms=%.3f live_mb=%d%n", tickMaxNs / 1e6, liveMb);

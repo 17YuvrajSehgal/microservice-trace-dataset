@@ -14,9 +14,11 @@ REMEDIATION="give the heap room above the live set (or shrink the live set); tun
 LANGS="java go node"
 SHORT=gcpause
 export JAVA_OPTS="-Xms256m -Xmx256m" NODE_ARGS="--max-old-space-size=256" GOMEMLIMIT=200MiB GOGC=off
-export LIVE_MB_java=150 LIVE_MB_go=150 LIVE_MB_node=190
+export LIVE_MB_java=150 LIVE_MB_go=180 LIVE_MB_node=190
 KPI=pause_max_ms; KPI_DIR=up; KPI_FACTOR=3
 # CHANGED AFTER THE SMOKE TEST (29-11-2026): Java 190 MB ran out of memory; a live set that did not
 # change cost Go and Node nothing (pauses 1.1 and 0.6 ms with and without). Go's collector runs beside
 # the program instead of stopping it, so Go is checked on the program's CPU (the collector's work).
+# Second smoke test: Java still ran out of memory (its 1 MB pieces are 'humongous' for G1: now 256 KB),
+# and Go's CPU rose only 1.7 times with 150 of 200 MB live: now 180.
 KPI_go=m:cpu_cores; KPI_DIR_go=up; KPI_FACTOR_go=2
