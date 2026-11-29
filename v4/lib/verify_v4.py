@@ -35,7 +35,7 @@ def rows():
                 pass
         return
     for line in open(f"{run}/logs/program.log", errors="replace"):
-        m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S* .*" + re.escape(kpi) + r"=([-0-9.]+)", line)
+        m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S* .*\b" + re.escape(kpi) + r"=([-0-9.]+)", line)
         if m:
             yield datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S"), float(m.group(2))
 
