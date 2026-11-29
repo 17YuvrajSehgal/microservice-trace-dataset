@@ -47,7 +47,7 @@ BUILD="$V4/build/${PROGRAM:-$PROBLEM}/$LANG_"     # several problems can share o
 export V4_CMD="${PIN:+taskset -c $PIN }$CMD"     # crash_loop restarts the program with this command
 cd "$BUILD" || { echo "not built: $BUILD"; exit 1; }
 # shellcheck disable=SC2086
-setsid bash -c "exec ${PIN:+taskset -c $PIN }$CMD" > >(python3 -u "$V4/lib/stamp.py" > "$OUT/logs/program.log") 2>&1 &
+setsid bash -c "${ULIMIT_N:+ulimit -n $ULIMIT_N; }exec ${PIN:+taskset -c $PIN }$CMD" > >(python3 -u "$V4/lib/stamp.py" > "$OUT/logs/program.log") 2>&1 &
 PID=$!
 cd - > /dev/null
 sleep 2
