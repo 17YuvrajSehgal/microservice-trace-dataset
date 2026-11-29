@@ -19,6 +19,7 @@ setInterval(() => {
   if (++i % 100 === 0) {
     const fault = fs.existsSync(flag);
     for (let k = 0; fault && k < 10 && live.length < target; k++) live.push(new Array(131072).fill(1.5));   // about 1 MB each
+    for (let k = 0; fault && live.length >= target && k < 10; k++) live[Math.floor(Math.random() * live.length)] = new Array(131072).fill(1.5);   // the live set keeps changing
     if (!fault && live.length) live = [];
   }
 }, 1);

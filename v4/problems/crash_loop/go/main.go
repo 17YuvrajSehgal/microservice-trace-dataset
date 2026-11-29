@@ -19,8 +19,12 @@ func main() {
 			os.Exit(1)
 		}
 		fmt.Printf("worker %d: up\n", os.Getpid())
-		for {
+		for { // the worker re-reads its configuration every 100 ms
 			time.Sleep(100 * time.Millisecond)
+			if _, err := os.Stat(flag); err == nil {
+				fmt.Fprintf(os.Stderr, "worker %d: fatal: bad configuration after reload, exiting\n", os.Getpid())
+				os.Exit(1)
+			}
 		}
 	}
 	cmd := os.Getenv("V4_CMD")

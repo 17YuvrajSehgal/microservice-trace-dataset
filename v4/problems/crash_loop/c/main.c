@@ -10,7 +10,10 @@
 static void worker(const char *flag) {
     if (access(flag, F_OK) == 0) { fprintf(stderr, "worker %d: fatal: bad configuration, exiting\n", getpid()); exit(1); }
     printf("worker %d: up\n", getpid()); fflush(stdout);
-    for (volatile long i = 0;; i++) { usleep(100000); }
+    for (;;) {                       // the worker re-reads its configuration every 100 ms
+        usleep(100000);
+        if (access(flag, F_OK) == 0) { fprintf(stderr, "worker %d: fatal: bad configuration after reload, exiting\n", getpid()); exit(1); }
+    }
 }
 
 int main(void) {

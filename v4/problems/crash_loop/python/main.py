@@ -10,8 +10,11 @@ if os.environ.get("V4_ROLE") == "worker":
         print(f"worker {os.getpid()}: fatal: bad configuration, exiting", file=sys.stderr, flush=True)
         sys.exit(1)
     print(f"worker {os.getpid()}: up", flush=True)
-    while True:
+    while True:                      # the worker re-reads its configuration every 100 ms
         time.sleep(0.1)
+        if os.path.exists(flag):
+            print(f"worker {os.getpid()}: fatal: bad configuration after reload, exiting", file=sys.stderr, flush=True)
+            sys.exit(1)
 
 cmd = os.environ.get("V4_CMD", "python3 -u main.py")
 env = dict(os.environ, V4_ROLE="worker")

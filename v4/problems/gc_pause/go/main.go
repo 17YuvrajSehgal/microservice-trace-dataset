@@ -56,6 +56,13 @@ func main() {
 				}
 				live = append(live, b)
 			}
+			for k := 0; fault && len(live) >= target && k < 10; k++ { // the live set keeps changing
+				b := make([]byte, 1<<20)
+				for j := range b {
+					b[j] = 1
+				}
+				live[(i/100+k*7)%len(live)] = b
+			}
 			if !fault && len(live) > 0 {
 				live = nil
 			}

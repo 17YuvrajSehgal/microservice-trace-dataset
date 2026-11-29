@@ -24,12 +24,14 @@ public class Main {
         ticker.start();
         ArrayList<byte[]> live = new ArrayList<>();
         Object sink = null;
+        java.util.Random rnd = new java.util.Random(1);
         long report = System.nanoTime() + 1_000_000_000L;
         for (int i = 0;; i++) {
             for (int k = 0; k < 16; k++) sink = new byte[4096];        // 64 KB of garbage per ms
             if (i % 100 == 0) {
                 boolean fault = Files.exists(Paths.get(flag));
                 if (fault && live.size() < target) for (int k = 0; k < 10 && live.size() < target; k++) live.add(new byte[1 << 20]);
+                else if (fault) for (int k = 0; k < 10; k++) live.set(rnd.nextInt(live.size()), new byte[1 << 20]);   // the live set keeps changing
                 if (!fault && !live.isEmpty()) live.clear();
                 liveMb = live.size();
             }

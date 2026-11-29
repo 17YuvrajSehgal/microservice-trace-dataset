@@ -10,7 +10,10 @@ public class Main {
                 System.exit(1);
             }
             System.out.println("worker " + ProcessHandle.current().pid() + ": up");
-            for (;;) Thread.sleep(100);
+            for (;;) {                       // the worker re-reads its configuration every 100 ms
+                Thread.sleep(100);
+                if (Files.exists(Paths.get(flag))) { System.err.println("worker " + ProcessHandle.current().pid() + ": fatal: bad configuration after reload, exiting"); System.exit(1); }
+            }
         }
         String cmd = System.getenv().getOrDefault("V4_CMD", "java -cp . Main");
         long restarts = 0, report = System.nanoTime() + 1_000_000_000L, restartAt = 0;

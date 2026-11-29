@@ -8,7 +8,9 @@ if (process.env.V4_ROLE === 'worker') {
     process.exit(1);
   }
   console.log(`worker ${process.pid}: up`);
-  setInterval(() => {}, 100);
+  setInterval(() => {                 // the worker re-reads its configuration every 100 ms
+    if (fs.existsSync(flag)) { console.error(`worker ${process.pid}: fatal: bad configuration after reload, exiting`); process.exit(1); }
+  }, 100);
 } else {
   const cmd = process.env.V4_CMD || 'node main.js';
   let restarts = 0, up = 0;
