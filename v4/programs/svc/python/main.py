@@ -1,0 +1,153 @@
+# svc (Python, a thread per connection). See ../README.md.
+import os
+import random
+import socket
+import threading
+import time
+
+FLAG = os.environ.get("V4_FLAG", "/dev/shm/v4_fault")
+PORT = int(os.environ.get("V4_PORT", "9100"))
+BACKLOG = int(os.environ.get("V4_BACKLOG", "128"))
+CHURN = os.environ.get("V4_CHURN") == "1"
+RETRY = os.environ.get("V4_RETRY") == "1"
+READ = os.environ.get("V4_READ_FILE")
+read_fd = os.open(READ, os.O_RDONLY) if READ else None
+read_size = os.lseek(read_fd, 0, os.SEEK_END) if read_fd is not None else 0
+BIG = b"x" * (1 << 20)
+mode = ""
+lock = threading.Lock()
+cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0}
+lat = []
+leaked = []
+
+
+def add(k, n=1):
+    with lock:
+        cnt[k] += n
+        return cnt[k]
+
+
+def spin_us(us):
+    t0 = time.perf_counter()
+    while time.perf_counter() - t0 < us / 1e6:
+        pass
+
+
+def work():
+    add("calls")
+    spin_us(100)
+    if read_fd is not None:
+        os.pread(read_fd, 65536, random.randrange(read_size // 65536) * 65536)
+    m = mode
+    if m == "spin_loop":
+        spin_us(2000)
+    elif m == "fd_leak" and add("nth") % 10 == 0:
+        leaked.append(open("/etc/hostname"))
+    elif m == "zombie_procs" and add("nth") % 10 == 0:
+        if os.fork() == 0:                       # the child exits at once; nobody waits for it
+            os._exit(0)
+    elif m == "thread_leak" and add("nth") % 10 == 0:
+        threading.Thread(target=threading.Event().wait, daemon=True).start()
+    elif m == "slow_server":
+        time.sleep(0.03)
+
+
+def conn(s):
+    add("open")
+    try:
+        f = s.makefile("rb")
+        for line in f:
+            if line.startswith(b"R"):
+                try:
+                    n = int(line[1:])
+                except ValueError:
+                    n = 1024
+                n = n if 0 < n <= len(BIG) else 1024
+                work()
+                s.sendall(BIG[:n])
+            elif line.startswith(b"GET"):
+                s.sendall(BIG)
+    except OSError:
+        pass
+    finally:
+        s.close()
+        add("open", -1)
+
+
+def acceptor():
+    ls = socket.socket()
+    ls.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    ls.bind(("0.0.0.0", PORT))
+    ls.listen(BACKLOG)
+    while True:
+        s, _ = ls.accept()
+        add("accepted")
+        if mode == "slow_accept":
+            time.sleep(0.02)
+        threading.Thread(target=conn, args=(s,), daemon=True).start()
+
+
+def client():
+    c = None
+    nxt = time.monotonic()
+    while True:
+        nxt += 0.01
+        d = nxt - time.monotonic()
+        if d > 0:
+            time.sleep(d)
+        else:
+            nxt = time.monotonic()
+        t0 = time.monotonic()
+        ok = False
+        for _ in range(4 if RETRY else 1):
+            try:
+                if c is None:
+                    c = socket.create_connection(("127.0.0.1", PORT), timeout=3)
+                c.settimeout(0.02 if RETRY else 3)
+                c.sendall(b"R 1024\n")
+                got = 0
+                while got < 1024:
+                    b = c.recv(1024 - got)
+                    if not b:
+                        raise OSError("closed")
+                    got += len(b)
+                ok = True
+                break
+            except OSError:
+                if c:
+                    c.close()
+                c = None
+        if (CHURN or mode == "conn_churn") and c:
+            c.close()
+            c = None
+        if not ok:
+            add("errs")
+            continue
+        add("reqs")
+        with lock:
+            lat.append((time.monotonic() - t0) * 1e3)
+
+
+threading.Thread(target=acceptor, daemon=True).start()
+time.sleep(0.3)
+for _ in range(4):
+    threading.Thread(target=client, daemon=True).start()
+tick = 0
+while True:
+    time.sleep(0.1)
+    tick += 1
+    try:
+        with open(FLAG) as f:
+            mode = f.read().strip()
+    except OSError:
+        mode = ""
+    if tick % 10:
+        continue
+    with lock:
+        lat.sort()
+        p99 = lat[len(lat) * 99 // 100] if lat else 0.0
+        lat.clear()
+        r, c, e, a = cnt["reqs"], cnt["calls"], cnt["errs"], cnt["accepted"]
+        cnt.update(reqs=0, calls=0, errs=0, accepted=0)
+        o = cnt["open"]
+    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / r) if r else 0:.2f} accepted={a} open_conns={o}", flush=True)

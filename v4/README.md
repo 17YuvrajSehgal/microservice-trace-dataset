@@ -36,6 +36,12 @@ to Trillium with `transfer/pull_from_vm.sh` like v3.
 - Batch 1 (28-11-2026): deadlock, lock_contention, priority_inversion, cpu_starvation, slow_consumer,
   io_stall. 28 problem-and-language pairs, 3 fault runs and 1 healthy twin each (`collect_batch.sh`).
 
+- Batch 2: 17 more families. Thirteen run one shared program, `programs/svc` (a small TCP service
+  and its own client; the fault is a word in the flag file, or comes from outside): fd_leak,
+  zombie_procs, thread_leak, spin_loop, conn_churn, slow_reader, syn_flood, port_scan, rt_hog,
+  cpu_cap, mem_cap, retry_storm, listen_overflow. Four have their own programs: fsync_storm,
+  crash_loop, gc_pause (Java, Go, Node) and db_deadlock (PostgreSQL; C and Python clients).
+
 ## On Trillium
 
 - archives: `/scratch/yuvraj17/stratatrace/v4/controlled/<family>.tar.gz`

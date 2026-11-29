@@ -1,0 +1,20 @@
+# mem_cap - every request also reads 64 KB at a random place in a 512 MB file, so the file sits in the page
+# cache, charged to the program's cgroup (/sys/fs/cgroup/v4mem). With the fault on, the cgroup's
+# memory.high is set to 64 MB: the kernel keeps reclaiming the cache and the reads go to the disk.
+# Program: the shared svc (v4/programs/svc/README.md).
+CAND="(v2 svc_mem_cap, v4 controlled tier)"
+MECH="cgroup memory.high 64M on a program that reads a 512 MB file at random"
+REMEDIATION="raise the memory limit, or shrink the working set"
+LANGS="c go java python node"
+SHORT=svc
+PROGRAM=svc
+KPI=p99_ms; KPI_DIR=up; KPI_FACTOR=3
+export V4_READ_FILE=/var/tmp/v4mem.bin
+KERNEL_EXTRA="mm_vmscan_* writeback_*"      # reclaim is what this fault is about
+CG=/sys/fs/cgroup/v4mem
+post_start() {
+    sudo mkdir -p $CG && echo max | sudo tee $CG/memory.high > /dev/null && echo "$1" | sudo tee $CG/cgroup.procs > /dev/null
+    sudo sh -c "echo \$\$ > $CG/cgroup.procs; cat $V4_READ_FILE > /dev/null"     # charge the whole file to the cgroup
+}
+inject_fault() { echo 64M | sudo tee $CG/memory.high > /dev/null; }
+cleanup_fault() { echo max | sudo tee $CG/memory.high > /dev/null; return 0; }

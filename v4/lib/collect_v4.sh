@@ -43,7 +43,9 @@ bash "$V4/lib/noise.sh" start "$OUT/logs"
 CMD="$(program_cmd "$LANG_")"
 PIN="${PIN_CPU:-}"
 log "program: ${PIN:+taskset -c $PIN }$CMD"
-cd "$V4/build/$PROBLEM/$LANG_" || { echo "not built: $V4/build/$PROBLEM/$LANG_"; exit 1; }
+BUILD="$V4/build/${PROGRAM:-$PROBLEM}/$LANG_"     # several problems can share one program (PROGRAM=svc)
+export V4_CMD="${PIN:+taskset -c $PIN }$CMD"     # crash_loop restarts the program with this command
+cd "$BUILD" || { echo "not built: $BUILD"; exit 1; }
 # shellcheck disable=SC2086
 setsid bash -c "exec ${PIN:+taskset -c $PIN }$CMD" > >(python3 -u "$V4/lib/stamp.py" > "$OUT/logs/program.log") 2>&1 &
 PID=$!
@@ -59,7 +61,7 @@ sleep "$SETTLE_S"
 sudo lttng create "$RUN" --output="$OUT/kernel" > /dev/null
 sudo lttng enable-channel -k channel0 --subbuf-size="${KERNEL_SUBBUF_SIZE:-8M}" --num-subbuf="${KERNEL_NUM_SUBBUF:-32}" > /dev/null
 sudo lttng enable-event -k --syscall --all --channel channel0 > /dev/null 2>&1 || true
-for grp in sched_* block_* net_* netif_* napi_* skb_* sock_* tcp_* udp_* irq_* softirq_* power_*; do
+for grp in sched_* block_* net_* netif_* napi_* skb_* sock_* tcp_* udp_* irq_* softirq_* power_* ${KERNEL_EXTRA:-}; do
     sudo lttng enable-event -k "$grp" --channel channel0 > /dev/null 2>&1 || true
 done
 sudo lttng add-context --kernel --channel channel0 --type=pid --type=tid --type=procname > /dev/null 2>&1 || true
@@ -75,7 +77,7 @@ log "tracing from $TRACE_START ($MODE)"
 sleep "$BASELINE_S"
 FAULT_START=$(utc)
 if [[ "$MODE" == fault ]]; then
-    if declare -F inject_fault > /dev/null; then inject_fault "$PID" "$OUT"; else touch "$V4_FLAG"; fi
+    if declare -F inject_fault > /dev/null; then inject_fault "$PID" "$OUT"; else echo "${FAULT_MODE:-on}" > "$V4_FLAG"; fi
     log "fault ON at $FAULT_START"
 fi
 sleep "$FAULT_S"
@@ -105,7 +107,7 @@ python3 - "$OUT/ground_truth.json" <<PY
 import json, sys
 json.dump({"fault": {"family": "$FAM", "name": "$PROBLEM", "language": "$LANG_", "mode": "$MODE",
                      "candidate": "$CAND", "mechanism": """$MECH""", "target_process": "$(program_comm "$LANG_")",
-                     "pid": $PID, "pinned_cpu": "${PIN:-${ROLE_CPU:-none}}",
+                     "fault_mode": "${FAULT_MODE:-external}", "pid": $PID, "pinned_cpu": "${PIN:-${ROLE_CPU:-none}}",
                      "injection_start_utc": "$FAULT_START", "injection_end_utc": "$FAULT_END",
                      "note": "in a healthy run nothing was switched on; the times mark the same windows"},
            "remediation": {"action": """$REMEDIATION"""}, "trace": {"start_utc": "$TRACE_START", "end_utc": "$TRACE_END"},

@@ -6,7 +6,8 @@
 #
 # Each v4 program prints one line per second with key=value pairs. The KPI's median over the
 # last 40 s before the injection is compared with its median from 20 s after the injection to the
-# end of the fault window (or their 90th percentiles, for a fault that hits only some seconds:
+# end of the fault window. A KPI written "m:<column>" is read from metrics.csv (the sampler) instead
+# (or their 90th percentiles, for a fault that hits only some seconds:
 # io_stall freezes 2 s in every 6 s, so most seconds look normal). A fault run is "confirmed" when the KPI moved by FACTOR in the expected
 # direction; a healthy run is "quiet" when it did not. Anything else is "unconfirmed" or "moved".
 import datetime
@@ -21,12 +22,25 @@ gt = json.load(open(f"{run}/ground_truth.json"))["fault"]
 a = datetime.datetime.strptime(gt["injection_start_utc"], "%Y-%m-%dT%H:%M:%SZ")
 b = datetime.datetime.strptime(gt["injection_end_utc"], "%Y-%m-%dT%H:%M:%SZ")
 before, during = [], []
-for line in open(f"{run}/logs/program.log", errors="replace"):
-    m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S* .*\b" + re.escape(kpi) + r"=([-0-9.]+)", line)
-    if not m:
-        continue
-    t = datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S")
-    v = float(m.group(2))
+
+
+def rows():
+    """(time, value) pairs of the KPI, from the program's stats lines or from the sampler."""
+    if kpi.startswith("m:"):
+        import csv
+        for r in csv.DictReader(open(f"{run}/metrics.csv")):
+            try:
+                yield datetime.datetime.strptime(r["utc"], "%Y-%m-%dT%H:%M:%SZ"), float(r[kpi[2:]])
+            except (KeyError, ValueError):
+                pass
+        return
+    for line in open(f"{run}/logs/program.log", errors="replace"):
+        m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S* .*" + re.escape(kpi) + r"=([-0-9.]+)", line)
+        if m:
+            yield datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S"), float(m.group(2))
+
+
+for t, v in rows():
     if -40 <= (t - a).total_seconds() < 0:
         before.append(v)
     elif 20 <= (t - a).total_seconds() and t < b:

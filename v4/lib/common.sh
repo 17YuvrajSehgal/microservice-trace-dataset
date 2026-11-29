@@ -5,9 +5,9 @@ program_cmd() {
     case "$1" in
         c)      echo "./${SHORT}_c" ;;
         go)     echo "./${SHORT}_go" ;;
-        java)   echo "java -Xss512k -cp . Main" ;;
+        java)   echo "java ${JAVA_OPTS:-} -Xss512k -cp . Main" ;;
         python) echo "python3 -u main.py" ;;
-        node)   echo "node main.js" ;;
+        node)   echo "node ${NODE_ARGS:-} main.js" ;;
     esac
 }
 program_comm() {

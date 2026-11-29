@@ -367,3 +367,27 @@ Small programs on the VM's host, one problem each, in C, Go, Java, Python and No
 | `v4_slow_consumer` | producer 500 items/s; consumer 1 ms per item, 3 ms sleeping with the fault | metrics, kernel | the consumer thread sleeping 3 ms per item while the producer keeps its pace; the program's memory growing | Node runs both on one thread (timers); the others use two threads and a queue |
 | `v4_io_stall` | 4 KB write + fsync every 5 ms on /mnt/v4io; the file system frozen 2 s in every 6 s | kernel | the writer blocked for about 2 s inside write or fsync, no block I/O for that device meanwhile, then a burst | Node blocks its event loop (synchronous calls); the others block one thread |
 - 2026-11-28, after the smoke runs (before any collection run; the predictions above are kept as written): `v4_priority_inversion` has no Python program. In two smoke runs no inversion formed under Python's interpreter lock (the high thread's longest wait stayed at 0.005-0.006 ms with the fault on), so the prediction "Python's GIL makes every thread wait for the same lock" was wrong in that form. `v4_lock_contention` in Python is checked on the work done, not on the lock wait: the waiting moves to the interpreter lock. `v4_io_stall` is checked on the 90th percentile of the per-second write times, because only 1 second in 6 holds a frozen write.
+
+### 2026-11-29: v4 batch 2, 17 families, registered BEFORE the first collection run
+
+All in C, Go, Java, Python and Node unless the languages are named. "svc" is the shared service program (`v4/programs/svc`). The checks are written in each `problem.sh`.
+
+| family | mechanism | predicted best modality | predicted kernel signal | expected differences between languages |
+|---|---|---|---|---|
+| `v4_fd_leak` | svc: every 10th request opens a file and keeps it | kernel, metrics | openat with no close, the process's descriptor count climbing | none |
+| `v4_zombie_procs` (C, Go, Python) | svc: every 10th request starts a child, never waited for | kernel | fork/exit of children with no free (no wait) | Java and Node cannot make zombies (their runtimes reap); left out |
+| `v4_thread_leak` (C, Go, Java, Python) | svc: every 10th request starts a thread that blocks forever | kernel, metrics | thread creations with no exits, thread count climbing | Node left out (worker threads cost too much memory) |
+| `v4_spin_loop` | svc: every request spins 2 ms more | kernel | long CPU runs with no system call in the request threads | Node: the single thread stops, so the client stalls too |
+| `v4_conn_churn` | svc: the client opens a new connection per request | kernel | one handshake and one close per request where there were none | none |
+| `v4_slow_reader` | 200 outside clients read a 1 MB answer at 256 bytes/s | kernel | zero-window advertisements, the server's sends stalled | Node buffers the answers in memory instead of blocking a thread |
+| `v4_syn_flood` | 10,000 SYN/s to port 9100 from an unused address (namespace v4ns) | kernel, metrics | attempts that are never completed; SYN cookies sent | none (the program is unchanged) |
+| `v4_port_scan` | a scanner tries all ports of 127.0.0.1, 1,000 per second | kernel | many refused connects from one source to many ports | none |
+| `v4_rt_hog` | the program on CPU 9; a SCHED_FIFO 50 loop on CPU 9 | kernel | one CPU held by a real-time task, the program's threads waiting runnable | none |
+| `v4_cpu_cap` | cgroup cpu.max 5 ms per 100 ms on the program | kernel | the program waiting runnable in a fixed rhythm while CPUs are idle | none |
+| `v4_mem_cap` | cgroup memory.high 64 MB on a program that reads a 512 MB file at random | kernel, metrics | reclaim (mm_vmscan) in the program's cgroup, reads going to the disk | none |
+| `v4_retry_storm` | svc client: 20 ms timeout and 3 retries; with the fault the server needs 30 ms | kernel, metrics | calls per request up to 4 times, connections reset by the client, and slower answers | none |
+| `v4_listen_overflow` | svc: backlog 8, a new connection per request; with the fault the server waits 20 ms after each accept | kernel | SYNs dropped at the listener and sent again after 1 s | Node's wait blocks its whole loop |
+| `v4_fsync_storm` | 500 records/s; fsync once a second normally, after every record with the fault | kernel | fdatasync 500 times a second, the writer blocked in it, many small block writes | none |
+| `v4_crash_loop` | a supervisor restarts its worker; with the fault the worker exits at start | kernel, logs | exec and exit of the same program about 10 times a second | Java restarts far fewer times (each start is a JVM) |
+| `v4_gc_pause` (Java, Go, Node) | 64 MB/s of garbage; with the fault a live set near the heap limit | kernel, metrics | GC threads busy; in Java and Node all program threads stopped together | Go's collector is concurrent: little stopping, much more GC CPU |
+| `v4_db_deadlock` (C, Python) | 8 workers update rows 1 then 2; with the fault 4 of them update 2 then 1 | logs, kernel | PostgreSQL backends waiting on each other for 1 s, then one aborted | little: the deadlock is in the database |
