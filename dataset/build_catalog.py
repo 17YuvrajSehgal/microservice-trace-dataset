@@ -5,7 +5,8 @@
 
 data_root is /scratch/yuvraj17/stratatrace/data on Trillium. problems.csv maps every old folder
 name (v2:svc_cpu_cap ...) to one canonical problem; a folder it does not name stops the build.
-The new run id is <problem>__<environment>__<setting>__<mode>__r<n>; if two runs would get the
+The new run id is <recipe>__<environment>__<setting>__<mode>__r<n>, where <recipe> is the script
+that collected the run (so v4's fd_leak and v3's code_fd_leak stay told apart under one problem); if two runs would get the
 same id (a merged problem collected twice in one environment) the campaign is appended and the
 pair is reported.
 """
@@ -91,6 +92,9 @@ for ver, app, rel in TREES:
                 verdict, target = ver_j.get("verification_status", "n/a" if mode == "normal" else ""), f.get("target_service", "")
                 loss = event_loss(run)
             problem = "" if mode == "normal" else problems.get(old)
+            recipe = old.split(":")[1]   # the run id starts with the name of the script that collected it
+            recipe_path = (f"v4/problems/{recipe}/" if ver == "v4" else
+                           "" if mode == "normal" else f"microservice-lttng-data-collection-scripts/faults/{recipe}.sh")
             if problem is None:
                 unmapped[old] += 1
                 continue
@@ -111,7 +115,8 @@ for ver, app, rel in TREES:
             has = lambda d: os.path.isdir(os.path.join(run, d)) and bool(os.listdir(os.path.join(run, d)))
             metrics = "prometheus" if os.path.exists(run + "_metrics") else ("proc_sampler" if os.path.exists(os.path.join(run, "metrics.csv")) else "none")
             rows.append({
-                "run_id": f"{problem or 'normal'}__{env}__{setting}__{mode}__r{m['rep']}",
+                "run_id": f"{recipe}__{env}__{setting}__{mode}__r{m['rep']}",
+                "recipe_path": recipe_path,
                 "problem": problem, "category": cat.get(problem, ""), "environment": env, "language": lang,
                 "setting": setting, "mode": mode, "repeat": int(m["rep"]), "campaign": campaign,
                 "old_family": old, "old_path": os.path.relpath(run, ROOT), "fault_name": f.get("name", ""),
