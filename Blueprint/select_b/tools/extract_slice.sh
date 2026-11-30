@@ -42,7 +42,10 @@ events="${6:-sched_switch|sched_waking|sched_wakeup}"
 # resolve the day from the trace itself - the same source idx_summary reads - so the slice
 # still cuts instead of failing on a bad date.
 trace_day="$(python3 "$here/idx_summary.py" "$trace" 2>/dev/null | awk '/^date \(UTC\)/{print $4}')"
-if [ -n "$trace_day" ] && [ "$day" != "$trace_day" ]; then
+# A trace may cross midnight: the day after its start date is a valid date too (fixed 30-11-2026;
+# before, a slice after midnight was moved to the start date and came back empty).
+next_day="$(date -u -d "$trace_day UTC + 1 day" +%Y-%m-%d 2>/dev/null || true)"
+if [ -n "$trace_day" ] && [ "$day" != "$trace_day" ] && [ "$day" != "$next_day" ]; then
   # malformed OR simply wrong (a guessed date slices an empty window and reads as "no data")
   echo "note: date '$day' is not the trace's own date; using $trace_day" >&2
   day="$trace_day"
