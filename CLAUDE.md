@@ -116,6 +116,11 @@ applies to chat replies AND to any document/report written for the user.
 
 ## Cluster paths (as of 2026-09-03)
 
+**Since 30-11-2026 all runs (v2, v3, v4: 895 runs, 69 problems) are in
+`/scratch/yuvraj17/stratatrace/dataset/runs/<category>/<problem>/<environment>/<run_id>/`,
+described by `dataset/catalog/runs.csv`. Find runs with `dataset/runs.py`, never by hand.
+`data/stratatrace-v2/-v3/-v4` no longer exist.**
+
 All of this project's files on Trillium are under **`/scratch/yuvraj17/stratatrace/`**
 (`repo/`, `data/`, `results/`, `tools/`, `scripts/`, `slurm-logs/`). They used to sit loose
 in the scratch root. Full map, plus which sibling dirs belong to other projects, is in

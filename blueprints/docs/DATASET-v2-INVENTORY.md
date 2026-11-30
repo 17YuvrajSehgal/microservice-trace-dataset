@@ -1,5 +1,9 @@
 # StrataTrace v2 — what was collected
 
+> **30-11-2026: the paths in this file are historical.** All v2 runs moved to
+> `dataset/runs/<category>/<problem>/<environment>/<run_id>/` with the v3 and v4 runs; see
+> `dataset/README.md` and `dataset/catalog/runs.csv` (its `old_path` column maps the paths below).
+
 **Collection finished 6 September 2026. Partly re-collected 15-17 September 2026, and again
 29-30 October 2026 (Sock Shop `svc_mem_cap` + `anomaly_mem`, for memcg kernel tracepoints).**
 **304 runs** across two applications, four modalities each.

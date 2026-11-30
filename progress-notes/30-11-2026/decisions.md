@@ -30,3 +30,22 @@
 - Dry run on Trillium: 2,227 moves (895 runs, their load/metrics siblings moved inside each run,
   4 provenance dirs), same filesystem, 0 problems, 0 entries left behind. Only
   `_superseded_no_memcg_20261029` (retired) stays out. Nothing moved yet.
+
+## Dataset re-organisation done (steps 3-4)
+
+- Moved on Trillium: 2,227 of 2,227 moves, 0 failed. `dataset/runs/` 875 runs +
+  `reference/` 20 = 895; every catalog path exists. Undo = `work/catalog/moved.tsv` backwards.
+- Found during the move: `data/stratatrace-v2` was a symlink into the September `dataset/runs/`,
+  so `dataset/` already held the v2 archives, the CTF indexes and an old README. Kept: archives
+  and indexes in place, old README/INVENTORY into `archives/`, the 16 retired no-memcg runs
+  (405 GB) to `attic/superseded-20261029-no-memcg/`, the stale symlink removed.
+- Index files renamed to the new run ids (538, none unknown), so tools that key the index by a
+  run folder's name still match.
+- Tools find runs through `dataset/runs.py` (catalog), not folder layouts: selectors, eval,
+  index manifest, gather, q2_rescore_where, v2_tasks, verification. Old run names still
+  resolve (results from before today name runs the old way).
+- Proof it works: blueprint 47's `fd_growth.py`, unchanged, on the new paths: Sock Shop
+  code_fd_leak r1 leak (3.6/s), controlled Go fd_leak r1 leak (40/s, the designed rate),
+  the Go healthy twin no alarm. First sign a v3 blueprint carries to v4 unchanged.
+- Not ported (one-off work scripts in `work/*/` on Trillium, e.g. anom_check, pi_check): they
+  name the old paths and will fail if re-run; port when needed.

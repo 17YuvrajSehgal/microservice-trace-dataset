@@ -5,19 +5,19 @@ Before 2026-09-03 it was spread across the scratch root, mixed with four other p
 
 ```
 /scratch/yuvraj17/stratatrace/
-├── dataset/       **THE v2 DATASET. Everything about it is in here.**
-│   ├── README.md      generated - counts, per-family tables, what one run holds, the traps
-│   ├── INVENTORY.csv  one row per run, generated from the runs themselves
-│   ├── runs/          the extracted runs, what analysis reads      7.7 TB, 304 runs
-│   │   ├── sockshop/<family>/<run_id>/ + <run_id>_metrics/ + <run_id>_load.csv
-│   │   └── trainticket/...
-│   ├── archives/      the same runs as .tar.gz, one per family     844 GB
-│   │   ├── sockshop/      29 archives
-│   │   ├── trainticket/   22 archives
-│   │   └── provenance/    Prometheus TSDB, campaign manifests, collection logs, VM images
-│   └── index/         per-run kernel event count tables (build_ctf_index.py)
+├── dataset/       **THE DATASET (v2 + v3 + v4), organised by problem since 30-11-2026.**
+│   ├── README.md      layout, names, what one run holds (copy of dataset/README.md in git)
+│   ├── catalog/       problems.csv (69) and runs.csv (895): one row per run, with its path
+│   ├── runs/<category>/<problem>/<environment>/<run_id>/     875 runs, 9.4 TB
+│   │                  each run holds its own load/ and metrics/ (no more siblings)
+│   ├── reference/<environment>/<run_id>/   20 fault-free v2 "normal" runs
+│   ├── provenance/    v4-batch1, v4-batch2, v2 Prometheus TSDB extracts
+│   ├── archives/      the v2 runs as .tar.gz (844 GB) + the September README/INVENTORY
+│   └── index/, index-v2/, index-staging/   per-run kernel event counts; files named by the
+│                      NEW run ids (renamed 30-11-2026)
 ├── attic/         kept, not deleted, not part of the dataset
 │   ├── superseded-20260917/     retired runs                        1.3 TB
+│   ├── superseded-20261029-no-memcg/  16 retired Sock Shop memory runs (405 GB)
 │   ├── superseded-20260915-issue17/  empty
 │   └── v1-and-earlier/          l0, stratatrace-v1, agentic-runs    2.8 TB
 ├── repo/          the git clone
@@ -27,9 +27,8 @@ Before 2026-09-03 it was spread across the scratch root, mixed with four other p
 │   ├── agentic-runs/          1_svc_cpu_cap ... 4_io_cap, provenance (6.1 GB). NOT the same
 │   │                          data as attic/v1-and-earlier/agentic-runs (v1 sockshop/trainticket)
 │   └── agentic-runs-phase2/   runs, runs-rev, runs-oh, oh-smoke, osn-export(-rev) (271 GB)
-├── data/          symlinks back to the above, plus packs/ and ctfcache/; also the
-│                 extracted v3 and v4 runs: data/stratatrace-v3/sockshop/<family>/,
-│                 data/stratatrace-v4/controlled/<family>/
+├── data/          symlinks (ctf-index, l0, stratatrace-v1, agentic-runs), packs/, ctfcache/.
+│                 data/stratatrace-v2, -v3, -v4 are GONE: their runs are in dataset/runs/
 ├── results/       one dir per experiment. The agent matrices are exactly two:
 │                 q2-ss (Sock Shop) and q2-tt (Train Ticket), 360 scored cells each,
 │                 with charts-ss/ charts-tt/ and the two RESULTS-*.md beside them.
@@ -41,6 +40,14 @@ Before 2026-09-03 it was spread across the scratch root, mixed with four other p
 ├── slurm-logs/    job .out / .err / .log files
 ├── misc/, work/   leftovers
 ```
+
+**Re-organised again 30-11-2026: by problem, not by version.** Find runs with
+`python3 dataset/runs.py dirs <problem> [--env sockshop]` or `runs.py path <run id or old run
+name>`; never build a path by hand. The move plan and log (`plan.tsv`, `moved.tsv`) are in
+`work/catalog/`. Old run names are kept in `runs.csv/old_path`. The kernel traces are still
+gzipped: copy a run's `kernel/` to a work dir and `gzip -d` it before slicing (as v3bp did).
+
+The September history below is kept for the record.
 
 Reorganised 21 Sept 2026 by `transfer/organize_dataset.sh`. Before that the dataset was in
 three unrelated-looking places - `data/stratatrace-v2`, `v2/` (four subdirectories) and
