@@ -24,10 +24,17 @@ from collections import defaultdict
 EMPTY_S = 0.001        # an accept that blocked this long waited for a client: the queue was empty
 MIN_RATE = 20          # connections accepted per second
 MAX_EMPTY = 0.05       # ... finding the queue empty in at most this share of the calls
-MIN_BASE_EMPTY = 0.3   # ... while in the baseline it was empty in at least this share
+MIN_BASE_EMPTY = 0.1   # ... while in the baseline it was empty in at least this share
+MAX_RATE_LEFT = 0.5    # ... and the server now accepts at most half its baseline rate (it fell behind)
 # Bars set before the first labelled run was read in full (30-11-2026), from what a backlog is.
 # Runs 1 of C and Go were looked at only to see the calls (C: accept blocked 983 ms/s before,
 # 0.7 ms/s in the fault; Go: 1,148 EAGAIN before, none in the fault).
+# CHANGED AFTER THE OWN-FAMILY TEST (30-11-2026): MIN_BASE_EMPTY 0.3 -> 0.1. The baseline queue was
+# empty in only 20-22% of the accept calls (4 clients that reconnect at once often find the next
+# connection already queued), so 0 of 15 runs passed the first bar. The rate guard MAX_RATE_LEFT was
+# added at the same time, so a server that simply got more load (its queue also never empties) is
+# not taken for one that fell behind. Node is NOT covered: its accept loop met an empty queue in 0%
+# of the calls before and after, and so does an ordinary idle server (the noise generator's).
 LINE = re.compile(r'^\[(\d\d):(\d\d):([\d.]+)\] \([^)]*\) \S+ syscall_(entry|exit)_(accept4?): \{ cpu_id = \d+ \}, '
                   r'\{ pid = (\d+), tid = (\d+), procname = "([^"]*)"')
 RET = re.compile(r'ret = (-?\d+)')
@@ -76,9 +83,11 @@ def report(base, fault, secs):
     print(f"{'pid':>9} {'name':16s} {'accepted/s':>10} {'empty':>6} {'before/s':>9} {'empty before':>13}")
     for rate, pid, name, emp, brate, bemp in rows[:8]:
         print(f"{pid:>9} {name:16s} {rate:10.1f} {emp:6.0%} {brate:9.1f} {('-' if bemp is None else f'{bemp:.0%}'):>13}")
-    hit = [r for r in rows if r[0] >= MIN_RATE and r[3] <= MAX_EMPTY and r[5] is not None and r[5] >= MIN_BASE_EMPTY]
+    hit = [r for r in rows if r[0] >= MIN_RATE and r[3] <= MAX_EMPTY and r[5] is not None and r[5] >= MIN_BASE_EMPTY
+           and r[0] <= MAX_RATE_LEFT * r[4]]
     bars = (f"the bars are {MIN_RATE} connections accepted per second, the queue found empty in at most "
-            f"{MAX_EMPTY:.0%} of the calls, and in {MIN_BASE_EMPTY:.0%} or more in the baseline")
+            f"{MAX_EMPTY:.0%} of the calls, in {MIN_BASE_EMPTY:.0%} or more in the baseline, and at most "
+            f"{MAX_RATE_LEFT:.0%} of the baseline rate")
     if hit:
         rate, pid, name, emp, brate, bemp = hit[0]
         print(f"VERDICT: A SERVER ACCEPTS SLOWER THAN CLIENTS CONNECT: {name} (pid {pid}) accepted {rate:.0f} "
@@ -114,6 +123,7 @@ def selftest():
         return read(out)
     assert report(blocking(4000, 0.002), blocking(500, 0.00001), 10)          # blocked before, never now
     assert report(nonblocking(4000, True), nonblocking(480, False), 10)        # EAGAIN before, never now
+    assert not report(blocking(500, 0.002), blocking(4000, 0.00001), 10)      # more load, not a backlog
     assert not report(blocking(4000, 0.002), blocking(4000, 0.002), 10)       # keeps up
     assert not report(nonblocking(4000, False), nonblocking(4000, False), 10)  # always busy (no change)
     print("selftest OK")

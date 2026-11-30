@@ -1,18 +1,19 @@
 #!/bin/bash
 #SBATCH --account=def-naser2
-#SBATCH --job-name=tools33-56-sweep
+#SBATCH --job-name=tools33-64-sweep
 #SBATCH --partition=compute
 #SBATCH --nodes=1
 #SBATCH --time=08:00:00
-#SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools33-56-sweep-%j.out
-# False-alarm sweep for the tools of blueprints 33-56 on EVERY run of the dataset (895: v2, v3,
+#SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools33-64-sweep-%j.out
+# False-alarm sweep for the tools of blueprints 33-64 (57-64: the v4-only problems) on EVERY run of the dataset (895: v2, v3,
 # v4 incl. the healthy twins and the v2 normal runs), found through dataset/catalog/runs.csv.
 # A tool's own family is scored by its RESULTS.md; everything else here is a false-alarm test.
 #
 # Babeltrace is the costly step, so each run gets three wide slices, cut once (baseline and fault):
 #   S10  10 s  sched_switch/waking/wakeup, fork/exit, every syscall entry, net_dev_queue
-#   S20  20 s  sched_switch/waking/wakeup, net_dev_queue, the descriptor syscalls of tool 47
-#   S60  60 s  fork/exit/free/exec, DNS syscalls of tool 52 (55 s for v4: its baseline is 60 s)
+#   S20  20 s  sched_switch/waking/wakeup, net_dev_queue, the descriptor syscalls of tool 47,
+#              sync/write/accept/wait/madvise/munmap syscalls and block_rq_issue (tools 57-64)
+#   S60  60 s  fork/exit/free/exec, exit_group, DNS syscalls of tool 52 (55 s for v4: its baseline is 60 s)
 # and each tool reads a grep of its own events from them - the same lines extract_slice.sh
 # would give it, since that script filters babeltrace's text with the same `grep -E`.
 # Windows: baseline 10/20 s from injection-40 s, fault from injection+30 s; 60 s: from
@@ -20,11 +21,11 @@
 # v3 and v4 kernel channels are gzipped on disk, so those runs are decompressed to a temporary copy.
 # Tool only, no API. Resumable: a run whose .done marker exists is skipped.
 #
-#   PILOT=<run_id> bash tools33_56_sweep.sbatch     # one run, on the login node, as a test
+#   PILOT=<run_id> bash tools33_64_sweep.sbatch     # one run, on the login node, as a test
 set -uo pipefail
 S=/scratch/yuvraj17/stratatrace
 REPO=$S/repo; L=$REPO/Blueprint/latency
-W=${W:-$S/work/sweep_tools33_56}
+W=${W:-$S/work/sweep_tools33_64}
 JOBS=${JOBS:-40}; JOBS_GZ=${JOBS_GZ:-12}      # a v3 run's temporary copy is 25-35 GB
 export BT2=$S/tools/bt21.sh
 export TMPDIR="${SLURM_TMPDIR:-/tmp}/bt"; mkdir -p "$TMPDIR" "$W/out" "$W/k" "$W/tmp"
@@ -32,9 +33,10 @@ module load python/3.11 >/dev/null 2>&1 || true
 X=$L/47_code_fd_leak/tools/extract_slice.sh
 E10='sched_switch|sched_waking|sched_wakeup|sched_process_fork|sched_process_exit|syscall_entry_|net_dev_queue'
 EFD='syscall_exit_openat|syscall_exit_open|syscall_exit_socket|syscall_exit_accept|syscall_exit_dup|syscall_exit_epoll_create|syscall_exit_eventfd|syscall_exit_pipe|syscall_entry_close'
-E20="sched_switch|sched_waking|sched_wakeup|net_dev_queue|$EFD"
+ENEW='syscall_(entry|exit)_(fsync|fdatasync|sync_file_range|msync|syncfs|sync|write|pwrite64|writev|pwritev|accept|poll|ppoll|epoll_wait|epoll_pwait|select|pselect6|recvfrom|read)|block_rq_issue|syscall_entry_madvise|syscall_entry_munmap'
+E20="sched_switch|sched_waking|sched_wakeup|net_dev_queue|$EFD|$ENEW"
 EDNS='syscall_entry_sendto|syscall_entry_poll|syscall_exit_poll|syscall_entry_close|sched_process_exec'
-E60='sched_process_fork|sched_process_exit|sched_process_free|sched_process_exec|syscall_entry_sendto|syscall_entry_poll|syscall_exit_poll|syscall_entry_close'
+E60='sched_process_fork|sched_process_exit|sched_process_free|sched_process_exec|syscall_entry_exit_group|syscall_entry_sendto|syscall_entry_poll|syscall_exit_poll|syscall_entry_close'
 
 one() {
   local id=$1 R=$2 A=$3 env=$4
@@ -72,6 +74,13 @@ one() {
   g b60 'sched_process_exec' ex; g f60 'sched_process_exec' ex
   g b60 'sched_process_fork|sched_process_exit|sched_process_free' fef; g f60 'sched_process_fork|sched_process_exit|sched_process_free' fef
   g f60 "$EDNS" dns
+  g b60 'sched_process_exec|syscall_entry_exit_group|sched_process_exit' cr; g f60 'sched_process_exec|syscall_entry_exit_group|sched_process_exit' cr
+  local ESY='syscall_(entry|exit)_(fsync|fdatasync|sync_file_range|msync|syncfs|sync):' EWR='syscall_(entry|exit)_(write|pwrite64|writev|pwritev|fsync|fdatasync):|block_rq_issue'
+  local EWT='syscall_(entry|exit)_(poll|ppoll|epoll_wait|epoll_pwait|select|pselect6|recvfrom|read):'
+  g b20 "$ESY" syn; g f20 "$ESY" syn; g b20 "$EWR" wr; g f20 "$EWR" wr
+  g b20 'syscall_(entry|exit)_accept' acc; g f20 'syscall_(entry|exit)_accept' acc
+  g b20 'sched_switch|syscall_entry_madvise|syscall_entry_munmap' gc; g f20 'sched_switch|syscall_entry_madvise|syscall_entry_munmap' gc
+  g b20 "$EWT" wt; g f20 "$EWT" wt; g b20 'sched_waking|sched_switch' ho; g f20 'sched_waking|sched_switch' ho
   local w=$T secs=20
   py() { local name=$1; shift; python3 "$@" > $O/$name 2>&1; }
   py 33_cpu_starved       $L/33_cpu_weight/tools/cpu_starved.py $w/b20.sch $w/f20.sch 20
@@ -97,10 +106,18 @@ one() {
   py 54_breaker_cause     $L/54_code_rate_limit/tools/breaker_cause.py $R/logs $(date -u -d "$A + 20 seconds" +%Y-%m-%dT%H:%M:%SZ) 60
   py 55_paced_calls       $L/55_code_unbounded_queue/tools/paced_calls.py $w/f20.net 20 $w/b20.net
   py 56_half_open         $L/56_syn_flood/tools/half_open.py $w/f20.net 20 $w/b20.net
+  py 57_sync_rate        $L/57_fsync_storm/tools/sync_rate.py $w/b20.syn $w/f20.syn 20
+  py 58_io_freeze        $L/58_io_stall/tools/io_freeze.py $w/b20.wr $w/f20.wr 20
+  py 59_accept_backlog   $L/59_listen_overflow/tools/accept_backlog.py $w/b20.acc $w/f20.acc 20
+  py 60_crash_restarts   $L/60_crash_loop/tools/crash_restarts.py $w/b60.cr $w/f60.cr $n60
+  py 61_gave_up          $L/61_retry_storm/tools/gave_up.py $w/f20.net 20 $w/b20.net
+  py 62_gc_work          $L/62_gc_pause/tools/gc_work.py $w/b20.gc $w/f20.gc 20
+  py 63_db_waits         $L/63_db_deadlock/tools/db_waits.py $w/b20.wt $w/f20.wt 20
+  py 64_hand_off         $L/64_slow_consumer/tools/hand_off.py $w/b20.ho $w/f20.ho 20
   rm -rf $T; touch $O/.done
   echo "done $id $(date +%H:%M:%S)"
 }
-export -f one; export W L X E10 E20 E60 EFD EDNS BT2 TMPDIR
+export -f one; export W L X E10 E20 E60 EFD EDNS ENEW BT2 TMPDIR
 
 # id path injection_start environment-kind, from the catalog; gzipped (v3, v4) runs apart
 python3 - "$REPO/dataset/catalog/runs.csv" "$W" <<'PY'
@@ -116,7 +133,7 @@ run_line() { set -- $1; if [ $# -eq 4 ]; then one "$1" "$2" "$3" "$4"; else one 
 export -f run_line
 if [ -n "${PILOT:-}" ]; then run_line "$(grep -h "^$PILOT " $W/todo_plain.txt $W/todo_gz.txt $W/todo_v4.txt)"; exit 0; fi
 echo "node=$(hostname) plain=$(wc -l < $W/todo_plain.txt) (jobs $JOBS) v3=$(wc -l < $W/todo_gz.txt) (jobs $JOBS_GZ) v4=$(wc -l < $W/todo_v4.txt) (jobs $JOBS) start $(date +%H:%M:%S)"
-for t in $L/{33..56}_*/tools/*.py; do case $(basename $t) in idx_*|victim_info.py) continue;; esac
+for t in $L/{33..64}_*/tools/*.py; do case $(basename $t) in idx_*|victim_info.py) continue;; esac
   echo "$(basename $(dirname $(dirname $t)))/$(basename $t): $(python3 $t --selftest 2>&1 | tail -1 | cut -c1-60), sha256 $(sha256sum $t | cut -c1-16)"; done
 xargs -P "$JOBS_GZ" -a $W/todo_gz.txt -I{} bash -c 'run_line "{}"'
 echo "v3 part done $(date +%H:%M:%S)"
