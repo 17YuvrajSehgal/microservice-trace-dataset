@@ -12,3 +12,21 @@
   on Trillium by deleting that one line in all 422 lists; every other file then checked OK. The
   archives still carry the bad line, so **a fresh extract needs the same `sed`**. Runner fixed
   (temp file outside the folder), commit cc4bd91.
+
+## Dataset re-organisation: by problem, not by version (steps 1-2)
+
+- Layout `dataset/runs/<category>/<problem>/<environment>/<run_id>/`, plus `reference/` (v2
+  normal runs) and `provenance/`. The version (v2/v3/v4 batch) becomes the `campaign` column of
+  `dataset/catalog/runs.csv`. Why: readers ask "all deadlock runs", and problem-first puts each
+  problem's Sock Shop, Train Ticket and controlled runs side by side (the robustness story).
+- **User: keep the recipe names** (no renames like anomaly_cpu -> host_cpu_saturation), so the
+  name says which script collected a run. A problem collected by several scripts takes the oldest
+  name (v4 fd_leak sits under `code_fd_leak`); every run id starts with its own recipe name.
+- Splits: v2 `svc_mem_cap` (kill-and-restart loop) and v4 `mem_cap` (page-cache reclaim) are two
+  problems. `code_lock_contended` stays apart from `code_lock_across_io`: not load-only, the v3
+  runs also had a 5 ms catalogue-db delay for the whole run (meta/load_setup.txt). `dns_delay`
+  and `dns_delay_jvm` stay apart (different resolvers). Result: 69 problems, 895 runs, 9.45 TB.
+- v2 is **304** runs (open question closed): the 170th Sock Shop run is `proof_n_plus_one_r1`.
+- Dry run on Trillium: 2,227 moves (895 runs, their load/metrics siblings moved inside each run,
+  4 provenance dirs), same filesystem, 0 problems, 0 entries left behind. Only
+  `_superseded_no_memcg_20261029` (retired) stays out. Nothing moved yet.
