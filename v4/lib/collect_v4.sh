@@ -118,7 +118,7 @@ VERDICT=$(python3 -c "import json; print(json.load(open('$OUT/verification.json'
 sudo chown -R "$USER" "$OUT"
 find "$OUT/kernel" -type f ! -name metadata ! -path '*/index/*' -size +1M -print0 | xargs -0 -r pigz -p 6
 echo "$RUN end $(utc)" > "$OUT/meta/runinfo_end.txt"   # pull_from_vm.sh --verify counts runs by this file
-(cd "$OUT" && find . -type f ! -path './kernel/*' ! -name SHA256SUMS -size -8M -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.tmp && mv SHA256SUMS.tmp SHA256SUMS)
+(cd "$OUT" && find . -type f ! -path './kernel/*' ! -name 'SHA256SUMS*' -size -8M -print0 | sort -z | xargs -0 sha256sum > ../SHA256SUMS.$$ && mv ../SHA256SUMS.$$ SHA256SUMS)   # the list must not name itself
 mv "$OUT" "$ARCH/$RUN"
 echo "$RUN,$FAM,$LANG_,$MODE,$REP,$VERDICT,${LOSS:-clean},$(utc)" >> "${V4_MANIFEST:-$HOME/v4_manifest.csv}"
 log "DONE verification=$VERDICT event_loss=${LOSS:-clean} size=$(du -sh "$ARCH/$RUN" | cut -f1)"
