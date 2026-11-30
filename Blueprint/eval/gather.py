@@ -22,14 +22,18 @@ def truth(run_dir):
     return {}
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "dataset"))
+import runs as RUNS  # noqa: E402
+
+
 def main():
     rdir = sys.argv[1]
     # map run_id -> run_dir under the data tree (passed as 2nd arg, or guess)
-    data = sys.argv[2] if len(sys.argv) > 2 else "/scratch/yuvraj17/stratatrace/data/stratatrace-v2"
     for f in sorted(glob.glob(os.path.join(rdir, "*", "result.json"))):
         r = json.load(open(f))
         rid = r["run_id"]
-        cand = glob.glob(os.path.join(data, "*", "*", rid)) or glob.glob(os.path.join(data, "*", rid))
+        found = RUNS.path(rid)   # the catalog knows new run ids and old run names
+        cand = [found] if found else []
         t = truth(cand[0]) if cand else {}
         v = r.get("verdict", {})
         print("=" * 90)

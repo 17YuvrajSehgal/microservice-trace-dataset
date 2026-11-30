@@ -15,7 +15,7 @@ that every line is runnable.
 The v2 layout differs from v1's, which is the other reason the old task files cannot be reused:
 
     v1   /scratch/.../data/l0/<app>/<run_id>/ctf          + ground_truth.json beside it
-    v2   /scratch/.../data/stratatrace-v2/<app>/<fam>/<run_id>/kernel/kernel
+    v2   found through dataset/catalog/runs.csv (since 30-11-2026), <run>/kernel/kernel
 
     python3 v2_tasks.py --families noisy_neighbor,anomaly_cpu,svc_cpu_cap,normal \
         --out blueprints/lib/tasks-v2-cpu.txt
@@ -26,7 +26,8 @@ import argparse
 import os
 import sys
 
-V2 = os.environ.get("V2_ROOT", "/scratch/yuvraj17/stratatrace/dataset/runs")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "dataset"))
+import runs as RUNS  # noqa: E402  (the catalog: runs are found by id, not by folder layout)
 APPS = ("sockshop", "trainticket")
 
 # Not a fault family: the Prometheus snapshot archive extracts into a sibling directory of the
@@ -40,7 +41,7 @@ def is_aux(name):
 
 
 def ctf_dir(app, fam, run):
-    return os.path.join(V2, app, fam, run, "kernel", "kernel")
+    return os.path.join(RUNS.path(run) or "/nonexistent", "kernel", "kernel")
 
 
 def check(app, fam, run):
@@ -73,40 +74,18 @@ def main():
     aux = 0            # per-run sidecars: counted, not listed
     per_family = {}
 
-    for app in apps:
-        app_root = os.path.join(V2, app)
-        if not os.path.isdir(app_root):
-            print(f"  WARNING: no such app tree: {app_root}", file=sys.stderr)
+    for r in RUNS.rows():
+        if not r["campaign"].startswith("v2") or r["environment"] not in apps:
             continue
-        available = sorted(f for f in os.listdir(app_root)
-                           if os.path.isdir(os.path.join(app_root, f))
-                           and f not in NOT_A_FAMILY)
-        fams = available if a.families == "all" else \
-            [s.strip() for s in a.families.split(",") if s.strip()]
-
-        for fam in fams:
-            fam_dir = os.path.join(app_root, fam)
-            if not os.path.isdir(fam_dir):
-                # A family absent from one application is a fact about the applications, not an
-                # error: Train Ticket has no queue_backlog and no dns_delay.
-                dropped.append((app, fam, "-", "family not present in this application"))
-                continue
-            runs = sorted(r for r in os.listdir(fam_dir)
-                          if os.path.isdir(os.path.join(fam_dir, r)))
-            for run in runs:
-                # Sidecars are skipped SILENTLY. Listing them as drops was worse than
-                # useless: 62 aux directories buried the report in noise, and a genuinely
-                # broken run would have been invisible among them - the one thing this
-                # check exists to catch.
-                if is_aux(run):
-                    aux += 1
-                    continue
-                why = check(app, fam, run)
-                if why:
-                    dropped.append((app, fam, run, why))
-                else:
-                    rows.append((app, fam, run))
-                    per_family[(app, fam)] = per_family.get((app, fam), 0) + 1
+        app, fam, run = r["environment"], r["problem"] or "normal", r["run_id"]
+        if a.families != "all" and fam not in [s.strip() for s in a.families.split(",")]:
+            continue
+        why = check(app, fam, run)
+        if why:
+            dropped.append((app, fam, run, why))
+        else:
+            rows.append((app, fam, run))
+            per_family[(app, fam)] = per_family.get((app, fam), 0) + 1
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
     with open(a.out, "w") as fh:

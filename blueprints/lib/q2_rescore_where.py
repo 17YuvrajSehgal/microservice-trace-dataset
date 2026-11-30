@@ -26,19 +26,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import q2_judge as J                                                    # noqa: E402
 import q2_run_one as R                                                  # noqa: E402
 
-DATA_ROOT = "/scratch/yuvraj17/stratatrace/data/stratatrace-v2"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "dataset"))
+import runs as RUNS  # noqa: E402  (the catalog: runs are found by id, not by folder layout)
+DATA_ROOT = RUNS.ROOT
 
 
 def run_dir_for(run_id: str, problem: str, data_root: str) -> str:
-    """Where the trace for this cell lives. Needed because nsmap reads the cgroup snapshots."""
-    app = "trainticket" if run_id.startswith("tt_") else "sockshop"
-    # the family directory is the run_id minus its `_<intensity>_<pattern>_r<N>` suffix, but the
-    # problem name is the family for every problem we run except svc_net, so try both
-    for fam in (problem, run_id.split("_aggressive")[0].split("_subtle")[0]):
-        d = os.path.join(data_root, app, fam, run_id)
-        if os.path.isdir(d):
-            return d
-    return ""
+    """Where the trace for this cell lives (nsmap reads the cgroup snapshots). Through the
+    catalog since the 30-11-2026 re-organisation; problem and data_root are kept for callers."""
+    return RUNS.path(run_id) or ""
 
 
 def resolve_ns(run_dir: str, gt: dict):

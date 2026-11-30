@@ -9,13 +9,13 @@ export ABL_WORKER_STEPS=20 ABL_THREAD_BUDGET=150000
 export BT2=/scratch/yuvraj17/stratatrace/tools/bt21.sh
 export CTF_INDEX_ROOT=/scratch/yuvraj17/stratatrace/dataset/index-v2
 PY="$HOME/agentv2venv/bin/python"
-D=/scratch/yuvraj17/stratatrace/data/stratatrace-v2/sockshop
+# runs are found through the catalog (dataset/runs.py), not a folder layout (re-organised 30-11-2026)
 O=/scratch/yuvraj17/stratatrace/bp_eval/results_v2/sockshop
 
 run_family() {
   local prob="$1" bp="$2"
   echo "### $prob ###"
-  "$PY" Blueprint/eval/eval_matrix.py --problem "$prob" --runs-root "$D" \
+  "$PY" Blueprint/eval/eval_matrix.py --problem "$prob" --runs-root "$(dirname "$(python3 dataset/runs.py dirs "$prob" --env sockshop | head -1)")" \
     --index-root "$CTF_INDEX_ROOT" --out "$O/$prob" --no-controls --jobs 6
 }
 

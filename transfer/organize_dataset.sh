@@ -1,4 +1,6 @@
 #!/bin/bash
+# SUPERSEDED 30-11-2026: the one-time September v2 layout. The dataset is now organised by problem
+# (dataset/plan_moves.py) and described by dataset/catalog/runs.csv. Do not run this again.
 # Put the whole v2 dataset under ONE directory on Trillium, and move everything that is not
 # the dataset out of the way.
 #

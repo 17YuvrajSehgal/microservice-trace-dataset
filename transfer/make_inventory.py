@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SUPERSEDED 30-11-2026: the one-time September v2 layout. The dataset is now organised by problem
+# (dataset/plan_moves.py) and described by dataset/catalog/runs.csv. Do not run this again.
 """Walk the dataset and write an inventory a person can read.
 
 One row per run, straight from each run's own ground_truth.json and verification.json. Nothing

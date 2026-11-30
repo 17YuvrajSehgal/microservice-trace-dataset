@@ -48,6 +48,9 @@ import glob
 import io
 import json
 import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "dataset"))
+import runs as RUNS  # noqa: E402  (the catalog: runs are found by id, not by folder layout)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(os.path.dirname(HERE), "results", "verification_index.json")
@@ -115,35 +118,25 @@ def report(runs, index=None, label=""):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--v2", required=True, help="root of the run bundles")
+    ap.add_argument("--v2", default=None, help="ignored since 30-11-2026: runs come from the catalog")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     runs, detail = {}, {}
-    for f in sorted(glob.glob(os.path.join(a.v2, "*", "*", "*", "verification.json"))):
-        run = os.path.basename(os.path.dirname(f))
+    for r in RUNS.rows():
+        if not r["campaign"].startswith("v2"):
+            continue
+        run, f = r["run_id"], os.path.join(RUNS.ROOT, r["path"], "verification.json")
+        detail[run] = {"app": r["environment"], "family": r["problem"] or "normal", "review": False}
         try:
             d = json.load(io.open(f, encoding="utf-8"))
-        except Exception:
+        except Exception:          # the controls have none, and anything that lost one
             runs[run] = UNKNOWN
             continue
         runs[run] = d.get("verification_status", UNKNOWN)
-        detail[run] = {"app": os.path.basename(os.path.dirname(os.path.dirname(
-                           os.path.dirname(f)))),
-                       "family": os.path.basename(os.path.dirname(os.path.dirname(f))),
-                       "review": bool(d.get("operator_review_required"))}
+        detail[run]["review"] = bool(d.get("operator_review_required"))
 
-    # runs with no verification.json at all - the controls, and anything that lost one
-    for d in sorted(glob.glob(os.path.join(a.v2, "*", "*", "*"))):
-        if not os.path.isdir(d) or d.endswith("_metrics"):
-            continue
-        run = os.path.basename(d)
-        if run not in runs:
-            runs[run] = UNKNOWN
-            detail[run] = {"app": os.path.basename(os.path.dirname(os.path.dirname(d))),
-                           "family": os.path.basename(os.path.dirname(d)), "review": False}
-
-    out = {"source": a.v2, "n": len(runs), "runs": runs, "detail": detail}
+    out = {"source": "dataset/catalog/runs.csv", "n": len(runs), "runs": runs, "detail": detail}
     with io.open(a.out, "w", encoding="utf-8", newline=chr(10)) as fh:
         fh.write(json.dumps(out, indent=1, sort_keys=True) + chr(10))
 

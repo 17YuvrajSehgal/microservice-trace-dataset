@@ -13,13 +13,13 @@ export BT2=/scratch/yuvraj17/stratatrace/tools/bt21.sh
 export CTF_INDEX_ROOT=/scratch/yuvraj17/stratatrace/dataset/index-v2
 export PY="$HOME/agentv2venv/bin/python"
 export BASE=/scratch/yuvraj17/stratatrace/bp_eval/select
-D=/scratch/yuvraj17/stratatrace/data/stratatrace-v2/sockshop
+# runs are found through the catalog (dataset/runs.py), not a folder layout (re-organised 30-11-2026)
 mkdir -p "$BASE"
 fams=("$@"); [ ${#fams[@]} -eq 0 ] && fams=(svc_cpu_cap noisy_neighbor slow_db svc_net normal)
 
 MAN="$BASE/.manifest_${SEL_ARM:-sockshop_c}.txt"; : > "$MAN"   # per-arm: two arms can run at once
 for fam in "${fams[@]}"; do
-  for d in "$D/$fam"/*/; do case "$d" in *_metrics/) continue;; esac
+  for d in $(python3 dataset/runs.py dirs "$fam" --env sockshop --campaign v2); do d="$d/"; case "$d" in *_metrics/) continue;; esac
     rid="$(basename "${d%/}")"
     [ -f "$BASE/${SEL_ARM:-sockshop_c}/$fam/$rid/result.json" ] || printf '%s\t%s\n' "$fam" "${d%/}" >> "$MAN"
   done

@@ -10,14 +10,14 @@ export BT2=/scratch/yuvraj17/stratatrace/tools/bt21.sh
 export CTF_INDEX_ROOT=/scratch/yuvraj17/stratatrace/dataset/index-v2
 export PY="$HOME/agentv2venv/bin/python"
 export BASE=/scratch/yuvraj17/stratatrace/bp_eval/select
-D=/scratch/yuvraj17/stratatrace/data/stratatrace-v2/sockshop
+# runs are found through the catalog (dataset/runs.py), not a folder layout (re-organised 30-11-2026)
 mkdir -p "$BASE"
 
 MAN="$BASE/manifest_ab.txt"
 : > "$MAN"
 for tag in a b; do
   for fam in svc_cpu_cap noisy_neighbor slow_db svc_net normal; do
-    for d in "$D/$fam"/*/; do
+    for d in $(python3 dataset/runs.py dirs "$fam" --env sockshop --campaign v2); do d="$d/";
       case "$d" in *_metrics/) continue;; esac
       printf '%s\t%s\t%s\n' "$tag" "$fam" "${d%/}" >> "$MAN"
     done
