@@ -26,6 +26,13 @@ On Trillium the root is `/scratch/yuvraj17/stratatrace/dataset`. The catalog in 
 **Categories:** `A_cpu_sched`, `B_memory`, `C_disk_fs`, `D_network`, `E_dependency`, `F_code`,
 `G_security`, `H_kernel_host`.
 
+## Kernel trace form
+
+v2 and v4 runs hold their kernel traces **unpacked** (babeltrace reads them directly; v4 unpacked
+30-11-2026, 548 GB). v3 runs are still **gzipped** (`channel*.gz`, about 0.8 TB; about 5 TB
+unpacked): copy a run's `kernel/` to a work folder and `gzip -d` it before slicing. The
+`.tar.gz` archives keep the gzipped form for all three.
+
 ## Names
 
 - A problem keeps the name of the recipe that first collected it (`anomaly_cpu`,

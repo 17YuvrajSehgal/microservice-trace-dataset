@@ -49,3 +49,29 @@
   the Go healthy twin no alarm. First sign a v3 blueprint carries to v4 unchanged.
 - Not ported (one-off work scripts in `work/*/` on Trillium, e.g. anom_check, pi_check): they
   name the old paths and will fail if re-run; port when needed.
+
+## v4 traces unpacked in place; v3 left gzipped
+
+- All 422 v4 runs' kernel traces unpacked in the working copy (548 GB; 0 .gz left), so tools read
+  them directly. The archives keep the gzipped form.
+- v3 NOT unpacked: about 5 TB would leave under 1 TB free on scratch (19/25 TiB used). The sweep
+  job unpacks each v3 run to a temporary copy instead. Unpack v3 only after freeing space
+  (attic/ holds 4.1 TB of retired material; deleting it is the user's call).
+
+## v4-only blueprints 57-64: tools and own-family test
+
+- Tools: sync_rate (57), io_freeze (58), accept_backlog (59), crash_restarts (60), gave_up (61),
+  gc_work (62), db_waits (63), hand_off (64). Own runs: 107 of 117 fault runs found, 0 healthy
+  twins and 0 reversed runs fired. Limits: Node for 59 (its accept loop never meets an empty
+  queue, before or after), Go and Node for 64 (no thread-to-thread hand-off to see).
+- accept_backlog changed once after the test (baseline bar 0.3 -> 0.1 + a rate guard): the
+  baseline queue was empty in only 20-22% of calls; 0/15 -> 12/15.
+- mem_cap (v4) needs no new blueprint: blueprint 4's mem_pressure.py finds it unchanged.
+- Prediction findings for the fault_catalog amendment log: listen_overflow never overflowed (no
+  SYN resent; 4 clients never fill a backlog of 8) - connections wait in the accept queue instead.
+- Slicer bug fixed in all 62 copies of extract_slice.sh: a slice after midnight was moved to the
+  trace's start date and came back empty. rca-studio's vendored copies need its sync script.
+- Sweep job `Blueprint/latency/sweeps/tools33_64_sweep.sbatch` (31 tools, 895 runs) piloted and
+  passed `--test-only`; NOT submitted yet (waiting for the user). The pilot already shows one
+  false alarm: hand_off (64) fires on fsync_storm Go (the writer stuck in fdatasync stops waking a
+  helper thread).
