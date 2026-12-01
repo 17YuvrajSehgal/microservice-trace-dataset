@@ -3,7 +3,7 @@
 #SBATCH --job-name=tools33-64-sweep
 #SBATCH --partition=compute
 #SBATCH --nodes=1
-#SBATCH --time=04:00:00
+#SBATCH --time=01:30:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools33-64-sweep-%j.out
 # False-alarm sweep for the tools of blueprints 33-64 (57-64: the v4-only problems) on EVERY run of the dataset (895: v2, v3,
 # v4 incl. the healthy twins and the v2 normal runs), found through dataset/catalog/runs.csv.
@@ -26,7 +26,8 @@ set -uo pipefail
 S=/scratch/yuvraj17/stratatrace
 REPO=$S/repo; L=$REPO/Blueprint/latency
 W=${W:-$S/work/sweep_tools33_64}
-JOBS=${JOBS:-40}; JOBS_GZ=${JOBS_GZ:-12}      # a v3 run's temporary copy is 25-35 GB
+JOBS=${JOBS:-128}; JOBS_GZ=${JOBS_GZ:-64}     # a v3 run's temporary copy is 25-35 GB (64 at once: about 2.2 TB)
+# 12 and 40 at once left the node 92% idle (one babeltrace per run); raised 30-11-2026. v3 runs beside v4+v2.
 export BT2=$S/tools/bt21.sh
 export TMPDIR="${SLURM_TMPDIR:-/tmp}/bt"; mkdir -p "$TMPDIR" "$W/out" "$W/k" "$W/tmp"
 module load python/3.11 >/dev/null 2>&1 || true
@@ -135,11 +136,12 @@ if [ -n "${PILOT:-}" ]; then run_line "$(grep -h "^$PILOT " $W/todo_plain.txt $W
 echo "node=$(hostname) plain=$(wc -l < $W/todo_plain.txt) (jobs $JOBS) v3=$(wc -l < $W/todo_gz.txt) (jobs $JOBS_GZ) v4=$(wc -l < $W/todo_v4.txt) (jobs $JOBS) start $(date +%H:%M:%S)"
 for t in $L/{33..64}_*/tools/*.py; do case $(basename $t) in idx_*|victim_info.py) continue;; esac
   echo "$(basename $(dirname $(dirname $t)))/$(basename $t): $(python3 $t --selftest 2>&1 | tail -1 | cut -c1-60), sha256 $(sha256sum $t | cut -c1-16)"; done
-xargs -P "$JOBS_GZ" -a $W/todo_gz.txt -I{} bash -c 'run_line "{}"'
-echo "v3 part done $(date +%H:%M:%S)"
+( xargs -P "$JOBS_GZ" -a $W/todo_gz.txt -I{} bash -c 'run_line "{}"'; echo "v3 part done $(date +%H:%M:%S)" ) &
 xargs -P "$JOBS" -a $W/todo_v4.txt -I{} bash -c 'run_line "{}"'     # v4 copies are about 1 GB
 echo "v4 part done $(date +%H:%M:%S)"
 xargs -P "$JOBS" -a $W/todo_plain.txt -I{} bash -c 'run_line "{}"'
+echo "v2 part done $(date +%H:%M:%S)"
+wait
 echo "runs done=$(ls $W/out/*/.done | wc -l) failed=$(ls $W/out/*/FAILED 2>/dev/null | wc -l)"
 rm -rf $W/tmp $W/k
 echo "SWEEP DONE $(date +%H:%M:%S)"
