@@ -44,6 +44,16 @@ MAX_MEDIAN_RISE = 1.25 # the median answer rose by at most this factor: most ans
 # without checking it; in one reversed run the catalogue's answers all shifted with its load (median 1.68 to
 # 2.79 ms) and the slow tail alone passed the bars.
 KERNEL_CTX = ("swapper/", "ksoftirqd/", "kworker/")
+HOST_NS = "4026531836"   # the host's own pid namespace: its processes are told apart one by one
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): the server is named only from the packets IT sends (its
+# answers), and inside the host namespace a server is one process ("host:<pid>"), not the whole namespace. On the
+# v4 host every program shares 127.0.0.1 and one namespace, so the server's "CPU" included a real-time hog's
+# busy loop and read as "THE SERVER WORKS LONGER" (2 rt_hog runs).
+
+
+def ns_key(m):
+    """the group a context belongs to: its pid namespace, or the process itself in the host namespace"""
+    return m.group(4) if m.group(4) != HOST_NS else "host:" + m.group(1)
 
 re_time = re.compile(r'^\[(\d+):(\d+):(\d+)\.(\d+)\]')
 re_ctx = re.compile(r'\{ pid = (\d+), tid = (\d+), procname = "([^"]*)".*?pid_ns = (\d+)')
@@ -81,9 +91,9 @@ def read_net(lines):
         seen.add((s, sp, seq))
         t = tsec(line)
         cx = re_ctx.search(line)
-        if cx and not cx.group(3).startswith(KERNEL_CTX):
-            ns_of[s][cx.group(4)] += 1
-            name.setdefault((s, cx.group(4)), cx.group(3))
+        if from_server and cx and not cx.group(3).startswith(KERNEL_CTX):   # the server, from its own answers
+            ns_of[s][ns_key(cx)] += 1
+            name.setdefault((s, ns_key(cx)), cx.group(3))
         if from_server:                          # the server's first answer to a pending call
             start = pend.pop((d, dp, s, sp), None)
             if start is not None:
@@ -107,7 +117,7 @@ def read_cpu(lines):
         t0 = last.get(c.group(1))
         last[c.group(1)] = t
         if m.group(1) != "0" and t0 is not None:
-            cpu[m.group(4)] += t - t0
+            cpu[ns_key(m)] += t - t0
     return cpu
 
 
