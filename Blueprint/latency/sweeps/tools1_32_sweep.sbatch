@@ -148,7 +148,7 @@ one() {
   pk 18_beacon         beacon   'VERDICT: RESOURCE ABUSE SHAPE'
   pk 19_egress         egress   'VERDICT: BULK ONE-WAY TRANSFER'
   pk 20_ack_stall      ack      'VERDICT: NAGLE \+ DELAYED ACK SHAPE'
-  pk 21_dns_retry      dns      'VERDICT: (NAME LOOKUPS TIME OUT|LOOKUPS TIME OUT IN A RESTARTING)'
+  pk 21_dns_retry      dns      'VERDICT: NAME LOOKUPS TIME OUT'   # the RESTARTING variant is 'unconfirmed' in the yaml
   pk 22_tcp_conns      tcp      'VERDICT: SERVER ACCEPTS AND THEN RESETS CONNECTIONS'
   pk 23_call_fanout    fanout   'VERDICT: CALL AMPLIFICATION'
   pk 24_mem_growth     growth   'VERDICT: MEMORY ONLY GROWS'
