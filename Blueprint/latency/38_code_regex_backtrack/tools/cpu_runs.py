@@ -43,7 +43,11 @@ KERNEL_CTX = ("swapper/", "ksoftirqd/", "kworker/", "migration/", "rcu_", "idle"
 
 re_time = re.compile(r'^\[(\d+):(\d+):(\d+)\.(\d+)\]')
 re_cpu = re.compile(r'cpu_id = (\d+)')
-re_ctx = re.compile(r'tid = (\d+), procname = "([^"]*)".*?pid_ns = (\d+)')
+re_ctx = re.compile(r'pid = (\d+), tid = (\d+), procname = "([^"]*)".*?pid_ns = (\d+)')
+HOST_NS = "4026531836"   # the host's own pid namespace: its processes are grouped one by one, not together
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): processes of the host namespace were one group named
+# after its busiest process, so a v4 program's stretches (all v4 programs run on the host) were reported under
+# the noise generator's name ("curl"). Each host process is now its own group, keyed "host:<pid>".
 re_sw = re.compile(r'prev_tid = (\d+), prev_prio = -?\d+, prev_state = \d+, next_comm = "[^"]*", next_tid = (\d+)')
 
 
@@ -79,12 +83,13 @@ def read(lines):
             continue
         cpu = cm.group(1)
         cx = re_ctx.search(line)
-        if cx and not cx.group(2).startswith(KERNEL_CTX):
-            tid_ns[cx.group(1)] = cx.group(3)
-            names[cx.group(3)][cx.group(2)] += 1
+        if cx and not cx.group(3).startswith(KERNEL_CTX):
+            key = cx.group(4) if cx.group(4) != HOST_NS else "host:" + cx.group(1)
+            tid_ns[cx.group(2)] = key
+            names[key][cx.group(3)] += 1
         if ' syscall_entry_' in line:
             cur = cut(cpu, t)
-            if cur and cx and cur[0] == cx.group(1):
+            if cur and cx and cur[0] == cx.group(2):
                 since[cpu] = (cur[0], cur[1], t)
         elif ' sched_switch:' in line:
             sw = re_sw.search(line)
@@ -127,6 +132,13 @@ def report(base, fault, secs):
         stalls = r["long"] >= MIN_LONG and not b.get(ns, {}).get("long", 0)
         if not stalls and (r["busy"] < MIN_BUSY or r["busy"] < MIN_RISE * max(bb, 0.005)):
             continue
+        # CHANGED AFTER THE SWEEP (30-11-2026): only a program that was ALREADY RUNNING in the baseline is a
+        # loop inside a service. stress-ng, a mining loop or a priority-inversion helper start at injection
+        # time in a container of their own; they fired on 77 runs of other problems. They are reported as a note.
+        if ns not in base[1]:
+            out.append(f"NOTE: {nm(ns)} (pid_ns {ns}) spends {r['busy']:.2f} cores in CPU stretches but did not run in the "
+                       f"baseline: a new program (a CPU hog started from outside), not a loop inside a running service")
+            continue
         if r["long"] and r["top_share"] >= 0.8:
             kind = (f"KIND: ONE THREAD, LONG STALLS ({r['long']} stretches of {LONG_MS:.0f} ms or more, longest {r['max']:.0f} ms, "
                     f"{r['top_share']:.0%} of them in one thread: a single-threaded program stops for each one)")
@@ -164,13 +176,20 @@ def selftest():
             ls += [sw(t, cpu, 0, tid, "swapper/0", 0), sc(t + 0.0005, cpu, tid), sc(t + 0.001, cpu, tid), sw(t + 0.002, cpu, tid, 0)]
         return ls
 
+    def running(ns, comm, tid):                  # the service also runs, lightly, in the baseline
+        ls = normal()
+        for i in range(50):
+            t = 0.001 + i * 0.2
+            ls += [sw(t, 7, 0, tid, "swapper/7", 0), sc(t + 0.0003, 7, tid, comm, ns), sw(t + 0.0006, 7, tid, 0, comm, ns)]
+        return sorted(ls, key=tsec)
+
     spin = normal()
     for i in range(400):                         # 8 threads, 15 ms each with no call
         t, tid = i * 0.025, 300 + i % 8
         spin += [sw(t, 5 + i % 3, 0, tid, "swapper/5", 0), sc(t + 0.0002, 5 + i % 3, tid, "srv", 9),
                  sc(t + 0.0152, 5 + i % 3, tid, "srv", 9), sw(t + 0.016, 5 + i % 3, tid, 0, "srv", 9)]
     spin.sort(key=tsec)
-    out = "\n".join(report(read(normal()), read(spin), 10))
+    out = "\n".join(report(read(running(9, "srv", 300)), read(spin), 10))
     assert "LONG CPU STRETCHES WITHOUT A SYSTEM CALL: srv (pid_ns 9) spends 0.60 cores in 40.0 stretches per second" in out, out
     assert "KIND: MANY THREADS, SHORT STRETCHES (8 threads, median 15 ms" in out and out.count("VERDICT") == 1, out
     stall = normal()
@@ -179,10 +198,12 @@ def selftest():
         stall += [sw(t, 6, 0, 400, "swapper/6", 0), sc(t + 0.0001, 6, 400, "node", 8), sc(t + 0.2001, 6, 400, "node", 8),
                   sw(t + 0.201, 6, 400, 0, "node", 8)]
     stall.sort(key=tsec)
-    out = "\n".join(report(read(normal()), read(stall), 10))
+    out = "\n".join(report(read(running(8, "node", 400)), read(stall), 10))
     assert "node (pid_ns 8) spends 0.08 cores" in out and "KIND: ONE THREAD, LONG STALLS (4 stretches of 100 ms or more, longest 200 ms, 100% of them in one thread" in out, out
     out = "\n".join(report(read(normal()), read(normal()), 10))
     assert "NO LONG CPU STRETCHES" in out, out
+    out = "\n".join(report(read(normal()), read(spin), 10))   # the same stretches from a program new in the slice
+    assert "NOTE: srv (pid_ns 9)" in out and "NO LONG CPU STRETCHES" in out, out
     print("selftest OK")
 
 
