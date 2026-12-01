@@ -3,7 +3,7 @@
 #SBATCH --job-name=tools1-32-sweep
 #SBATCH --partition=compute
 #SBATCH --nodes=1
-#SBATCH --time=01:00:00
+#SBATCH --time=03:00:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools1-32-sweep-%j.out
 # Sweep of the verdict tools of blueprints 1-32 on EVERY run of the dataset (895), found through
 # dataset/catalog/runs.csv - the same design as tools33_64_sweep.sbatch (01-12-2026, for the Montreal results).
@@ -30,7 +30,8 @@ set -uo pipefail
 S=/scratch/yuvraj17/stratatrace
 REPO=$S/repo; L=$REPO/Blueprint/latency
 W=${W:-$S/work/sweep_tools1_32}
-JOBS=${JOBS:-128}; JOBS_GZ=${JOBS_GZ:-64}
+JOBS=${JOBS:-128}; JOBS_GZ=${JOBS_GZ:-48}   # 48 v3 copies (~1.4 TB): room for the index job's 32 beside it
+# 3 h (01-12-2026 pilot): one Sock Shop run took 8-50 min alone; 304 v2 + 169 v3 runs at 128/48 at once, resumable
 export BT2=$S/tools/bt21.sh
 export TMPDIR="${SLURM_TMPDIR:-/tmp}/bt"; mkdir -p "$TMPDIR" "$W/out" "$W/k" "$W/tmp"
 module load python/3.11 >/dev/null 2>&1 || true
