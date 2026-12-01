@@ -10,7 +10,7 @@
 #
 # For each process, in a baseline slice and a suspect slice:
 #   gc cpu     CPU time of its threads with a collector's name (ms per second)
-#   hand-back  madvise + munmap calls per second
+#   hand-back  madvise calls per second (munmap is not counted: it also frees thread stacks)
 #   cpu        CPU time of the whole process
 #
 # Usage:
@@ -26,12 +26,17 @@ from collections import defaultdict
 GC_NAMES = re.compile(r"^(GC Thread|G1 |VM Thread|ZWorker|ZDirector|Shenandoah|ParGC|V8 GC|v8:gc|Go GC)")
 MIN_GC_CPU = 0.05      # route 1: collector-named threads use 50 ms of CPU per second
 MIN_GC_RISE = 5        # ... 5 times their baseline (baseline counted as 2 ms/s at least)
-MIN_BACK = 50          # route 2: madvise + munmap calls per second
+MIN_BACK = 50          # route 2: madvise calls per second
 MIN_BACK_RISE = 10     # ... 10 times the baseline (baseline counted as 2/s at least)
 MIN_CPU_RISE = 1.5     # ... and the process uses 1.5 times its baseline CPU
 # Bars set before the first labelled run was read in full (30-11-2026), from what a collector
 # under pressure does. Runs 1 of Java, Go and Node were looked at only to see the events
 # (Java: 6 GC threads at ~21 ms/s, none before; Go: madvise 4 -> 1,067/s; Node: munmap 0 -> 178/s).
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): the hand-back route counts madvise only. munmap also
+# frees thread stacks, so a server with a thread per connection fired it under connection churn (C, Java,
+# Python: 400-800 munmap per second; 13 of the 21 alarms). The labelled runs pass on madvise alone: Go about
+# 1,060-1,210 per second, Node about 90-108 (both about 0 before). The other 8 alarms are real collector work
+# (a Train Ticket JVM under a memory cap or restarting; toxiproxy, a Go program, collecting more under 3x load).
 LINE = re.compile(r'^\[(\d\d):(\d\d):([\d.]+)\] \([^)]*\) \S+ (\w+): \{ cpu_id = \d+ \}, '
                   r'\{ pid = (\d+), tid = (\d+), procname = "([^"]*)"')
 SW = re.compile(r'prev_comm = "([^"]*)", prev_tid = (\d+), .*?next_tid = (\d+)')
@@ -65,7 +70,7 @@ def read(lines):
                 if pcomm == m.group(7) or not p["name"]:
                     p["name"] = m.group(7)
             on[ntid] = t
-        elif ev in ("syscall_entry_madvise", "syscall_entry_munmap"):
+        elif ev == "syscall_entry_madvise":
             out[pid]["back"] += 1
             out[pid]["name"] = out[pid]["name"] or m.group(7)
     return out
@@ -86,7 +91,7 @@ def report(base, fault, secs):
     for _, _, pid, name, gc, bgc, back, bback, cpu, bcpu, _ in rows[:8]:
         print(f"{pid:>9} {name:16s} {gc * 1000:6.1f}ms {bgc * 1000:5.1f}ms {back:11.1f} {bback:7.1f} {cpu * 1000:5.0f}ms {bcpu * 1000:5.0f}ms")
     bars = (f"the bars are collector threads at {MIN_GC_CPU * 1000:.0f} ms/s and {MIN_GC_RISE}x the baseline, or "
-            f"{MIN_BACK} madvise+munmap per second at {MIN_BACK_RISE}x the baseline with {MIN_CPU_RISE}x the CPU")
+            f"{MIN_BACK} madvise per second at {MIN_BACK_RISE}x the baseline with {MIN_CPU_RISE}x the CPU")
     if rows and rows[0][0]:
         _, _, pid, name, gc, bgc, back, bback, cpu, bcpu, r1 = rows[0]
         how = (f"its collector threads used {gc * 1000:.0f} ms of CPU per second ({bgc * 1000:.1f} before)" if r1 else
