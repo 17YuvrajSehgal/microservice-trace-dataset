@@ -54,14 +54,16 @@ one() {
     A=$(date -u -d "$A + 100 seconds" +%Y-%m-%dT%H:%M:%SZ)
   fi
   local day=${A:0:10} T=$W/tmp/$id; mkdir -p $T
-  at() { local n=$1; if [ "${n#-}" != "$n" ]; then date -u -d "$A - ${n#-} seconds" +%H:%M:%S; else date -u -d "$A + ${n#+} seconds" +%H:%M:%S; fi; }
+  # each slice gets the DATE of its own start: a window that starts before midnight and an injection
+  # after it are on different days (fixed 30-11-2026; io_stall C r1 got an empty baseline before)
+  at() { local n=$1; if [ "${n#-}" != "$n" ]; then date -u -d "$A - ${n#-} seconds" "+%Y-%m-%d %H:%M:%S"; else date -u -d "$A + ${n#+} seconds" "+%Y-%m-%d %H:%M:%S"; fi; }
   local n60=60 b60=-70; [ "$env" = controlled ] && { n60=55; b60=-57; }
-  bash $X "$CTF" $day $(at -40) 10 $T/b10 "$E10" >> $T/x.log 2>&1
-  bash $X "$CTF" $day $(at +30) 10 $T/f10 "$E10" >> $T/x.log 2>&1
-  bash $X "$CTF" $day $(at -40) 20 $T/b20 "$E20" >> $T/x.log 2>&1
-  bash $X "$CTF" $day $(at +30) 20 $T/f20 "$E20" >> $T/x.log 2>&1
-  bash $X "$CTF" $day $(at $b60) $n60 $T/b60 "$E60" >> $T/x.log 2>&1
-  bash $X "$CTF" $day $(at +20) $n60 $T/f60 "$E60" >> $T/x.log 2>&1
+  bash $X "$CTF" $(at -40) 10 $T/b10 "$E10" >> $T/x.log 2>&1
+  bash $X "$CTF" $(at +30) 10 $T/f10 "$E10" >> $T/x.log 2>&1
+  bash $X "$CTF" $(at -40) 20 $T/b20 "$E20" >> $T/x.log 2>&1
+  bash $X "$CTF" $(at +30) 20 $T/f20 "$E20" >> $T/x.log 2>&1
+  bash $X "$CTF" $(at $b60) $n60 $T/b60 "$E60" >> $T/x.log 2>&1
+  bash $X "$CTF" $(at +20) $n60 $T/f60 "$E60" >> $T/x.log 2>&1
   [ -n "$tmpk" ] && rm -rf $tmpk
   for s in b10 f10 b20 f20 b60 f60; do [ -s $T/$s ] || { echo "SLICE FAILED $s ($(tail -1 $T/x.log))" > $O/FAILED; rm -rf $T; touch $O/.done; return; }; done
   g() { grep -E "$2" $T/$1 > $T/$1.$3; }          # one tool's events from a wide slice
