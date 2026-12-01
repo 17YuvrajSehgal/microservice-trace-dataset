@@ -3,7 +3,7 @@
 #SBATCH --job-name=tools-retest
 #SBATCH --partition=compute
 #SBATCH --nodes=1
-#SBATCH --time=02:00:00
+#SBATCH --time=01:20:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools-retest-%j.out
 # RE-TEST of the tools changed after the 33-64 sweep (see results/FIXES.md), on all 895 runs.
 # Same slices and windows as tools33_64_sweep.sbatch, plus: a 10 s slice AT the injection (tool 40), the log
