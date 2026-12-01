@@ -10,7 +10,7 @@
 
 **When to use this.** One CPU is busy all the time with no service using more CPU; or threads pinned to one CPU slow down.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -29,6 +29,7 @@ Problems that look similar:
 - A busy normal process on one CPU: priority 0-39, the scheduler shares the CPU.
 - Kernel real-time threads (migration/N, priority -100): left out by name.
 - A CPU quota or a low CPU weight: waits in one container, not one CPU held.
+- Found in the sweep of all 895 runs: priority_inversion's mid threads are real-time spinners (blueprint 11's problem).
 
 ## Part 2. What you need
 
@@ -92,4 +93,4 @@ fault_type: rt_hog. The task and CPU on the verdict line. Fix: stop it, or give 
 - **Own runs: 5 of 5** (88-98% of the slice, 0% before); reversed quiet.
 - **Quiet on the other 15 group-4 runs.**
 - **No service was slowed** at this load: the tasks on that CPU moved to others. This is a kernel and host-metric family.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 9 (priority_inversion 9).

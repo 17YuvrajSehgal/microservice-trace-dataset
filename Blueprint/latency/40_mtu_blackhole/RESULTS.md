@@ -18,3 +18,13 @@ segments were 537-999 bytes); "at least 80%, then 50%, of the segments above the
 found 0 and then 3 of 5 (the share swung 37-78%: a dropped segment's resends back off, so a 10 s
 slice often holds only its first send); the final rule is the size split (every resent segment
 200+ bytes, at most 5% of 50+ smaller segments resent).
+
+## On all 895 runs
+
+From the re-test after the sweep's fixes (01-12-2026): `big_resends.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 12 (svc_net 5, data_exfiltration 4, anomaly_net 3).
+
+Why the 12 fire: real packet loss: svc_net and anomaly_net drop packets; a bulk transfer (data_exfiltration) resends huge segments.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

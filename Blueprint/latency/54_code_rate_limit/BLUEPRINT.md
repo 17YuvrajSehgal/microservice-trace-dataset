@@ -10,7 +10,7 @@
 
 **When to use this.** A service suddenly answers part of its requests with fast errors (500 or 429), and nothing it depends on is slow.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8 and the 20 of group 4. The second tool's bars were set after seeing 10 of those runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8 and the 20 of group 4. The second tool's bars were set after seeing 10 of those runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -32,6 +32,7 @@ Problems that look similar:
 - A failing dependency behind the breaker (`mtu_blackhole`, `error_storm`): the dependency's error is logged; `breaker_cause.py` names it.
 - Any other new error stream (in `dns_delay_jvm` the orders service logs connection errors): `log_errors.py` fires, the message differs.
 - A real rate limiter in front of the service (a proxy): the service itself logs nothing; not covered by these tools.
+- Found in the sweep of all 895 runs: real open circuit breakers in other faults (error_storm, conn_pool_exhaustion, mtu_blackhole, slow_db, port_exhaustion); the tool names their cause.
 
 ## Part 2. What you need
 
@@ -98,4 +99,4 @@ fault_type: code_rate_limit. The service on the verdict line. Fix: raise the lim
 - **`log_errors.py` also fires on all 5 `dns_delay_jvm` runs** (a different message); `breaker_cause.py` is quiet there.
 - **`breaker_cause.py` separates this family from `mtu_blackhole` (5 of 5 each way)**, but its bars were set after seeing those 10 runs.
 - **It reads go-kit's server error lines only** (the catalogue and the user service here).
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 23 (error_storm 8, conn_pool_exhaustion 5, mtu_blackhole 5, slow_db 3, port_exhaustion 2).

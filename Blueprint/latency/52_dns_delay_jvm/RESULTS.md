@@ -18,3 +18,13 @@ after 5.0 s, the same thread sends again), so it works without a change.
 From the collection's check: the front-end returned 968 to 1,547 failed requests per run, and in 4
 of 5 runs errors went on in the recovery window (13 to 131 failed requests there). The orders
 service's own metrics did not move.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `dns_retry.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 10 (dns_delay 5, fd_exhaustion 5).
+
+Why the 10 fire: dns_delay is the musl sibling (the same dropped queries); under fd_exhaustion node cannot open sockets, so its lookups fail.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

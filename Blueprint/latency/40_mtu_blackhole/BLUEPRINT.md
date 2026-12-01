@@ -10,7 +10,7 @@
 
 **When to use this.** A service fails or hangs on some requests while others work, with no CPU or memory problem.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. The rule was changed twice after seeing the 5 runs. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. The rule was changed twice after seeing the 5 runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -32,6 +32,7 @@ Problems that look similar:
 - Packet loss on a link (`svc_net`, `anomaly_net`): resends of every size.
 - A service that stopped answering: no resends, silence (the slow-client blueprint).
 - The service's own errors: they follow the drops (circuit breaker, 5xx), see the logs blueprint.
+- Found in the sweep of all 895 runs: real packet loss: svc_net and anomaly_net drop packets; a bulk transfer (data_exfiltration) resends huge segments.
 
 ## Part 2. What you need
 
@@ -96,4 +97,4 @@ fault_type: mtu_blackhole. The receiving address on the verdict line and the cut
 - **Quiet on the other 15 group-4 runs.**
 - **0 of 5 in a slice 40 s into the fault**: the circuit breaker has stopped the traffic by then.
 - **The rule was changed twice after seeing the 5 runs** (a fixed size cut-off, then a share of resent segments that swung from 37% to 78%); see RESULTS.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 12 (svc_net 5, data_exfiltration 4, anomaly_net 3).

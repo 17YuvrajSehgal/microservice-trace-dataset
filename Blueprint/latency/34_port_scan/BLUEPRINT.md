@@ -10,7 +10,7 @@
 
 **When to use this.** Nothing is slow and nothing fails, but someone asks whether a service is probing its neighbours.
 
-**Status.** Calibrated on the 5 v3 `port_scan` runs. Tested on those and on 15 other v3 slices; not yet on the 347 sweep runs. Not run by an agent yet.
+**Status.** Calibrated on the 5 v3 `port_scan` runs. Tested on those and on 15 other v3 slices; not yet on the 347 sweep runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -91,3 +91,4 @@ service as compromised.
 - **Own runs: 5 of 5**, 3,904-3,910 pairs on 262 ports; reversed quiet; quiet on 15 other v3 slices.
 - **Not yet run on the 347 sweep runs** (needs a SLURM job).
 - **`new_errors.py` gives no verdict for it** (refused connects are not a limit).
+- **All 895 runs:** Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).

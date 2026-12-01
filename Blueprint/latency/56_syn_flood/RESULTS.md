@@ -18,3 +18,13 @@ from the catalogue to its database proxy, 100% completed. Bars (50 per second to
 5% completed, at most 5 ports, baseline at most 10%) set before the first run and not changed.
 A port scan (many ports, refused) is blueprint 34. From the collection's check: the front-end's p95
 rose 30-75 ms under tracing (0.22-0.23 s to 0.25-0.30 s).
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `half_open.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`. The v4 programs (the same problem in C, Go, Java, Python and Node) are the controlled runs above.
+
+Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 8 (svc_mem_cap 8).
+
+Why the 8 fire: svc_mem_cap: the memory cap kills the target, so connection attempts really never complete.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

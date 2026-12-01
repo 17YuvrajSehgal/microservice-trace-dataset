@@ -21,3 +21,15 @@ History: the bars (5 ms stretches, 0.1 cores, 5 times the baseline) were set bef
 second rule (3 or more stalls of 100 ms with none before) was ADDED after run 1 of
 `code_regex_backtrack`, which the first rule missed at 0.09 cores. Runs r3 and r5 have exactly 3
 stalls, at that bar.
+
+## On all 895 runs
+
+From the final re-test of the second fixes (01-12-2026): `cpu_runs.py` on 111 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 35 (svc_mem_cap 11, code_event_loop_block 5, code_serial_awaits 5, anomaly_mem 4, noisy_neighbor 4, anomaly_cpu 2, priority_inversion 2, slow_query 2). The sibling blueprint's own runs (code_spin_loop, the same tool) fired 5 times, as designed.
+
+Why the 35 fire: real CPU work: stress-ng run inside an existing Train Ticket container, node blocking its event loop, mongod on the slow query, JVMs under memory pressure; the spin loop (blueprint 36) is the same mechanism.
+
+Not found: the 15 v4 spin-loop runs - the v4 program busy-waits 2 ms per request, under the tool's 5 ms stretch bar. Lowering the bar would catch ordinary 2 ms computation everywhere; not changed.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

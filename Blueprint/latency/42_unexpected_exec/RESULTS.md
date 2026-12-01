@@ -9,3 +9,11 @@ Tested on the Trillium login node, 26/27-11-2026, on the 20 group-4 runs (`rt_ho
 Quiet on the other 15 group-4 runs (no container had a new program); reversed quiet in all 20.
 The host's namespace starts about 1,280 programs per minute (the collection's own scripts) and is
 left out. Bar (2 different new programs in one container) set before the first run.
+
+## On all 895 runs
+
+From the final re-test of the second fixes (01-12-2026): `new_programs.py` on 111 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

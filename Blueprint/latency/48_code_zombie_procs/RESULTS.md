@@ -14,3 +14,11 @@ Quiet on the other 45 runs; reversed quiet in all 50. No other parent had an unr
 busiest parent (the collection's script) started 1,034 children and all were freed. Bars (20
 unreaped, 80% of the ended children, baseline at most 10%; a child that ended in the last 2 s
 is not counted) set before the first run and not changed.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `unreaped.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`. The v4 programs (the same problem in C, Go, Java, Python and Node) are the controlled runs above.
+
+Own fault runs found: controlled 9 of 9, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

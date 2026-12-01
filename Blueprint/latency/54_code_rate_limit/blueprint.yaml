@@ -8,15 +8,14 @@ confirms: A service rejects requests above a rate; its own circuit breaker count
   and then fails every request on that path at once.
 evidence: The per-container log files of the run (Docker's timestamped lines)
 not_used: Kernel trace, metrics, spans
-when_to_use: A service suddenly answers part of its requests with fast errors (500 or 429), and nothing it depends
-  on is slow.
-status: Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8 and the 20 of group 4. The second tool's
-  bars were set after seeing 10 of those runs. Not run by an agent yet.
-background: 'Two tools on the logs. `log_errors.py` (from blueprint 41) finds a NEW STREAM of one error message.
-  Here it is the
+when_to_use: A service suddenly answers part of its requests with fast errors (500 or 429), and nothing it depends on
+  is slow.
+status: 'Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8 and the 20 of group 4. The second tool''s bars
+  were set after seeing 10 of those runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.'
+background: 'Two tools on the logs. `log_errors.py` (from blueprint 41) finds a NEW STREAM of one error message. Here
+  it is the
 
-  catalogue''s `circuit breaker is open`. That message only says that the breaker opened; `breaker_cause.py` says
-  why,
+  catalogue''s `circuit breaker is open`. That message only says that the breaker opened; `breaker_cause.py` says why,
 
   from the catalogue''s other server-side errors in the same window:
 
@@ -37,13 +36,18 @@ background: 'Two tools on the logs. `log_errors.py` (from blueprint 41) finds a 
   on its own; the verdict rests on the ABSENCE of dependency errors.
 
   '
-lookalikes: 'A failing dependency behind the breaker (`mtu_blackhole`, `error_storm`): the dependency''s error is
-  logged; `breaker_cause.py` names it.
+lookalikes: 'A failing dependency behind the breaker (`mtu_blackhole`, `error_storm`): the dependency''s error is logged;
+  `breaker_cause.py` names it.
 
-  Any other new error stream (in `dns_delay_jvm` the orders service logs connection errors): `log_errors.py` fires,
-  the message differs.
+  Any other new error stream (in `dns_delay_jvm` the orders service logs connection errors): `log_errors.py` fires, the
+  message differs.
 
-  A real rate limiter in front of the service (a proxy): the service itself logs nothing; not covered by these tools.'
+  A real rate limiter in front of the service (a proxy): the service itself logs nothing; not covered by these tools.
+
+  Found in the sweep of all 895 runs: real open circuit breakers in other faults (error_storm, conn_pool_exhaustion,
+  mtu_blackhole, slow_db, port_exhaustion); the tool names their cause.
+
+  '
 tools:
   idx_summary.py:
     does: Date, span, health
@@ -86,8 +90,7 @@ steps:
     goal: Pick the suspect time.
     suggested:
     - idx_summary.py $TRACE --rate 10
-    read: 'If you were given a suspect time, use it. The logs of a run start about 60 s before the injection; the
-      window
+    read: 'If you were given a suspect time, use it. The logs of a run start about 60 s before the injection; the window
 
       before the suspect time must be inside them, or the tools say NOT JUDGED.
 
@@ -105,8 +108,8 @@ steps:
     suggested:
     - log_errors.py $LOGS <fault_utc> 60
     - breaker_cause.py $LOGS <fault_utc> 60
-    read: '`log_errors.py`: up to 3 VERDICT lines with a sample message. `breaker_cause.py`: one VERDICT line. This
-      fault is a
+    read: '`log_errors.py`: up to 3 VERDICT lines with a sample message. `breaker_cause.py`: one VERDICT line. This fault
+      is a
 
       `circuit breaker is open` stream AND THE BREAKER OPENED ON THE SERVICE''S OWN REJECTIONS.
 
@@ -128,16 +131,16 @@ steps:
         when: breaker_cause.py reads NO NEW OPEN BREAKER
         line: 'VERDICT: NO NEW OPEN BREAKER'
         stop: No breaker opened. Not this fault.
-report: 'fault_type: code_rate_limit. The service on the verdict line. Fix: raise the limit or make callers back
-  off; do not count rejections as breaker failures.
+report: 'fault_type: code_rate_limit. The service on the verdict line. Fix: raise the limit or make callers back off;
+  do not count rejections as breaker failures.
 
   '
 measured:
 - 'Per-run lines: `RESULTS.md` next to this file.'
 - '**Own runs: 5 of 5** with both tools; reversed quiet.'
-- '**`log_errors.py` also fires on all 5 `dns_delay_jvm` runs** (a different message); `breaker_cause.py` is quiet
-  there.'
-- '**`breaker_cause.py` separates this family from `mtu_blackhole` (5 of 5 each way)**, but its bars were set after
-  seeing those 10 runs.'
+- '**`log_errors.py` also fires on all 5 `dns_delay_jvm` runs** (a different message); `breaker_cause.py` is quiet there.'
+- '**`breaker_cause.py` separates this family from `mtu_blackhole` (5 of 5 each way)**, but its bars were set after seeing
+  those 10 runs.'
 - '**It reads go-kit''s server error lines only** (the catalogue and the user service here).'
-- '**Not yet run on the earlier runs.**'
+- '**All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems''
+  runs that fired: 23 (error_storm 8, conn_pool_exhaustion 5, mtu_blackhole 5, slow_db 3, port_exhaustion 2).'

@@ -10,7 +10,7 @@
 
 **When to use this.** A service got slower while its dependencies answer as fast as before and its CPU did not rise.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -30,6 +30,7 @@ Problems that look similar:
 - A queue served by a pool of workers that never sleep: no clock, not seen by this tool.
 - Busy traffic: most gaps are short; the peak must be a bump at 4 ms or more.
 - A lock held across a call (blueprint 25): calls stop overlapping, no clock.
+- Found in the sweep of all 895 runs: the v4 test client paces its 4 workers with a timer; when they fall in step (after a fault, and once in a healthy twin) its calls really leave on a clock.
 
 ## Part 2. What you need
 
@@ -94,4 +95,4 @@ fault_type: code_unbounded_queue. Copy the VERDICT line. Fix: bound the queue an
 - **Quiet on the other 65 runs.**
 - **Changed after the first 70-run test**: the server of a connection is now the side with a port below 32768 (the first version sometimes took the server for the client). Also changed then: the clock is looked for from 4 ms and must be a bump (one reversed run had fired on busy traffic).
 - **It sees a queue only when a timer drains it.**
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 1. Other problems' runs that fired: 11 (mem_cap 4, rt_hog 4, code_spin_loop 2, slow_reader 1).

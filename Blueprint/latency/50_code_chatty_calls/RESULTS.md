@@ -21,3 +21,11 @@ keep retries out, so it missed this family: the extra calls overload the catalog
 are 8 to 9 times slower. The flag `--slower-ok` adds a second verdict: calls per request at least
 2 times the baseline, the server gets at least 2 times the calls, and the answers are slower.
 Without the flag the tool behaves as before.
+
+## On all 895 runs
+
+From the re-test after the sweep's fixes (01-12-2026): `call_fanout.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

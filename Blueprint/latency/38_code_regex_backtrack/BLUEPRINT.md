@@ -10,7 +10,7 @@
 
 **When to use this.** A single-threaded service (Node) has a p95 far above its p50, with nothing failing.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. Not yet checked on the earlier 349 runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. Not yet checked on the earlier 349 runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -30,6 +30,7 @@ Problems that look similar:
 - A blocked event loop (`code_event_loop_block`): the same thread, but EVERY request blocks it, not a few.
 - A CPU-heavy service under normal load: stretches in the baseline too (the MongoDB carts-db spends 0.85-1.47 cores in stretches in every slice).
 - A CPU cap: threads wait for a core instead (blueprint 33's tool).
+- Found in the sweep of all 895 runs: real CPU work: stress-ng run inside an existing Train Ticket container, node blocking its event loop, mongod on the slow query, JVMs under memory pressure; the spin loop (blueprint 36) is the same mechanism.
 
 ## Part 2. What you need
 
@@ -97,3 +98,4 @@ rewrite the pattern without nested quantifiers, or bound the input length. The t
 - **The stall rule was added after run 1**, and 2 of the 5 runs sit exactly at its bar (3 stalls in 10 s). A longer slice would give more margin.
 - **A blocked event loop reads the same KIND** with far more stalls; the rate separates them, not the tool.
 - **Not yet run on the earlier 349 runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 35 (svc_mem_cap 11, code_event_loop_block 5, code_serial_awaits 5, anomaly_mem 4, noisy_neighbor 4, anomaly_cpu 2, priority_inversion 2, slow_query 2). The sibling blueprint's own runs (code_spin_loop, the same tool) fired 5 times, as designed.

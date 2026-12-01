@@ -10,7 +10,7 @@
 
 **When to use this.** The number of processes on a host or in a container climbs with no load change; or you look for the cause before a later 'cannot fork'.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -91,4 +91,4 @@ fault_type: code_zombie_procs. Copy the VERDICT line. Fix: wait for every child 
 - Per-run lines: `RESULTS.md` next to this file.
 - **Own runs: 5 of 5**; reversed quiet.
 - **Quiet on the other 45 runs** (0 unreaped children anywhere).
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: controlled 9 of 9, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).

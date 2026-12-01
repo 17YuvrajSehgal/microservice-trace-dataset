@@ -10,7 +10,7 @@
 
 **When to use this.** One service's answers got slower and it resends data, but no packet is dropped anywhere.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -28,6 +28,7 @@ Problems that look similar:
 
 - Packet loss (blueprints 5 and 7): segments are sent twice and none arrives late; resends are not counted as late.
 - A constant delay (blueprint 51) or a rate limit (blueprint 32): the order is kept.
+- Found in the sweep of all 895 runs: netem jitter in anomaly_net and svc_net really reorders packets.
 
 ## Part 2. What you need
 
@@ -91,4 +92,4 @@ fault_type: net_reorder. Copy the VERDICT line. Fix: remove the reordering on th
 - **Own runs: 5 of 5**; reversed quiet.
 - **Quiet on the other 45 runs** (at most 2 late segments).
 - **The share bar was lowered after run 1** (from 2% to 0.5%); see RESULTS.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 16 (anomaly_net 11, svc_net 5).

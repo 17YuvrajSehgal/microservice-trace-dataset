@@ -23,3 +23,11 @@ Changed after run 1 (the first version missed its own family, then fired on two 
 4. The share bar came back, for files only: cadvisor opened 8,006 files in one slice and had 68
    open at the end (under 1%); the leaking service kept 74 of 110.
 The bars now: 30 files that stay open, 20% of the files opened, baseline at most 20% of it.
+
+## On all 895 runs
+
+From the re-test after the sweep's fixes (01-12-2026): `fd_growth.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`. The v4 programs (the same problem in C, Go, Java, Python and Node) are the controlled runs above.
+
+Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

@@ -9,8 +9,8 @@ confirms: A service returns far more data per answer than its callers need, so b
 evidence: An LTTng kernel trace only, with `net_dev_queue`
 not_used: Logs, metrics, spans, source code
 when_to_use: Network traffic or a caller's memory grows with no change in request rate.
-status: Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. One rule added after run 1. Not yet checked
-  on the earlier 349 runs. Not run by an agent yet.
+status: 'Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. One rule added after run 1. Not yet checked on the
+  earlier 349 runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.'
 background: '`bytes_per_call.py` counts, per server address and port, the answers per second and the bytes per answer,
 
   each packet once. A larger answer travels through every service in front of the source, so those rise
@@ -108,8 +108,8 @@ steps:
         when: the tool reads NO LARGER ANSWERS
         line: 'VERDICT: NO LARGER ANSWERS'
         stop: No server's answers grew. Not this fault.
-report: 'fault_type: code_large_payload. The server on the verdict line. Fix: return only the fields the caller
-  needs, and
+report: 'fault_type: code_large_payload. The server on the verdict line. Fix: return only the fields the caller needs,
+  and
 
   page large results. The trace cannot see which fields.
 
@@ -118,6 +118,8 @@ measured:
 - 'Per-run lines: `RESULTS.md` next to this file.'
 - '**Own runs: 5 of 5** (17-21 times larger answers); reversed quiet.'
 - '**Quiet on the other 15 group-2 runs.**'
-- '**One rule added after run 1**: only the largest rise gets a verdict; the 3 services in front of the source rose
-  about 4 times and are listed apart.'
+- '**One rule added after run 1**: only the largest rise gets a verdict; the 3 services in front of the source rose about
+  4 times and are listed apart.'
 - '**Not yet run on the earlier 349 runs.**'
+- '**All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems''
+  runs that fired: 0 (none).'

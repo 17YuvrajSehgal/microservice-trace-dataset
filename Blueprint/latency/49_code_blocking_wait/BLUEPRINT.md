@@ -10,7 +10,7 @@
 
 **When to use this.** A single-threaded service (Node) is slower at the median and the tail while its CPU use did not rise.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -28,6 +28,7 @@ Problems that look similar:
 - A blocked event loop (blueprint 17) or regex backtracking (blueprint 38): the thread is ON the CPU for the whole stall.
 - A thread that waits for its next piece of work: a database connection thread was on the CPU 52-56% of two healthy slices and slept 44-51 times for 18 to 182 ms. Sleeps of mixed length are listed without a verdict.
 - A CPU limit (blueprint 1): the thread is runnable and waits, it does not sleep.
+- Found in the sweep of all 895 runs: anomaly_mem: a busy node thread really stalls under host memory pressure.
 
 ## Part 2. What you need
 
@@ -92,4 +93,4 @@ fault_type: code_blocking_wait. Copy the VERDICT line. Fix: never block the even
 - **Quiet on the other 45 runs.**
 - **The bars were set on run 1, and the rule was narrowed after the 50-run test**; see RESULTS.
 - **A blocking call whose length varies is not confirmed by this tool.**
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 1 (anomaly_mem 1).

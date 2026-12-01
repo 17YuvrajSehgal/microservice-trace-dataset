@@ -4,15 +4,14 @@ id: login_bruteforce
 fault_type: login_bruteforce
 title: 'a new stream of error messages in one service''s log (here: failed logins)'
 problem_class: Security (credential guessing)
-confirms: One client tries passwords for an account many times per second; every attempt fails and the user service
-  logs each failure.
+confirms: One client tries passwords for an account many times per second; every attempt fails and the user service logs
+  each failure.
 evidence: The per-container log files of the run (Docker's timestamped lines)
 not_used: Kernel trace, metrics, spans
 when_to_use: Something may be attacking the shop, or a service suddenly logs one error over and over.
-status: Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. One rule added after run 1. Not yet checked
-  on the earlier runs. Not run by an agent yet.
-background: '`log_errors.py` keeps the log lines that look like errors, turns each into a template (numbers and
-  ids replaced)
+status: 'Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. One rule added after run 1. Not run by an agent
+  yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.'
+background: '`log_errors.py` keeps the log lines that look like errors, turns each into a template (numbers and ids replaced)
 
   and compares every template''s rate in a suspect window and the window just before. The span-export lines the
 
@@ -37,7 +36,12 @@ lookalikes: 'Any fault that makes a service fail: its error stream is found too;
 
   A real user who mistypes a password: a few lines, far under 1 per second.
 
-  Lines that are not messages (span exports): left out by name.'
+  Lines that are not messages (span exports): left out by name.
+
+  Found in the sweep of all 895 runs: real new error streams of other faults (gateway errors, circuit breakers, MySQL
+  exceptions); none is about logins, and this blueprint confirms only failed-login messages, so 0 at the blueprint level.
+
+  '
 tools:
   idx_summary.py:
     does: Date, span, health
@@ -77,8 +81,7 @@ steps:
     goal: Pick the suspect time.
     suggested:
     - idx_summary.py $TRACE --rate 10
-    read: 'If you were given a suspect time, use it. The logs of a run start about 60 s before the injection; the
-      window
+    read: 'If you were given a suspect time, use it. The logs of a run start about 60 s before the injection; the window
 
       before the suspect time must be inside them, or the tool says NOT JUDGED.
 
@@ -95,8 +98,8 @@ steps:
     goal: Compare error messages per container before and after the suspect time.
     suggested:
     - log_errors.py $LOGS <fault_utc> 60
-    read: 'A table of error messages per container and up to 3 VERDICT lines with a sample of each message. Read
-      the message: it names the fault.
+    read: 'A table of error messages per container and up to 3 VERDICT lines with a sample of each message. Read the
+      message: it names the fault.
 
       '
     sets: []
@@ -111,21 +114,25 @@ steps:
       other_stream:
         when: the tool reads A NEW STREAM OF ERRORS about something else
         line: 'VERDICT: A NEW STREAM OF ERRORS'
-        stop: 'A new error stream, but not failed logins. Follow the message (for example a circuit breaker: see
-          the network blueprints).'
+        stop: 'A new error stream, but not failed logins. Follow the message (for example a circuit breaker: see the
+          network blueprints).'
       none:
         when: the tool reads NO NEW STREAM OF ERRORS or NOT JUDGED
         line: 'VERDICT: NO NEW STREAM OF ERRORS'
         stop: No new error stream. Not this fault.
-report: 'fault_type: login_bruteforce. The containers and messages on the verdict lines. Fix: block the client,
-  rate-limit or lock logins for the account.
+report: 'fault_type: login_bruteforce. The containers and messages on the verdict lines. Fix: block the client, rate-limit
+  or lock logins for the account.
 
   '
 measured:
 - 'Per-run lines: `RESULTS.md` next to this file.'
 - '**Own runs: 5 of 5**; reversed quiet (every reversed window inside the logs).'
-- '**Also fires on all 5 `mtu_blackhole` runs** (real error streams); quiet on `rt_hog` and `unexpected_exec`. It
-  is a locator for error streams; the message decides.'
+- '**Also fires on all 5 `mtu_blackhole` runs** (real error streams); quiet on `rt_hog` and `unexpected_exec`. It is
+  a locator for error streams; the message decides.'
 - '**One rule added after run 1**: the span-export lines are left out (they made every reversed check fire).'
 - '**The logs cannot show the source address** of the attempts here; the user service does not log it.'
-- '**Not yet run on the earlier runs.**'
+- '**All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems''
+  runs that fired: 111 (svc_mem_cap 16, error_storm 9, slow_db 8, anomaly_net 7, code_rate_limit 5, conn_pool_exhaustion
+  5, db_table_lock 5, dependency_outage 5, disk_full 5, dns_delay 5, dns_delay_jvm 5, fd_exhaustion 5, mtu_blackhole
+  5, net_bandwidth 5, pid_limit 5, port_exhaustion 5, slow_client 5, svc_cpu_cap 3, code_event_loop_block 1, cpu_starvation
+  1, lock_contention 1).'

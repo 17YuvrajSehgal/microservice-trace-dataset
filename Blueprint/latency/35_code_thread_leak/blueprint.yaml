@@ -4,16 +4,13 @@ id: code_thread_leak
 fault_type: code_thread_leak
 title: one process starts threads that never end (a thread leak)
 problem_class: Resource leak (a code defect)
-confirms: One process keeps starting threads and none of them ends, so its thread count only grows while it works
-  normally.
+confirms: One process keeps starting threads and none of them ends, so its thread count only grows while it works normally.
 evidence: An LTTng kernel trace only, with `sched_process_fork` and `sched_process_exit`
 not_used: Logs, metrics, spans, source code
-when_to_use: A service's thread count or memory climbs slowly with no other symptom; or it later fails to start
-  a thread.
-status: Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. Not yet checked on the earlier 349 runs. Not
-  run by an agent yet.
-background: 'Programs start threads all the time: a Java service here starts about 75-85 per second when nothing
-  is
+when_to_use: A service's thread count or memory climbs slowly with no other symptom; or it later fails to start a thread.
+status: 'Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. Not yet checked on the earlier 349 runs. Not run
+  by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.'
+background: 'Programs start threads all the time: a Java service here starts about 75-85 per second when nothing is
 
   wrong, and ends as many. `thread_growth.py` counts per process the threads started and the threads that
 
@@ -35,7 +32,12 @@ lookalikes: 'A busy service that starts and ends threads: high start rate, net a
 
   A pile-up behind a frozen dependency: threads started per waiting request that end later (blueprint 15).
 
-  Short-lived helper processes (`docker exec`, `runc`): new processes, not threads; up to 11 per slice here.'
+  Short-lived helper processes (`docker exec`, `runc`): new processes, not threads; up to 11 per slice here.
+
+  Found in the sweep of all 895 runs: Java thread pools growing under a CPU or memory squeeze at about the leak''s rate;
+  a pool stops at its maximum, a leak does not.
+
+  '
 tools:
   idx_summary.py:
     does: Date, span, health
@@ -112,8 +114,8 @@ steps:
         when: the tool reads NO THREAD GROWTH
         line: 'VERDICT: NO THREAD GROWTH'
         stop: No process keeps its threads. Not this fault.
-report: 'fault_type: code_thread_leak. The process on the verdict line. Fix: give every started thread a way to
-  end; do
+report: 'fault_type: code_thread_leak. The process on the verdict line. Fix: give every started thread a way to end;
+  do
 
   not lock goroutines to threads. The trace cannot name the code that starts them.
 
@@ -124,3 +126,5 @@ measured:
 - '**Quiet on the other 15 group-2 runs**, where orders starts and ends 749-854 threads per slice.'
 - '**The margin is small**: 40-42 kept against a bar of 30. A slower leak needs a longer slice.'
 - '**Not yet run on the earlier 349 runs.**'
+- '**All 895 runs:** Own fault runs found: controlled 12 of 12, sockshop 5 of 5. Healthy twins and normal runs that fired:
+  0. Other problems'' runs that fired: 12 (svc_mem_cap 8, svc_cpu_cap 2, cpu_weight 1, svc_net 1).'

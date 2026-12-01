@@ -17,3 +17,13 @@ Quiet on the other 45 runs; reversed quiet in all 50. The nearest other process 
 Caveat: in the collection's own check the catalogue's p95 was about 87 ms in these traced runs and
 32 ms in the calibration without tracing. Tracing adds a cost to every context switch, so this
 family is likely harsher under tracing than without it. Not checked.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `switch_rate.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 5 (slow_client 5).
+
+Why the 5 fire: slow_client: hundreds of threads blocked on slow clients wake all the time - a real thread storm.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

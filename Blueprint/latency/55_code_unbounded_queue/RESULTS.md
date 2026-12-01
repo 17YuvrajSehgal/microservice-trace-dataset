@@ -20,3 +20,13 @@ runs 1 and 2. The first 70-run test then missed r2 (the tool had taken an epheme
 server) and fired once reversed (traefik to the front-end: busy traffic, most gaps 1-4 ms). Two
 changes: the server is the side with a port below 32768, and the clock is looked for from 4 ms
 and must be a bump (twice the count 3 ms below it).
+
+## On all 895 runs
+
+From the re-test after the sweep's fixes (01-12-2026): `paced_calls.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 1. Other problems' runs that fired: 11 (mem_cap 4, rt_hog 4, code_spin_loop 2, slow_reader 1).
+
+Why the 11 fire: the v4 test client paces its 4 workers with a timer; when they fall in step (after a fault, and once in a healthy twin) its calls really leave on a clock.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

@@ -23,3 +23,13 @@ Changed after the first 70-run test:
 - The median may rise by at most 25%. Reversed on `code_unbounded_queue` r3 the catalogue's
   answers all shifted with its load (median 1.68 -> 2.79 ms) and the tail passed the first version.
 The other bars (20 long answers, 10 times the baseline, at most 50% of the calls) are as first set.
+
+## On all 895 runs
+
+From the re-test after the sweep's fixes (01-12-2026): `slow_answers.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 44 (svc_cpu_cap 15, anomaly_cpu 5, noisy_neighbor 5, code_regex_backtrack 3, db_table_lock 3, net_bandwidth 3, slow_db 3, svc_mem_cap 3, anomaly_mem 2, rt_hog 2).
+
+Why the 44 fire: real slow tails of other faults; every one says THE SERVER WAITS, and this blueprint confirms only THE SERVER WORKS LONGER, so 0 at the blueprint level.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

@@ -10,7 +10,7 @@
 
 **When to use this.** One service is slower on some requests only, its database looks healthy on average, or the database's CPU went up with no more traffic.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -35,6 +35,7 @@ Problems that look similar:
 - A load change: every answer shifts with the load; the median bar keeps it out.
 - A lock in the database (blueprint 30): long answers with the server WAITING; the KIND says which.
 - Full scans that were there before (issue 28: orders and carts read whole collections): long answers in the baseline too; the rise bar keeps them out.
+- Found in the sweep of all 895 runs: real slow tails of other faults; every one says THE SERVER WAITS, and this blueprint confirms only THE SERVER WORKS LONGER, so 0 at the blueprint level.
 
 ## Part 2. What you need
 
@@ -104,4 +105,4 @@ fault_type: slow_query. The server and client on the verdict line. Fix: find the
 - **Quiet on the other 65 runs.**
 - **Changed after the first 70-run test**: the server of a connection is now the side with a port below 32768 (the first version sometimes took the server for the client). Also added then: the median may rise by at most 25% (a load change had passed the first version, reversed).
 - **It names the database, not the query.** The kernel trace does not carry the query text.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 44 (svc_cpu_cap 15, anomaly_cpu 5, noisy_neighbor 5, code_regex_backtrack 3, db_table_lock 3, net_bandwidth 3, slow_db 3, svc_mem_cap 3, anomaly_mem 2, rt_hog 2).

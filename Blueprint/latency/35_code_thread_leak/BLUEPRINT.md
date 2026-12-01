@@ -10,7 +10,7 @@
 
 **When to use this.** A service's thread count or memory climbs slowly with no other symptom; or it later fails to start a thread.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. Not yet checked on the earlier 349 runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. Not yet checked on the earlier 349 runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -29,6 +29,7 @@ Problems that look similar:
 - A busy service that starts and ends threads: high start rate, net about 0.
 - A pile-up behind a frozen dependency: threads started per waiting request that end later (blueprint 15).
 - Short-lived helper processes (`docker exec`, `runc`): new processes, not threads; up to 11 per slice here.
+- Found in the sweep of all 895 runs: Java thread pools growing under a CPU or memory squeeze at about the leak's rate; a pool stops at its maximum, a leak does not.
 
 ## Part 2. What you need
 
@@ -95,3 +96,4 @@ not lock goroutines to threads. The trace cannot name the code that starts them.
 - **Quiet on the other 15 group-2 runs**, where orders starts and ends 749-854 threads per slice.
 - **The margin is small**: 40-42 kept against a bar of 30. A slower leak needs a longer slice.
 - **Not yet run on the earlier 349 runs.**
+- **All 895 runs:** Own fault runs found: controlled 12 of 12, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 12 (svc_mem_cap 8, svc_cpu_cap 2, cpu_weight 1, svc_net 1).

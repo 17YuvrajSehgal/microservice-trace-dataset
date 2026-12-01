@@ -10,7 +10,7 @@
 
 **When to use this.** A service's port gets very many new connection attempts, or its listen queue is full, with few real clients more.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 70 runs of groups 5-8. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -30,6 +30,7 @@ Problems that look similar:
 - A port scan (blueprint 34): many ports, refused; here one port, never answered.
 - Connection churn (blueprint 45): many attempts, all completed.
 - A busy client pool: all completed.
+- Found in the sweep of all 895 runs: svc_mem_cap: the memory cap kills the target, so connection attempts really never complete.
 
 ## Part 2. What you need
 
@@ -93,4 +94,4 @@ fault_type: syn_flood. Copy the VERDICT line. Fix: block the source and keep SYN
 - **Own runs: 5 of 5**; reversed quiet.
 - **Quiet on the other 65 runs.**
 - **The bars were set before the test and not changed**; run 1 was only looked at to see that the attempts are in the trace.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 8 (svc_mem_cap 8).

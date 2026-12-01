@@ -10,7 +10,7 @@
 
 **When to use this.** A caller of one Java service returns errors in bursts while that service's own metrics look normal.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -29,6 +29,7 @@ Problems that look similar:
 - The same fault on a Node service (blueprint 21): many more lookups, the same verdict.
 - A dependency that is down (blueprint 15): lookups work, connections fail.
 - A wrong DNS answer: the lookup is fast; not covered here.
+- Found in the sweep of all 895 runs: dns_delay is the musl sibling (the same dropped queries); under fd_exhaustion node cannot open sockets, so its lookups fail.
 
 ## Part 2. What you need
 
@@ -92,4 +93,4 @@ fault_type: dns_delay_jvm. Copy the VERDICT line. Fix: repair the resolver; cach
 - **Quiet on the other 45 runs** (at most 1 timed-out lookup of 95).
 - **The tool is unchanged from blueprint 21.** Nothing was fitted to this family.
 - **Errors continue into the recovery window in 4 of 5 runs**; do not read that window as healthy.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 10 (dns_delay 5, fd_exhaustion 5).

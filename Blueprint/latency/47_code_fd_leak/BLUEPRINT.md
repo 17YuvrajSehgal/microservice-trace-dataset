@@ -10,7 +10,7 @@
 
 **When to use this.** A service's open descriptors climb for minutes with no change in traffic; or you look for the cause before a later 'too many open files'.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -92,4 +92,4 @@ fault_type: code_fd_leak. Copy the VERDICT line. Fix: close every file you open;
 - **Quiet on the other 45 runs.**
 - **The rule was changed after run 1, in four ways**; see RESULTS. Runs 2-5 were tested with the final rule.
 - **A socket leak is not confirmed by this tool.** Socket growth is listed without a verdict.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).

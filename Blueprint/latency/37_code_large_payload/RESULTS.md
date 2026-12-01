@@ -15,3 +15,11 @@ host's port forward, about 1.5 -> 6.2 kB per answer. The source's rise is about 
 rise 1.0-1.2 times); reversed quiet in all 20.
 
 History: before the change after run 1 those 3 also got a verdict.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `bytes_per_call.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

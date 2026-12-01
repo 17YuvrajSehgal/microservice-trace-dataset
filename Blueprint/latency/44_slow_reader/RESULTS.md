@@ -16,3 +16,11 @@ Changed after run 1, and why:
 - The first version named the reader's program from every packet of its address and printed
   `traefik`, then `docker-proxy`. Both were wrong: several programs send from that address, and an
   ACK is sent from whatever context the kernel is in. The reader is now named by address and interface.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `zero_window.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`. The v4 programs (the same problem in C, Go, Java, Python and Node) are the controlled runs above.
+
+Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

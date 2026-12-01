@@ -11,3 +11,11 @@ network namespace to ports 1-1024 of the 15 other containers).
 
 Not yet run on the 347 sweep runs (the sweep kept no slices; needs a SLURM job). The bars
 (200 pairs, 50 ports, 10 times) were set before the first run and not changed.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `scan_fanout.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`. The v4 programs (the same problem in C, Go, Java, Python and Node) are the controlled runs above.
+
+Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

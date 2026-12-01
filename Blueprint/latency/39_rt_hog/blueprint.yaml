@@ -4,15 +4,15 @@ id: rt_hog
 fault_type: rt_hog
 title: one CPU is held by a real-time task
 problem_class: CPU (scheduling policy)
-confirms: A task with a real-time policy spins on one CPU, so normal threads on that CPU get only what the kernel's
-  real-time throttling leaves.
+confirms: A task with a real-time policy spins on one CPU, so normal threads on that CPU get only what the kernel's real-time
+  throttling leaves.
 evidence: An LTTng kernel trace only, with `sched_switch`
 not_used: Logs, metrics, spans, source code
 when_to_use: One CPU is busy all the time with no service using more CPU; or threads pinned to one CPU slow down.
-status: Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. Not yet checked on the earlier runs. Not run
-  by an agent yet.
-background: 'A real-time task (SCHED_FIFO or SCHED_RR) always runs before normal tasks on its CPU. LTTng prints
-  its priority as a
+status: 'Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. Not run by an agent yet. Swept on all 895 runs (v2,
+  v3, v4): see RESULTS.md.'
+background: 'A real-time task (SCHED_FIFO or SCHED_RR) always runs before normal tasks on its CPU. LTTng prints its priority
+  as a
 
   negative number (normal tasks are 0-39). `rt_cpu.py` adds up, per CPU, the time the running task had a negative
 
@@ -34,7 +34,11 @@ lookalikes: 'A busy normal process on one CPU: priority 0-39, the scheduler shar
 
   Kernel real-time threads (migration/N, priority -100): left out by name.
 
-  A CPU quota or a low CPU weight: waits in one container, not one CPU held.'
+  A CPU quota or a low CPU weight: waits in one container, not one CPU held.
+
+  Found in the sweep of all 895 runs: priority_inversion''s mid threads are real-time spinners (blueprint 11''s problem).
+
+  '
 tools:
   idx_summary.py:
     does: Date, span, health
@@ -73,11 +77,11 @@ steps:
     goal: Pick a suspect time and a baseline time, 10 s each.
     suggested:
     - idx_summary.py $TRACE --rate 10
-    read: 'The last table is the trace data written per 10 s. If you were given a suspect time, take a slice that
-      starts 40 s after it.
+    read: 'The last table is the trace data written per 10 s. If you were given a suspect time, take a slice that starts
+      40 s after it.
 
-      The baseline slice is the same length, just before the suspect time, with the same traffic. Both must lie
-      inside the trace.
+      The baseline slice is the same length, just before the suspect time, with the same traffic. Both must lie inside
+      the trace.
 
       '
     sets:
@@ -111,14 +115,14 @@ steps:
         when: the tool reads NO CPU HELD BY A REAL-TIME TASK
         line: 'VERDICT: NO CPU HELD BY A REAL-TIME TASK'
         stop: No CPU is held by a user real-time task. Not this fault.
-report: 'fault_type: rt_hog. The task and CPU on the verdict line. Fix: stop it, or give it the normal policy (chrt
-  -o -p 0 <pid>).
+report: 'fault_type: rt_hog. The task and CPU on the verdict line. Fix: stop it, or give it the normal policy (chrt -o
+  -p 0 <pid>).
 
   '
 measured:
 - 'Per-run lines: `RESULTS.md` next to this file.'
 - '**Own runs: 5 of 5** (88-98% of the slice, 0% before); reversed quiet.'
 - '**Quiet on the other 15 group-4 runs.**'
-- '**No service was slowed** at this load: the tasks on that CPU moved to others. This is a kernel and host-metric
-  family.'
-- '**Not yet run on the earlier runs.**'
+- '**No service was slowed** at this load: the tasks on that CPU moved to others. This is a kernel and host-metric family.'
+- '**All 895 runs:** Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired:
+  0. Other problems'' runs that fired: 9 (priority_inversion 9).'

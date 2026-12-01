@@ -10,7 +10,7 @@
 
 **When to use this.** A service is slower and uses more CPU with no more requests; or the host's context-switch rate jumped.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -29,6 +29,7 @@ Problems that look similar:
 - A thread leak (blueprint 35): many threads, all asleep, almost no switches.
 - A spin loop (blueprint 36): one thread that never sleeps, long runs.
 - A busy proxy: toxiproxy made up to 16,407 switches per second over 17 threads; the thread bar keeps it out.
+- Found in the sweep of all 895 runs: slow_client: hundreds of threads blocked on slow clients wake all the time - a real thread storm.
 
 ## Part 2. What you need
 
@@ -92,4 +93,4 @@ fault_type: code_ctxswitch_storm. Copy the VERDICT line. Fix: size the thread po
 - **Own runs: 5 of 5**; reversed quiet.
 - **Quiet on the other 45 runs.**
 - **The service was slowed more in the traced runs than in the calibration without tracing** (catalogue p95 about 87 ms against 32 ms). A likely reason is the tracing cost per context switch; this was not checked.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 5 (slow_client 5).

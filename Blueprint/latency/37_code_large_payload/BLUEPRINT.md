@@ -10,7 +10,7 @@
 
 **When to use this.** Network traffic or a caller's memory grows with no change in request rate.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. One rule added after run 1. Not yet checked on the earlier 349 runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. One rule added after run 1. Not yet checked on the earlier 349 runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -94,3 +94,4 @@ page large results. The trace cannot see which fields.
 - **Quiet on the other 15 group-2 runs.**
 - **One rule added after run 1**: only the largest rise gets a verdict; the 3 services in front of the source rose about 4 times and are listed apart.
 - **Not yet run on the earlier 349 runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).

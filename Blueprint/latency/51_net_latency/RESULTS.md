@@ -16,3 +16,13 @@ its bar; reordering is blueprint 46). This family and `net_bandwidth` get the sa
 
 In the collection's check the catalogue's own span p50 went from 1.5 to 43 ms: the delay is on every
 packet the catalogue sends, also to its database, so the service itself looks slow.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `dev_delay.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 26 (anomaly_net 11, svc_net 10, net_bandwidth 5).
+
+Why the 26 fire: real qdisc delays: anomaly_net (every container), svc_net (one container, with loss), net_bandwidth (blueprint 32's problem, the same tool).
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

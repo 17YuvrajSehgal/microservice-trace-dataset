@@ -9,8 +9,8 @@ confirms: 'One container''s address tries to connect to hundreds of different po
 evidence: An LTTng kernel trace only, with `net_dev_queue`
 not_used: Logs, metrics, spans, source code
 when_to_use: Nothing is slow and nothing fails, but someone asks whether a service is probing its neighbours.
-status: Calibrated on the 5 v3 `port_scan` runs. Tested on those and on 15 other v3 slices; not yet on the 347 sweep
-  runs. Not run by an agent yet.
+status: 'Calibrated on the 5 v3 `port_scan` runs. Tested on those and on 15 other v3 slices; not yet on the 347 sweep
+  runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.'
 background: 'A service talks to a few peers on a few ports, again and again. A scan is the opposite: one source,
 
   hundreds of different destination ports, each tried once, almost all refused. `scan_fanout.py` counts,
@@ -87,8 +87,8 @@ steps:
     - extract_slice.sh $TRACE <day> <base_time> 20 $WORK/b.txt $EV
     - extract_slice.sh $TRACE <day> <fault_time> 20 $WORK/f.txt $EV
     - scan_fanout.py $WORK/f.txt 20 $WORK/b.txt
-    read: 'One row per source and one VERDICT line. The scanner here runs in the front-end''s network namespace
-      from the
+    read: 'One row per source and one VERDICT line. The scanner here runs in the front-end''s network namespace from
+      the
 
       host, so the address is the front-end''s while the program name is the scanner''s: go by the address.
 
@@ -116,3 +116,5 @@ measured:
 - '**Own runs: 5 of 5**, 3,904-3,910 pairs on 262 ports; reversed quiet; quiet on 15 other v3 slices.'
 - '**Not yet run on the 347 sweep runs** (needs a SLURM job).'
 - '**`new_errors.py` gives no verdict for it** (refused connects are not a limit).'
+- '**All 895 runs:** Own fault runs found: controlled 15 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired:
+  0. Other problems'' runs that fired: 0 (none).'

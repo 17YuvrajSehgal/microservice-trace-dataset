@@ -10,7 +10,7 @@
 
 **When to use this.** One service and its callers got slower by a steady amount, with no resends and no errors.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 50 runs of groups 5-7. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -29,6 +29,7 @@ Problems that look similar:
 - A rate limit (blueprint 32): the same verdict with KIND 'a rate limit or a full queue'; the wait varies.
 - Reordering (blueprint 46): only part of the packets wait, and the tool stays quiet.
 - Delay with loss (blueprint 5): packets are also sent again.
+- Found in the sweep of all 895 runs: real qdisc delays: anomaly_net (every container), svc_net (one container, with loss), net_bandwidth (blueprint 32's problem, the same tool).
 
 ## Part 2. What you need
 
@@ -92,4 +93,4 @@ fault_type: net_latency. Copy the VERDICT line. Fix: remove the delay on the pat
 - **Own runs: 5 of 5**, each with KIND: A FIXED DELAY; reversed quiet.
 - **Quiet on the other 45 runs**, including the 5 `net_reorder` runs.
 - **The tool is unchanged from blueprint 32.** Nothing was fitted to this family.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 26 (anomaly_net 11, svc_net 10, net_bandwidth 5).

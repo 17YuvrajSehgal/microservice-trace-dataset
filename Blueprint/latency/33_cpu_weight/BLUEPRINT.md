@@ -10,7 +10,7 @@
 
 **When to use this.** One service is slow on a busy host, with no CPU quota and all CPUs available to it.
 
-**Status.** Calibrated on the 5 v3 `cpu_weight` runs (carts at weight 10, a 12-process neighbour). Bars set from the sweep's numbers; the tool itself was run only on the v3 slices. Not run by an agent yet.
+**Status.** Calibrated on the 5 v3 `cpu_weight` runs (carts at weight 10, a 12-process neighbour). Bars set from the sweep's numbers; the tool itself was run only on the v3 slices. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -28,6 +28,7 @@ Problems that look similar:
 - A CPU quota (`svc_cpu_cap` aggressive): the same picture with a higher number. Check for a 100 ms ceiling first.
 - A small cpuset: lower wait per core; `cpu_confine.py` names it (blueprint 26).
 - Host-wide CPU stress: every container waits more.
+- Found in the sweep of all 895 runs: real CPU starvation in other faults: a thread storm (code_ctxswitch_storm) and a CPU quota (svc_cpu_cap, blueprint 1's problem).
 
 ## Part 2. What you need
 
@@ -96,3 +97,4 @@ others' change. Fix: give it its normal CPU weight. Check for a CPU quota before
 - **Quiet on the 15 other v3 slices tested** (`db_table_lock`, `slow_client`, `net_bandwidth`).
 - **Not yet run on the 347 sweep runs.** From the same numbers in the sweep's tables: a CPU quota (`svc_cpu_cap`, 3 aggressive runs) would fire; normal runs stay at most 1.17.
 - **Its baseline is a busy host**, not comparable with the other families.
+- **All 895 runs:** Own fault runs found: sockshop 8 of 8. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 6 (code_ctxswitch_storm 3, svc_cpu_cap 3).

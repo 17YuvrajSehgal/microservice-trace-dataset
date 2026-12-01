@@ -4,15 +4,15 @@ id: mtu_blackhole
 fault_type: mtu_blackhole
 title: large packets to one service are dropped and small ones pass (an MTU black hole)
 problem_class: Network (packet size)
-confirms: A link in front of one service has a smaller MTU than the service and drops larger packets silently, so
-  only small exchanges get through.
+confirms: A link in front of one service has a smaller MTU than the service and drops larger packets silently, so only
+  small exchanges get through.
 evidence: An LTTng kernel trace only, with `net_dev_queue`
 not_used: Logs, metrics, spans, source code
 when_to_use: A service fails or hangs on some requests while others work, with no CPU or memory problem.
-status: Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. The rule was changed twice after seeing the
-  5 runs. Not yet checked on the earlier runs. Not run by an agent yet.
-background: 'A lost packet is sent again with the same sequence number and size. `big_resends.py` counts, per path
-  and per
+status: 'Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. The rule was changed twice after seeing the 5 runs.
+  Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.'
+background: 'A lost packet is sent again with the same sequence number and size. `big_resends.py` counts, per path and
+  per
 
   interface, the segments that leave more than once, and the smallest size among them (the cut-off). An MTU black
 
@@ -39,7 +39,12 @@ lookalikes: 'Packet loss on a link (`svc_net`, `anomaly_net`): resends of every 
 
   A service that stopped answering: no resends, silence (the slow-client blueprint).
 
-  The service''s own errors: they follow the drops (circuit breaker, 5xx), see the logs blueprint.'
+  The service''s own errors: they follow the drops (circuit breaker, 5xx), see the logs blueprint.
+
+  Found in the sweep of all 895 runs: real packet loss: svc_net and anomaly_net drop packets; a bulk transfer (data_exfiltration)
+  resends huge segments.
+
+  '
 tools:
   idx_summary.py:
     does: Date, span, health
@@ -78,11 +83,11 @@ steps:
     goal: Pick a suspect time and a baseline time, 10 s each.
     suggested:
     - idx_summary.py $TRACE --rate 10
-    read: 'The last table is the trace data written per 10 s. If you were given a suspect time, take a slice that
-      STARTS at it: the drops are in the first seconds.
+    read: 'The last table is the trace data written per 10 s. If you were given a suspect time, take a slice that STARTS
+      at it: the drops are in the first seconds.
 
-      The baseline slice is the same length, just before the suspect time, with the same traffic. Both must lie
-      inside the trace.
+      The baseline slice is the same length, just before the suspect time, with the same traffic. Both must lie inside
+      the trace.
 
       '
     sets:
@@ -116,8 +121,8 @@ steps:
         when: the tool reads NO LARGE-PACKET DROPS
         line: 'VERDICT: NO LARGE-PACKET DROPS'
         stop: No path drops only large packets. Not this fault, or the slice is too late (see Background).
-report: 'fault_type: mtu_blackhole. The receiving address on the verdict line and the cut-off size. Fix: make the
-  MTU the same on both sides of that link.
+report: 'fault_type: mtu_blackhole. The receiving address on the verdict line and the cut-off size. Fix: make the MTU
+  the same on both sides of that link.
 
   '
 measured:
@@ -125,6 +130,7 @@ measured:
 - '**Own runs: 5 of 5** in a slice at the start of the fault; reversed quiet.'
 - '**Quiet on the other 15 group-4 runs.**'
 - '**0 of 5 in a slice 40 s into the fault**: the circuit breaker has stopped the traffic by then.'
-- '**The rule was changed twice after seeing the 5 runs** (a fixed size cut-off, then a share of resent segments
-  that swung from 37% to 78%); see RESULTS.'
-- '**Not yet run on the earlier runs.**'
+- '**The rule was changed twice after seeing the 5 runs** (a fixed size cut-off, then a share of resent segments that
+  swung from 37% to 78%); see RESULTS.'
+- '**All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems''
+  runs that fired: 12 (svc_net 5, data_exfiltration 4, anomaly_net 3).'

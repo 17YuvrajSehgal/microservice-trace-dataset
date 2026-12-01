@@ -23,3 +23,13 @@ Why two tools: in the first check run of this family the 429 rejections were few
 catalogue's own circuit breaker (gobreaker; opens after 5 failures in a row, stays open 30 s) answered
 about 4,190 requests with 500. The same message appears when a dependency fails (`mtu_blackhole`,
 blueprint 40; a reset database path is blueprint 22).
+
+## On all 895 runs
+
+From the re-test after the sweep's fixes (01-12-2026): `breaker_cause.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 23 (error_storm 8, conn_pool_exhaustion 5, mtu_blackhole 5, slow_db 3, port_exhaustion 2).
+
+Why the 23 fire: real open circuit breakers in other faults (error_storm, conn_pool_exhaustion, mtu_blackhole, slow_db, port_exhaustion); the tool names their cause.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

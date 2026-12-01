@@ -18,3 +18,13 @@ other bars (100 late segments, baseline at most 10%) are as first set.
 
 `dev_delay.py` (blueprint 32) does not fire on this family: 75% of the packets wait 10 ms and
 25% do not, and its p95 bar is 20 ms. A constant delay is blueprint 51.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `pkt_order.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 16 (anomaly_net 11, svc_net 5).
+
+Why the 16 fire: netem jitter in anomaly_net and svc_net really reorders packets.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

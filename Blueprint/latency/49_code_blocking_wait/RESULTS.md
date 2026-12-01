@@ -22,3 +22,13 @@ How the rule came about:
   The verdict is now given only when the sleeps have one fixed length (the 90th percentile is at
   most 1.5 times the 10th). After that change: 5 of 5, 0 elsewhere, 0 reversed.
 The injected wait is 30 ms on 2% of the requests, so the fixed length is what this fault looks like.
+
+## On all 895 runs
+
+From the sweep of tools 33-64 (30-11-2026): `busy_sleep.py` on 895 runs (v2, v3 and v4), with slices cut as the sweep job does (`Blueprint/latency/sweeps/`); every verdict is in `sweeps/results/`.
+
+Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 1 (anomaly_mem 1).
+
+Why the 1 fire: anomaly_mem: a busy node thread really stalls under host memory pressure.
+
+Changes made to the tool after the sweep, and why, are in its header and in `sweeps/results/FIXES.md`.

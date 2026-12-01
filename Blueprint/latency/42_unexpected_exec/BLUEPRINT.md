@@ -10,7 +10,7 @@
 
 **When to use this.** A service may be compromised; nothing is slow or failing.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -91,4 +91,4 @@ fault_type: unexpected_exec. The container and programs on the verdict line. Tre
 - **Quiet on the other 15 group-4 runs.**
 - **Injected through `docker exec`**: the shell's parent is the container runtime, not the service. The tool does not use the parent.
 - **A 60 s baseline is short**: a program that runs once every few minutes in normal operation would look new.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 0 (none).

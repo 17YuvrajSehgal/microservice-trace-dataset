@@ -10,7 +10,7 @@
 
 **When to use this.** Something may be attacking the shop, or a service suddenly logs one error over and over.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. One rule added after run 1. Not yet checked on the earlier runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-4 runs. One rule added after run 1. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -31,6 +31,7 @@ Problems that look similar:
 - Any fault that makes a service fail: its error stream is found too; read the message.
 - A real user who mistypes a password: a few lines, far under 1 per second.
 - Lines that are not messages (span exports): left out by name.
+- Found in the sweep of all 895 runs: real new error streams of other faults (gateway errors, circuit breakers, MySQL exceptions); none is about logins, and this blueprint confirms only failed-login messages, so 0 at the blueprint level.
 
 ## Part 2. What you need
 
@@ -94,4 +95,4 @@ fault_type: login_bruteforce. The containers and messages on the verdict lines. 
 - **Also fires on all 5 `mtu_blackhole` runs** (real error streams); quiet on `rt_hog` and `unexpected_exec`. It is a locator for error streams; the message decides.
 - **One rule added after run 1**: the span-export lines are left out (they made every reversed check fire).
 - **The logs cannot show the source address** of the attempts here; the user service does not log it.
-- **Not yet run on the earlier runs.**
+- **All 895 runs:** Own fault runs found: sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 111 (svc_mem_cap 16, error_storm 9, slow_db 8, anomaly_net 7, code_rate_limit 5, conn_pool_exhaustion 5, db_table_lock 5, dependency_outage 5, disk_full 5, dns_delay 5, dns_delay_jvm 5, fd_exhaustion 5, mtu_blackhole 5, net_bandwidth 5, pid_limit 5, port_exhaustion 5, slow_client 5, svc_cpu_cap 3, code_event_loop_block 1, cpu_starvation 1, lock_contention 1).

@@ -10,7 +10,7 @@
 
 **When to use this.** A service uses more CPU and answers slower, with nothing failing and its dependencies fine.
 
-**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. Not yet checked on the earlier 349 runs. Not run by an agent yet.
+**Status.** Calibrated on its 5 v3 runs; tested on all 20 group-2 runs. Not yet checked on the earlier 349 runs. Not run by an agent yet. Swept on all 895 runs (v2, v3, v4): see RESULTS.md.
 
 ## Part 1. Background
 
@@ -30,6 +30,7 @@ Problems that look similar:
 - A blocked event loop (`code_event_loop_block`): the same thread, but EVERY request blocks it, not a few.
 - A CPU-heavy service under normal load: stretches in the baseline too (the MongoDB carts-db spends 0.85-1.47 cores in stretches in every slice).
 - A CPU cap: threads wait for a core instead (blueprint 33's tool).
+- Found in the sweep of all 895 runs: real CPU work: stress-ng run inside an existing Train Ticket container, node blocking its event loop (blueprint 17's mechanism), mongod on the slow query, JVMs under memory pressure.
 
 ## Part 2. What you need
 
@@ -97,3 +98,4 @@ timer instead of spinning. The trace cannot name the function; a CPU profile of 
 - **Quiet on the other 10 group-2 runs** (it fires on the 5 regex runs with the other KIND, by design).
 - **Not yet run on the earlier 349 runs.** A busy service that is CPU-heavy in normal operation would need its own baseline to be judged.
 - **It sees the absence of system calls, not user code**: a page fault or an interrupt inside a stretch is not seen.
+- **All 895 runs:** Own fault runs found: controlled 0 of 15, sockshop 5 of 5. Healthy twins and normal runs that fired: 0. Other problems' runs that fired: 35 (svc_mem_cap 11, code_event_loop_block 5, code_serial_awaits 5, anomaly_mem 4, noisy_neighbor 4, anomaly_cpu 2, priority_inversion 2, slow_query 2). The sibling blueprint's own runs (code_regex_backtrack, the same tool) fired 5 times, as designed.
