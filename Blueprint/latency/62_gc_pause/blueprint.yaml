@@ -1,0 +1,123 @@
+# Blueprint 62 as a structure (01-12-2026). The source of BLUEPRINT.md (bp_render.py) and of the agent's steps.
+
+id: gc_pause
+fault_type: gc_pause
+title: a garbage-collected program that spends much more time collecting (GC pressure)
+problem_class: Memory (managed runtime)
+confirms: A Java, Go or Node program's live data comes close to its heap limit, so the collector runs again and again;
+  in Java and Node it stops the program's threads while it works.
+evidence: An LTTng kernel trace only
+not_used: Logs, metrics, spans, source code
+when_to_use: A Java, Go or Node service pauses, gets slower while its CPU rises, or runs close to its heap limit.
+status: Calibrated on its own v4 runs (9 of 9 found, healthy twins quiet) and swept on all 895 runs (v2, v3, v4). Not
+  run by an agent yet.
+background: '`gc_work.py` has two routes. Java names its collector threads (GC Thread, G1 Conc, VM Thread), so their
+
+  CPU is measured directly. Go and Node hand memory back to the kernel after a collection with madvise,
+
+  while their CPU rises. A program that starts a thread per release is thread churn, not a collector.
+
+
+  | | this fault | normal |
+
+  |---|---|---|
+
+  | Java: collector threads'' CPU | **157 ms per second** (run 1) | 0.1 |
+
+  | Go: madvise per second | **1067** (run 1) | 4 |
+
+  | Node: madvise per second | **90-110** | 2 |
+
+  '
+lookalikes: 'Real collection under more load: toxiproxy (Go) under chatty calls'' extra traffic.
+
+  A JVM squeezed by a memory cap, or collecting after a restart (Train Ticket svc_mem_cap, svc_net).
+
+  Thread churn: a thread-per-connection server releases each stack with madvise, but starts one thread per release.'
+tools:
+  idx_summary.py:
+    does: Date, span, health
+    usage: idx_summary.py <trace_dir> [--rate SECONDS]
+  extract_slice.sh:
+    does: Cuts one slice with the events you name
+    usage: extract_slice.sh <trace_dir> <date> <time> <secs> <out> '<regex>'
+  gc_work.py:
+    does: Per process, CPU of collector-named threads, madvise calls, thread starts and total CPU, before and now; the
+      verdict
+    usage: gc_work.py <baseline_slice> <fault_slice> <secs>
+vars:
+  EV: sched_switch|syscall_entry_madvise|syscall_entry_munmap|sched_process_fork
+facts:
+  day: trace date, YYYY-MM-DD (UTC)
+  trace_start: first packet time, HH:MM:SS
+  trace_end: last packet time, HH:MM:SS
+  fault_time: start of the suspect slice, HH:MM:SS
+  base_time: start of the baseline slice, HH:MM:SS
+start: check_trace
+steps:
+  check_trace:
+    kind: fixed
+    goal: Know the date, when the trace starts and ends, and whether it is healthy.
+    run:
+    - - idx_summary.py
+      - $TRACE
+    extract:
+      day: ^date \(UTC\)\s*:\s*(\S+)
+      trace_start: ^trace start\s*:\s*(\d\d:\d\d:\d\d)
+      trace_end: ^trace end\s*:\s*(\d\d:\d\d:\d\d)
+      duration_s: ^duration\s*:\s*([\d.]+)
+      lost_events: ^lost events\s*:\s*(.+)$
+    next: orient
+  orient:
+    kind: guided
+    goal: Pick a suspect time and a baseline time, 20 s each.
+    suggested:
+    - idx_summary.py $TRACE --rate 10
+    read: 'The last table is the trace data written per 10 s. If you were given a suspect time, take a slice that starts
+      30 s after it.
+
+      The baseline slice is the same length, 40 s before the suspect time, with the same traffic. Both must lie inside
+      the trace.
+
+      '
+    sets:
+    - fault_time
+    - base_time
+    budget: 3
+    outcomes:
+      times_chosen:
+        when: both times are chosen
+        next: measure
+  measure:
+    kind: guided
+    goal: Run the tool on the two slices.
+    suggested:
+    - extract_slice.sh $TRACE <day> <base_time> 20 $WORK/b.txt $EV
+    - extract_slice.sh $TRACE <day> <fault_time> 20 $WORK/f.txt $EV
+    - gc_work.py $WORK/b.txt $WORK/f.txt 20
+    read: 'One table and one VERDICT line.
+
+      '
+    sets: []
+    budget: 5
+    outcomes:
+      'yes':
+        when: the tool reads THE GARBAGE COLLECTOR IS BUSY
+        line: 'VERDICT: THE GARBAGE COLLECTOR IS BUSY'
+        verdict: confirmed
+        fault_type: gc_pause
+        next: report
+      'no':
+        when: the tool reads NO BUSY COLLECTOR
+        line: 'VERDICT: NO BUSY COLLECTOR'
+        stop: No sign of this fault in the two slices. Not this fault.
+report: 'fault_type: gc_pause. Copy the VERDICT line. Fix: Give the heap room above the live set, or shrink the live
+  set; tune the collector for pause time.
+
+  '
+measured:
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 9 of 9**; healthy twins quiet; reversed quiet.'
+- '**On all 895 runs:** 11 alarms on the other runs, all real collector work: toxiproxy under chatty calls (5), a Train
+  Ticket JVM or otelcol-contrib under the memory cap (3), Train Ticket JVMs under svc_net (3). Healthy twins quiet.'
+- The bars and every later change are in the tool's header, with the reason.

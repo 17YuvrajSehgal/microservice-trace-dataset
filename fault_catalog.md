@@ -391,3 +391,19 @@ All in C, Go, Java, Python and Node unless the languages are named. "svc" is the
 | `v4_crash_loop` | a supervisor restarts its worker; with the fault the worker exits at start | kernel, logs | exec and exit of the same program about 10 times a second | Java restarts far fewer times (each start is a JVM) |
 | `v4_gc_pause` (Java, Go, Node) | 64 MB/s of garbage; with the fault a live set near the heap limit | kernel, metrics | GC threads busy; in Java and Node all program threads stopped together | Go's collector is concurrent: little stopping, much more GC CPU |
 | `v4_db_deadlock` (C, Python) | 8 workers update rows 1 then 2; with the fault 4 of them update 2 then 1 | logs, kernel | PostgreSQL backends waiting on each other for 1 s, then one aborted | little: the deadlock is in the database |
+- 2026-12-01, outcomes of the v4-only problems on their own runs (the predictions above are kept as written; tools and
+  per-run numbers in `Blueprint/latency/57-64_*/RESULTS.md`):
+  - `v4_listen_overflow`: **the prediction was wrong.** No SYN was dropped or sent again: 4 client workers never fill a
+    backlog of 8. What shows is connections waiting in the accept queue - every accept finds one waiting (0% of accept
+    calls found the queue empty, 20-22% before) and 48-50 connections are accepted per second instead of 400. Node is
+    not seen this way (its accept loop met an empty queue in 0% of the calls before and after).
+  - `v4_mem_cap`: as predicted (memcg reclaim, reads going to the disk); found by blueprint 4's existing tool
+    (`mem_pressure.py`), unchanged - no new blueprint.
+  - `v4_fsync_storm`, `v4_crash_loop`, `v4_retry_storm`, `v4_io_stall`: as predicted, in all 5 languages.
+    retry_storm: every call is given up 20-21 ms after its request and sent again; "calls per request up to 4 times" is
+    seen as one new connection per retry.
+  - `v4_gc_pause`: as predicted for Java (collector threads busy) and Go (much more GC CPU, memory handed back with
+    madvise); Node shows it the Go way (madvise and CPU), not as all threads stopped together.
+  - `v4_db_deadlock`: kernel-visible after all - the clients' waits end at 1, 2, 3 ... times the 1 s deadlock timeout.
+  - `v4_slow_consumer`: kernel-visible as a stalled producer -> consumer hand-off in C, Java and Python; not in Go
+    (goroutines) or Node (one thread), against "Node runs both on one thread" predicted.
