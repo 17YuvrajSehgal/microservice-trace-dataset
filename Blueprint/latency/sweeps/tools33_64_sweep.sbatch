@@ -1,4 +1,4 @@
-#!/bin/bash
+clau#!/bin/bash
 #SBATCH --account=def-naser2
 #SBATCH --job-name=tools33-64-sweep
 #SBATCH --partition=compute
