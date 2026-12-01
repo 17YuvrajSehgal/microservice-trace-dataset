@@ -3,7 +3,7 @@
 #SBATCH --job-name=tools33-64-sweep
 #SBATCH --partition=compute
 #SBATCH --nodes=1
-#SBATCH --time=08:00:00
+#SBATCH --time=04:00:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools33-64-sweep-%j.out
 # False-alarm sweep for the tools of blueprints 33-64 (57-64: the v4-only problems) on EVERY run of the dataset (895: v2, v3,
 # v4 incl. the healthy twins and the v2 normal runs), found through dataset/catalog/runs.csv.
