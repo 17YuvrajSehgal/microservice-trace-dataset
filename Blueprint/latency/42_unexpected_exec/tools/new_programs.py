@@ -43,8 +43,13 @@ def read(lines):
 
 
 def alive_ns(lines):
-    """pid namespaces with any event in a slice: the containers that were running"""
-    return {m.group(1) for m in (re.search(r"pid_ns = (\d+)", l) for l in lines) if m}
+    """pid namespace -> names of the programs running there in a slice: the containers that were running"""
+    out = {}
+    for l in lines:
+        m = re.search(r'procname = "([^"]*)".*?pid_ns = (\d+)', l)
+        if m:
+            out.setdefault(m.group(2), set()).add(m.group(1))
+    return out
 
 
 def report(base, fault, alive=None):
@@ -58,6 +63,15 @@ def report(base, fault, alive=None):
         if ns == host:
             continue
         new = {p: n for p, n in c.items() if p not in base.get(ns, {})}
+        # CHANGED AFTER THE RE-TEST (01-12-2026): a service restarted INSIDE its own container (a start script
+        # relaunching java or node) re-runs its start programs in a namespace that already existed. If the new
+        # programs include the program that was already running there, it is a restart (21 alarms: java under a
+        # memory cap, node under fd exhaustion), not programs run inside a service.
+        if isinstance(alive, dict) and ns in alive and set(new) & alive[ns]:
+            if len(new) >= MIN_NEW:
+                out.append(f"NOTE: pid_ns {ns} re-ran its own program ({', '.join(sorted(set(new) & alive[ns]))}) with "
+                           f"{', '.join(sorted(set(new) - alive[ns])[:5])}: the service restarted inside its container")
+            continue
         if alive is not None and ns not in alive:
             if len(new) >= MIN_NEW:
                 out.append(f"NOTE: pid_ns {ns} did not exist in the baseline: a container started or restarted "
@@ -96,6 +110,11 @@ def selftest():
     assert "NOTE: pid_ns 8 did not exist" in out and "NO NEW PROGRAMS" in out, out
     out = "\n".join(report(read(base), read(fault), alive={"1", "7", "8"}))  # it was running: programs inside it
     assert "NEW PROGRAMS IN A CONTAINER: pid_ns 8" in out, out
+    out = "\n".join(report(read(base), read(fault), alive={"1": {"sleep"}, "7": {"java"}, "8": {"node"}}))
+    assert "NEW PROGRAMS IN A CONTAINER: pid_ns 8" in out, out                  # node ran there; sh, id, ... are new
+    restart = base[:] + [ex(9 + i, 8, p) for i, p in enumerate(["docker-entrypoint.sh", "node"])]
+    out = "\n".join(report(read(base), read(restart), alive={"1": {"sleep"}, "7": {"java"}, "8": {"node"}}))
+    assert "NOTE: pid_ns 8 re-ran its own program (node)" in out and "NO NEW PROGRAMS" in out, out
     print("selftest OK")
 
 

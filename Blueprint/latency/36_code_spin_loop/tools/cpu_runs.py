@@ -39,7 +39,9 @@ MIN_LONG = 3           # ... or at least this many long stalls in the slice, wit
 # ADDED after run 1 of code_regex_backtrack: the front-end had 6 stretches of 100-290 ms (median
 # 133 ms, all in one thread, none before) but only 0.09 cores in them, under the 0.1 bar. A
 # single-threaded service stops for each long stall however little CPU the stalls add up to.
-KERNEL_CTX = ("swapper/", "ksoftirqd/", "kworker/", "migration/", "rcu_", "idle")
+KERNEL_CTX = ("swapper/", "ksoftirqd/", "kworker/", "migration/", "rcu_", "idle", "kcompactd", "kswapd", "khugepaged")
+# kcompactd/kswapd/khugepaged added after the re-test (01-12-2026): kernel memory threads, not a program's
+# work (kcompactd0 fired under anomaly_mem).
 
 re_time = re.compile(r'^\[(\d+):(\d+):(\d+)\.(\d+)\]')
 re_cpu = re.compile(r'cpu_id = (\d+)')

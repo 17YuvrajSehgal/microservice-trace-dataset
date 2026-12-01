@@ -18,7 +18,7 @@
 #   python3 gc_work.py --selftest
 #
 #   both slices cut with: extract_slice.sh TRACE DAY HH:MM:SS 20 out.txt \
-#     'sched_switch|syscall_entry_madvise|syscall_entry_munmap'
+#     'sched_switch|syscall_entry_madvise|syscall_entry_munmap|sched_process_fork'
 import re
 import sys
 from collections import defaultdict
@@ -29,6 +29,11 @@ MIN_GC_RISE = 5        # ... 5 times their baseline (baseline counted as 2 ms/s 
 MIN_BACK = 50          # route 2: madvise calls per second
 MIN_BACK_RISE = 10     # ... 10 times the baseline (baseline counted as 2/s at least)
 MIN_CPU_RISE = 1.5     # ... and the process uses 1.5 times its baseline CPU
+MAX_STARTS = 0.5       # ... and it starts fewer threads than this share of its madvise calls
+# CHANGED AFTER THE RE-TEST (01-12-2026): MAX_STARTS added. Counting madvise only (the first change) did not stop
+# the 13 connection-churn alarms: a thread-per-connection server releases each finished thread's stack with
+# madvise too - the C server made 800 thread starts and 800 madvise calls in 2 s, one release per thread. A
+# collector starts no threads. Thread starts are sched_process_fork events (cut them into the slice).
 # Bars set before the first labelled run was read in full (30-11-2026), from what a collector
 # under pressure does. Runs 1 of Java, Go and Node were looked at only to see the events
 # (Java: 6 GC threads at ~21 ms/s, none before; Go: madvise 4 -> 1,067/s; Node: munmap 0 -> 178/s).
@@ -44,7 +49,7 @@ SW = re.compile(r'prev_comm = "([^"]*)", prev_tid = (\d+), .*?next_tid = (\d+)')
 
 def read(lines):
     """pid -> {name, cpu, gc, back}"""
-    out = defaultdict(lambda: {"name": "", "cpu": 0.0, "gc": 0.0, "back": 0})
+    out = defaultdict(lambda: {"name": "", "cpu": 0.0, "gc": 0.0, "back": 0, "starts": 0})
     on = {}                                        # tid -> time it went on CPU
     last, day = 0.0, 0.0
     for line in lines:
@@ -70,6 +75,8 @@ def read(lines):
                 if pcomm == m.group(7) or not p["name"]:
                     p["name"] = m.group(7)
             on[ntid] = t
+        elif ev == "sched_process_fork":             # runs in the parent's context: one thread or process started
+            out[pid]["starts"] += 1
         elif ev == "syscall_entry_madvise":
             out[pid]["back"] += 1
             out[pid]["name"] = out[pid]["name"] or m.group(7)
@@ -84,7 +91,8 @@ def report(base, fault, secs):
         back, bback = p["back"] / secs, b["back"] / secs
         cpu, bcpu = p["cpu"] / secs, b["cpu"] / secs
         r1 = gc >= MIN_GC_CPU and gc >= MIN_GC_RISE * max(bgc, 0.002)
-        r2 = back >= MIN_BACK and back >= MIN_BACK_RISE * max(bback, 2) and bcpu > 0 and cpu >= MIN_CPU_RISE * bcpu
+        r2 = (back >= MIN_BACK and back >= MIN_BACK_RISE * max(bback, 2) and bcpu > 0 and cpu >= MIN_CPU_RISE * bcpu
+              and p["starts"] / secs < MAX_STARTS * back)
         rows.append((r1 or r2, gc + back / 1000, pid, p["name"], gc, bgc, back, bback, cpu, bcpu, r1))
     rows.sort(reverse=True)
     print(f"{'pid':>9} {'name':16s} {'gc cpu':>8} {'before':>7} {'hand-back/s':>11} {'before':>7} {'cpu':>7} {'before':>7}")

@@ -33,3 +33,12 @@ Lookalikes (real effects of other faults; no tool change; to be written into the
 - 40 `big_resends` (7): svc_net / anomaly_net really drop packets.
 - 33 `cpu_starved` (6), 43 `switch_rate` (5), 49 `busy_sleep` (1): real starvation, a real thread storm, a real stalling busy thread.
 - 51 `dev_delay` (26), 62 `gc_work` (8 of 21): see their rows.
+
+## After the re-test (01-12-2026)
+| tool | re-test result | cause | second fix |
+|---|---|---|---|
+| 62 `gc_work` | 21 -> 21 | the first fix was wrong: a thread-per-connection server releases each thread's stack with madvise too (C server: 800 thread starts and 800 madvise in 2 s) | MAX_STARTS: the program starts fewer threads than half its madvise calls (a collector starts none) |
+| 36 `cpu_runs` | 113 -> 36 | mostly real CPU work (lookalikes); one bug: kcompactd0, a kernel thread | kcompactd/kswapd/khugepaged skipped like kworker |
+| 42 `new_programs` | 105 -> 21 | a service restarted INSIDE its container re-runs its start programs in a namespace that existed | if the new programs include the program already running there, it is a restart (a NOTE) |
+| 40 `big_resends` | own 0/5 -> 5/5 at the injection; 12 alarms | real loss (svc_net, anomaly_net) and a bulk transfer's huge segments; tried "the same segment sent 3+ times" - every resent segment, blackhole or not, is seen exactly twice in 10 s, so it does not separate them | none: lookalikes |
+| 55 `paced_calls` | 18 -> 12 | the v4 test client paces its 4 workers with a timer, so its calls really leave on a clock once a fault puts the workers in step | none: a test-client artifact, noted in the blueprint |
