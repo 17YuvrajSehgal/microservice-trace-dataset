@@ -19,7 +19,7 @@
 #   python3 crash_restarts.py --selftest
 #
 #   both slices cut with: extract_slice.sh TRACE DAY HH:MM:SS 20 out.txt \
-#     'sched_process_exec|syscall_entry_exit_group|sched_process_exit'
+#     'sched_process_exec|syscall_entry_exit_group|sched_process_exit|sched_process_free'
 import re
 import sys
 from collections import defaultdict
@@ -27,18 +27,28 @@ from collections import defaultdict
 MIN_FAILED = 3         # failed starts of one program in the slice
 MIN_SHARE = 0.5        # ... at least this share of its starts
 MAX_BASE_FAILED = 1    # ... and at most this many failed starts of it in the baseline
+MIN_RATE = 0.5         # ... at least this many failed starts per second
+MIN_REAPED = 0.5       # ... and this share of the failed instances reaped by their parent (sched_process_free)
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): MIN_RATE and MIN_REAPED added. The first bars fired on
+# 39 runs of other problems: host noise at 0.1-0.3 per second (sshd for failed SSH logins from outside, modprobe
+# during tc/stress-ng set-up, grep exiting 1 when nothing matches), Docker restart loops that back off to about
+# 0.1 per second, and v3 code_zombie_procs children (229 exits with an error, never reaped: blueprint 48's
+# problem). The 15 labelled runs restart 4.6-9.7 times per second, and a supervisor reaps every worker. The
+# reaped share is used only when the slice has sched_process_free events (cut them in: see Usage).
 # Bars set before the first labelled run was read in full (30-11-2026), from what a crash loop
 # is. Run 1 of the C program was looked at only to see the events (90 execs and 90 exit_group(1)).
 LINE = re.compile(r'^\[(\d\d):(\d\d):([\d.]+)\] \([^)]*\) \S+ (\w+): \{ cpu_id = \d+ \}, '
                   r'\{ pid = (\d+), tid = (\d+), procname = "([^"]*)"')
 FILE = re.compile(r'filename = "([^"]*)"')
+FREED = re.compile(r', tid = (\d+)')
 CODE = re.compile(r'error_code = (-?\d+)')
 
 
 def read(lines):
     """program file -> {starts, failed, lives}"""
     started = {}                                     # pid -> (file, t)
-    out = defaultdict(lambda: {"starts": 0, "failed": 0, "ok": 0, "lives": []})
+    out = defaultdict(lambda: {"starts": 0, "failed": 0, "ok": 0, "lives": [], "pids": set(), "reaped": 0})
+    freed, has_free = set(), False
     last, day = 0.0, 0.0
     for line in lines:
         m = LINE.match(line)
@@ -60,8 +70,16 @@ def read(lines):
             if c and int(c.group(1)) != 0:
                 out[prog]["failed"] += 1
                 out[prog]["lives"].append(t - t0)
+                out[prog]["pids"].add(pid)
             else:
                 out[prog]["ok"] += 1
+        elif ev == "sched_process_free":
+            has_free = True
+            f = FREED.search(line.split("}, {", 2)[-1])
+            if f:
+                freed.add(f.group(1))
+    for p in out.values():
+        p["reaped"] = len(p["pids"] & freed) if has_free else None
     return out
 
 
@@ -72,10 +90,13 @@ def report(base, fault, secs):
         lives = sorted(fault[prog]["lives"])
         life = f"{lives[len(lives) // 2] * 1000:.0f} ms" if lives else "-"
         print(f"{prog:24s} {starts:7d} {failed:7d} {base.get(prog, {'failed': 0})['failed']:14d} {life:>12}")
-    hit = [r for r in rows if r[0] >= MIN_FAILED and r[0] >= MIN_SHARE * r[1]
-           and base.get(r[2], {"failed": 0})["failed"] <= MAX_BASE_FAILED]
-    bars = (f"the bars are {MIN_FAILED} failed starts of one program, {MIN_SHARE:.0%} of its starts, "
-            f"at most {MAX_BASE_FAILED} in the baseline")
+    def reaped_ok(prog):
+        p = fault[prog]
+        return p["reaped"] is None or p["reaped"] >= MIN_REAPED * p["failed"]
+    hit = [r for r in rows if r[0] >= MIN_FAILED and r[0] >= MIN_SHARE * r[1] and r[0] >= MIN_RATE * secs
+           and base.get(r[2], {"failed": 0})["failed"] <= MAX_BASE_FAILED and reaped_ok(r[2])]
+    bars = (f"the bars are {MIN_FAILED} failed starts of one program and {MIN_RATE} per second, {MIN_SHARE:.0%} of its "
+            f"starts, {MIN_REAPED:.0%} of them reaped by the parent, at most {MAX_BASE_FAILED} in the baseline")
     if hit:
         failed, starts, prog = hit[0]
         lives = sorted(fault[prog]["lives"])
@@ -107,6 +128,15 @@ def selftest():
     assert not report(empty, read(rounds(90, "true", 0)), 10)                   # many clean exits (zombie test, cron)
     assert not report(empty, read(rounds(1, "worker", 1)), 10)                  # one failure
     assert not report(read(rounds(30, "probe", 2)), read(rounds(30, "probe", 2)), 10)   # always failing (a probe)
+    assert not report(empty, read(rounds(3, "sshd", 255)), 10)                  # 3 failed logins: 0.3 per second
+    def reaped(n, prog, free):
+        out = rounds(n, prog, 1)
+        for i in range(n if free else 0):
+            out.append(ev(i * 0.11 + 0.105, "sched_process_free", 1, f'comm = "{prog}", tid = {100 + i}, prio = 120'))
+        out.append(ev(9.9, "sched_process_free", 1, 'comm = "other", tid = 9, prio = 120'))
+        return read(sorted(out))
+    assert report(empty, reaped(90, "worker", True), 10)                        # a supervisor reaps each one
+    assert not report(empty, reaped(90, "app", False), 10)                      # never reaped: zombies, not restarts
     print("selftest OK")
 
 
