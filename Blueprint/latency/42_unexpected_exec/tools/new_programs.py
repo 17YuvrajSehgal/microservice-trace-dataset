@@ -67,9 +67,14 @@ def report(base, fault, alive=None):
         # relaunching java or node) re-runs its start programs in a namespace that already existed. If the new
         # programs include the program that was already running there, it is a restart (21 alarms: java under a
         # memory cap, node under fd exhaustion), not programs run inside a service.
-        if isinstance(alive, dict) and ns in alive and set(new) & alive[ns]:
+        # A Java container's threads carry their own names (http-nio-..., C1 CompilerThre), not "java", so the
+        # name check can miss it; a container's entrypoint script running again is the other sign of a restart.
+        restarted = (isinstance(alive, dict) and ns in alive and set(new) & alive[ns]) or any("entrypoint" in p for p in new)
+        if alive is not None and ns in alive and restarted:
             if len(new) >= MIN_NEW:
-                out.append(f"NOTE: pid_ns {ns} re-ran its own program ({', '.join(sorted(set(new) & alive[ns]))}) with "
+                own = sorted(set(new) & alive[ns]) if isinstance(alive, dict) else []
+                own = own or [p for p in sorted(new) if "entrypoint" in p]
+                out.append(f"NOTE: pid_ns {ns} re-ran its own program ({', '.join(own)}) with "
                            f"{', '.join(sorted(set(new) - alive[ns])[:5])}: the service restarted inside its container")
             continue
         if alive is not None and ns not in alive:
@@ -115,6 +120,9 @@ def selftest():
     restart = base[:] + [ex(9 + i, 8, p) for i, p in enumerate(["docker-entrypoint.sh", "node"])]
     out = "\n".join(report(read(base), read(restart), alive={"1": {"sleep"}, "7": {"java"}, "8": {"node"}}))
     assert "NOTE: pid_ns 8 re-ran its own program (node)" in out and "NO NEW PROGRAMS" in out, out
+    jrestart = base[:] + [ex(9 + i, 8, p) for i, p in enumerate(["__cacert_entrypoint.sh", "bash", "java"])]
+    out = "\n".join(report(read(base), read(jrestart), alive={"1": {"sleep"}, "8": {"http-nio-8080"}}))
+    assert "NOTE: pid_ns 8 re-ran its own program (__cacert_entrypoint.sh)" in out and "NO NEW PROGRAMS" in out, out
     print("selftest OK")
 
 
