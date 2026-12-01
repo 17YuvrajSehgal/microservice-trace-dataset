@@ -21,6 +21,11 @@ import sys
 from collections import defaultdict, Counter
 
 MIN_NEW = 2            # different new programs in one container
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): a container that STARTS or RESTARTS gets a new pid
+# namespace, so all its programs (docker-entrypoint.sh, npm, node; java.sh, java) were "new there" - 105 alarms,
+# mostly Train Ticket's front-end restarting and Sock Shop services killed by a memory cap. An optional third
+# slice of the baseline (any events, e.g. 'sched_switch') tells which namespaces were already running; a
+# namespace not in it is reported as a NOTE (a container started), not as programs run inside a service.
 # Bar set before the first run on labelled data (26-11-2026) and not fitted to it.
 
 re_ex = re.compile(r'procname = "([^"]*)".*?pid_ns = (\d+).*filename = "([^"]*)"')
@@ -37,7 +42,12 @@ def read(lines):
     return progs
 
 
-def report(base, fault):
+def alive_ns(lines):
+    """pid namespaces with any event in a slice: the containers that were running"""
+    return {m.group(1) for m in (re.search(r"pid_ns = (\d+)", l) for l in lines) if m}
+
+
+def report(base, fault, alive=None):
     allns = Counter({ns: sum(c.values()) for ns, c in base.items()})
     host = allns.most_common(1)[0][0] if allns else None   # the busiest namespace is the host's
     out = [f"Programs started per container (host namespace {host} left out)",
@@ -48,6 +58,11 @@ def report(base, fault):
         if ns == host:
             continue
         new = {p: n for p, n in c.items() if p not in base.get(ns, {})}
+        if alive is not None and ns not in alive:
+            if len(new) >= MIN_NEW:
+                out.append(f"NOTE: pid_ns {ns} did not exist in the baseline: a container started or restarted "
+                           f"({', '.join(sorted(new)[:6])}), not programs run inside a running service")
+            continue
         rows.append((len(new), ns, c, new))
     rows.sort(key=lambda r: -r[0])
     for k, ns, c, new in rows[:10]:
@@ -77,6 +92,10 @@ def selftest():
     assert out.count("VERDICT") == 1, out
     out = "\n".join(report(read(base), read(base)))
     assert "NO NEW PROGRAMS" in out, out
+    out = "\n".join(report(read(base), read(fault), alive={"1", "7"}))     # pid_ns 8 is a container that started
+    assert "NOTE: pid_ns 8 did not exist" in out and "NO NEW PROGRAMS" in out, out
+    out = "\n".join(report(read(base), read(fault), alive={"1", "7", "8"}))  # it was running: programs inside it
+    assert "NEW PROGRAMS IN A CONTAINER: pid_ns 8" in out, out
     print("selftest OK")
 
 
@@ -85,10 +104,14 @@ if __name__ == "__main__":
         selftest()
         sys.exit(0)
     if len(sys.argv) < 3:
-        print("usage: new_programs.py <baseline_slice.txt> <fault_slice.txt>", file=sys.stderr)
+        print("usage: new_programs.py <baseline_slice.txt> <fault_slice.txt> [baseline_any_events.txt]", file=sys.stderr)
         sys.exit(1)
     with open(sys.argv[1], errors="replace") as f:
         b = read(f)
     with open(sys.argv[2], errors="replace") as f:
         fa = read(f)
-    print("\n".join(report(b, fa)))
+    alive = None
+    if len(sys.argv) > 3:
+        with open(sys.argv[3], errors="replace") as f:
+            alive = alive_ns(f)
+    print("\n".join(report(b, fa, alive)))
