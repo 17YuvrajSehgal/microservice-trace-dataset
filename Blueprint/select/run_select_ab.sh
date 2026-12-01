@@ -27,7 +27,7 @@ echo "cells to run: $(wc -l < "$MAN")"
 
 run_one() {
   tag="$1"; fam="$2"; rd="$3"; rid="$(basename "$rd")"
-  bp="Blueprint/select_${tag}/README_v1.md"
+  bp="Blueprint/select_${tag}/BLUEPRINT.md"
   out="$BASE/sockshop_${tag}/$fam/$rid"
   mkdir -p "$out"
   "$PY" Blueprint/eval/eval_one.py --run-dir "$rd" --blueprint "$bp" --problem "$fam" \

@@ -39,7 +39,7 @@ echo "progress: $done_now / $total done; $nrem remaining; this batch runs up to 
 run_one() {
   tag="$1"; fam="$2"; rd="$3"; rid="$(basename "$rd")"
   out="$BASE/sockshop_${tag}/${fam}/${rid}"; mkdir -p "$out"
-  "$PY" Blueprint/eval/eval_one.py --run-dir "$rd" --blueprint "Blueprint/select_${tag}/README_v1.md" \
+  "$PY" Blueprint/eval/eval_one.py --run-dir "$rd" --blueprint "Blueprint/select_${tag}/BLUEPRINT.md" \
     --problem "$fam" --index-root "$CTF_INDEX_ROOT" --out "$out" --transcript "$out/t.json" > "$out/log" 2>&1
   echo "  done ${tag} ${fam}/${rid}"
 }

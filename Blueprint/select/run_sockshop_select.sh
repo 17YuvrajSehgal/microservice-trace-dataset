@@ -9,7 +9,7 @@ export ABL_WORKER_STEPS=20 ABL_THREAD_BUDGET=150000
 export BT2=/scratch/yuvraj17/stratatrace/tools/bt21.sh
 export CTF_INDEX_ROOT=/scratch/yuvraj17/stratatrace/dataset/index-v2
 export PY="$HOME/agentv2venv/bin/python"
-export BP=Blueprint/select/README_v1.md
+export BP=Blueprint/select/BLUEPRINT.md
 export O=/scratch/yuvraj17/stratatrace/bp_eval/select/sockshop
 # runs are found through the catalog (dataset/runs.py), not a folder layout (re-organised 30-11-2026)
 MAN=/scratch/yuvraj17/stratatrace/bp_eval/select/manifest.txt

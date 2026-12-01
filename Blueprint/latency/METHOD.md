@@ -14,7 +14,7 @@ trace. It has six parts, and all six are required.
 
 | Part | What it holds | Where it lives |
 |---|---|---|
-| Root cause | One sentence: what is wrong, in which kind of process | header table of `README_v1.md` |
+| Root cause | One sentence: what is wrong, in which kind of process | header table of `BLUEPRINT.md` (the `confirms` key of `blueprint.yaml`) |
 | Mechanism | How this fault changes what the kernel does, and which events record it | Part 1 |
 | Signal | The measured quantity, and its value with the fault, without it, and for the look-alike faults | Part 1 table |
 | Decision rule | A tool that reads a trace slice and prints one `VERDICT:` line. Every bar in the rule is a named constant | `tools/` |

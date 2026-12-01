@@ -30,7 +30,7 @@ n=$(wc -l < "$MAN"); echo "to run: $n  (families: ${fams[*]})"
 run_one() {
   fam="$1"; rd="$2"; rid="$(basename "$rd")"
   out="$BASE/$ARM/$fam/$rid"; mkdir -p "$out"
-  "$PY" Blueprint/eval/eval_one.py --run-dir "$rd" --blueprint Blueprint/select_d/README_v1.md \
+  "$PY" Blueprint/eval/eval_one.py --run-dir "$rd" --blueprint Blueprint/select_d/BLUEPRINT.md \
     --problem "$fam" --index-root "$CTF_INDEX_ROOT" --out "$out" --transcript "$out/t.json" > "$out/log" 2>&1
   echo "  done $fam/$rid"
 }
