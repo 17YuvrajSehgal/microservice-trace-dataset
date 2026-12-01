@@ -70,7 +70,7 @@ it is what the engineers already use for lab boxes and it keeps data inside thei
 **Orchestration (server).**
 - *Intake*: ticket text + attachments → what kinds of evidence exist (kernel trace? logs?
   metrics? which host kind?).
-- *Select*: `select_d` (one pid_ns → line-card ladder; containers → microservice ladder) proposes
+- *Select*: `selector` (one pid_ns → line-card ladder; containers → microservice ladder) proposes
   a blueprint; the engineer confirms. Measured tonight: 5/5 on the partner traces, ~76% on the
   microservice families, so the human confirm step stays.
 - *Run*: the specialist agent follows the blueprint with the blueprint's own tools; every verdict

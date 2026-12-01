@@ -1,9 +1,9 @@
 #!/bin/bash
-# Run selector D (one router for container + bare-metal hosts) over Sock Shop v2 runs. Resumable
+# Run the selector (one router for container + bare-metal hosts) over Sock Shop v2 runs. Resumable
 # (skips cells with a result.json). Args = family filter; default = the 5 selector-C families plus
 # the two lock families that only D can route. SEL_PAR concurrent (default 6).
-#   bash run_select_d.sh                                  # all 52
-#   bash run_select_d.sh lock_contention priority_inversion
+#   bash run_selector.sh                                  # all 52
+#   bash run_selector.sh lock_contention priority_inversion
 set -uo pipefail
 cd /scratch/yuvraj17/stratatrace/repo
 export RCA_PROVIDER="${RCA_PROVIDER:-openai}" RCA_MODEL="${RCA_MODEL:-qwen3.8-27b}"
@@ -30,7 +30,7 @@ n=$(wc -l < "$MAN"); echo "to run: $n  (families: ${fams[*]})"
 run_one() {
   fam="$1"; rd="$2"; rid="$(basename "$rd")"
   out="$BASE/$ARM/$fam/$rid"; mkdir -p "$out"
-  "$PY" Blueprint/eval/eval_one.py --run-dir "$rd" --blueprint Blueprint/select_d/BLUEPRINT.md \
+  "$PY" Blueprint/eval/eval_one.py --run-dir "$rd" --blueprint Blueprint/selector/BLUEPRINT.md \
     --problem "$fam" --index-root "$CTF_INDEX_ROOT" --out "$out" --transcript "$out/t.json" > "$out/log" 2>&1
   echo "  done $fam/$rid"
 }

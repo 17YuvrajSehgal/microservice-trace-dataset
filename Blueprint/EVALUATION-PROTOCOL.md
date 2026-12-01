@@ -93,4 +93,7 @@ is expected and is reported, not explained away. Test numbers are never mixed in
 
 ## 9. Changes after the freeze
 
-(none)
+- **01-12-2026, selectors.** Selector D (`select_d`) is renamed `Blueprint/selector/` and is the only selector;
+  selectors A, B, C and the first router (`select/`) are removed (git history keeps them; `selector/FINDINGS.md`
+  records how they compared). The selector's text and tools are unchanged; only its folder name differs from
+  `blueprints-v1.0`.

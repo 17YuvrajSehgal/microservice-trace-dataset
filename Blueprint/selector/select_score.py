@@ -18,7 +18,7 @@ import os
 import sys
 
 FAMILIES = ["svc_cpu_cap", "noisy_neighbor", "slow_db", "svc_net", "svc_mem_cap",
-            # bare-metal / scheduling families (blueprints 8-11), routed by select_d
+            # bare-metal / scheduling families (blueprints 8-11), routed by the selector
             "cpu_starvation", "syscall_stall", "irq_imbalance", "priority_inversion",
             "lock_contention", "fd_exhaustion", "fork_storm", "deadlock", "dependency_outage",
             "anomaly_disk", "normal"]

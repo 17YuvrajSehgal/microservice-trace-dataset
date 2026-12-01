@@ -1,5 +1,10 @@
 # Blueprint selection — experiment findings (uncommitted research log)
 
+> **01-12-2026:** selector D is now the only selector, renamed `Blueprint/selector/`. Selectors A, B, C and the
+> first router (`select/`) were removed; this file is the record of how they compared. Paths below are as they
+> were then (git history keeps those folders).
+
+
 ## Experiment 1 — naive aggregate router, Sock Shop (2026-10-28)
 
 Router = `Blueprint/select/README_v1.md`: a light triage (find incident window → rank victims by
