@@ -32,13 +32,30 @@ export BT2=$S/tools/bt21.sh
 export TMPDIR="${SLURM_TMPDIR:-/tmp}/bt"; mkdir -p "$TMPDIR" "$W/out" "$W/k" "$W/tmp"
 module load python/3.11 >/dev/null 2>&1 || true
 X=$L/47_code_fd_leak/tools/extract_slice.sh
+KEEP=$L/sweeps/keep_long_waits.py
 E10='sched_switch|sched_waking|sched_wakeup|sched_process_fork|sched_process_exit|syscall_entry_|net_dev_queue'
 EFD='syscall_exit_openat|syscall_exit_open|syscall_exit_socket|syscall_exit_accept|syscall_exit_dup|syscall_exit_epoll_create|syscall_exit_eventfd|syscall_exit_pipe|syscall_entry_close'
-ENEW='syscall_(entry|exit)_(fsync|fdatasync|sync_file_range|msync|syncfs|sync|write|pwrite64|writev|pwritev|accept|poll|ppoll|epoll_wait|epoll_pwait|select|pselect6|recvfrom|read)|block_rq_issue|syscall_entry_madvise|syscall_entry_munmap'
+# read/recv/poll calls are NOT in the wide slice: on a busy service they are 96% of it (16.7 of 17 GB for
+# 20 s of a Train Ticket run, 30-11-2026) and only tool 63 reads them - it gets its own filtered stream (cut_long)
+ENEW='syscall_(entry|exit)_(fsync|fdatasync|sync_file_range|msync|syncfs|sync|write|pwrite64|writev|pwritev|accept)|block_rq_issue|syscall_entry_madvise|syscall_entry_munmap'
 E20="sched_switch|sched_waking|sched_wakeup|net_dev_queue|$EFD|$ENEW"
 EDNS='syscall_entry_sendto|syscall_entry_poll|syscall_exit_poll|syscall_entry_close|sched_process_exec'
 E60='sched_process_fork|sched_process_exit|sched_process_free|sched_process_exec|syscall_entry_exit_group|syscall_entry_sendto|syscall_entry_poll|syscall_exit_poll|syscall_entry_close'
 
+# full_cut / cut_long: "<date> <time>" secs out regex [filter] - babeltrace text of one window, grep'd and
+# filtered. cut_long uses the packet-copy shortcut first and the full trace if babeltrace fails on it.
+full_cut() {
+  local ts=$1 len=$2 out=$3 ev=$4 filt=${5:-cat} end; end=$(date -u -d "$ts UTC + $len seconds" "+%Y-%m-%d %H:%M:%S")
+  $BT2 --clock-gmt --begin "$ts" --end "$end" "$CTF" 2>/dev/null | { grep -E "$ev" || true; } | $filt > $out
+}
+cut_long() {
+  local ts=$1 len=$2 out=$3 ev=$4 end; end=$(date -u -d "$ts UTC + $len seconds" "+%Y-%m-%d %H:%M:%S")
+  python3 $(dirname $X)/idx_slice.py "$CTF" "$ts" "$end" $out.mini > /dev/null 2>&1
+  if ! $BT2 --clock-gmt --begin "$ts" --end "$end" $out.mini 2>/dev/null | { grep -E "$ev" || true; } | python3 $KEEP > $out; then
+    full_cut "$ts" $len $out "$ev" "python3 $KEEP"
+  fi
+  rm -rf $out.mini
+}
 one() {
   local id=$1 R=$2 A=$3 env=$4
   local O=$W/out/$id; [ -f $O/.done ] && { echo "skip $id"; return; }
@@ -64,6 +81,17 @@ one() {
   bash $X "$CTF" $(at +30) 20 $T/f20 "$E20" >> $T/x.log 2>&1
   bash $X "$CTF" $(at $b60) $n60 $T/b60 "$E60" >> $T/x.log 2>&1
   bash $X "$CTF" $(at +20) $n60 $T/f60 "$E60" >> $T/x.log 2>&1
+  # a slice that came back empty is cut again from the FULL trace: the packet-copy shortcut (idx_slice)
+  # failed on two large v2 memory runs (30-11-2026) while the full trace reads fine
+  local s sl lb ts; for s in b10:10:-40:E10 f10:10:+30:E10 b20:20:-40:E20 f20:20:+30:E20 b60:$n60:$b60:E60 f60:$n60:+20:E60; do
+    IFS=: read sl lb ts ev <<< "$s"
+    [ -s $T/$sl ] && continue
+    full_cut "$(at $ts)" $lb $T/$sl "${!ev}" cat >> $T/x.log 2>&1
+  done
+  # tool 63: only waits of 0.4 s or more are kept, streamed - the raw calls never touch the disk
+  local EWT='syscall_(entry|exit)_(poll|ppoll|epoll_wait|epoll_pwait|select|pselect6|recvfrom|read):'
+  cut_long "$(at -40)" 20 $T/b20.wt "$EWT" >> $T/x.log 2>&1
+  cut_long "$(at +30)" 20 $T/f20.wt "$EWT" >> $T/x.log 2>&1
   [ -n "$tmpk" ] && rm -rf $tmpk
   for s in b10 f10 b20 f20 b60 f60; do [ -s $T/$s ] || { echo "SLICE FAILED $s ($(tail -1 $T/x.log))" > $O/FAILED; rm -rf $T; touch $O/.done; return; }; done
   g() { grep -E "$2" $T/$1 > $T/$1.$3; }          # one tool's events from a wide slice
@@ -79,11 +107,10 @@ one() {
   g f60 "$EDNS" dns
   g b60 'sched_process_exec|syscall_entry_exit_group|sched_process_exit' cr; g f60 'sched_process_exec|syscall_entry_exit_group|sched_process_exit' cr
   local ESY='syscall_(entry|exit)_(fsync|fdatasync|sync_file_range|msync|syncfs|sync):' EWR='syscall_(entry|exit)_(write|pwrite64|writev|pwritev|fsync|fdatasync):|block_rq_issue'
-  local EWT='syscall_(entry|exit)_(poll|ppoll|epoll_wait|epoll_pwait|select|pselect6|recvfrom|read):'
   g b20 "$ESY" syn; g f20 "$ESY" syn; g b20 "$EWR" wr; g f20 "$EWR" wr
   g b20 'syscall_(entry|exit)_accept' acc; g f20 'syscall_(entry|exit)_accept' acc
   g b20 'sched_switch|syscall_entry_madvise|syscall_entry_munmap' gc; g f20 'sched_switch|syscall_entry_madvise|syscall_entry_munmap' gc
-  g b20 "$EWT" wt; g f20 "$EWT" wt; g b20 'sched_waking|sched_switch' ho; g f20 'sched_waking|sched_switch' ho
+  g b20 'sched_waking|sched_switch' ho; g f20 'sched_waking|sched_switch' ho
   local w=$T secs=20
   py() { local name=$1; shift; python3 "$@" > $O/$name 2>&1; }
   py 33_cpu_starved       $L/33_cpu_weight/tools/cpu_starved.py $w/b20.sch $w/f20.sch 20
@@ -120,7 +147,7 @@ one() {
   rm -rf $T; touch $O/.done
   echo "done $id $(date +%H:%M:%S)"
 }
-export -f one; export W L X E10 E20 E60 EFD EDNS ENEW BT2 TMPDIR
+export -f one full_cut cut_long; export W L X KEEP E10 E20 E60 EFD EDNS ENEW BT2 TMPDIR
 
 # id path injection_start environment-kind, from the catalog; gzipped (v3, v4) runs apart
 python3 - "$REPO/dataset/catalog/runs.csv" "$W" <<'PY'
