@@ -3,7 +3,7 @@
 #SBATCH --job-name=tools33-64-sweep
 #SBATCH --partition=compute
 #SBATCH --nodes=1
-#SBATCH --time=01:30:00
+#SBATCH --time=01:00:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools33-64-sweep-%j.out
 # False-alarm sweep for the tools of blueprints 33-64 (57-64: the v4-only problems) on EVERY run of the dataset (895: v2, v3,
 # v4 incl. the healthy twins and the v2 normal runs), found through dataset/catalog/runs.csv.
@@ -97,7 +97,8 @@ one() {
   g() { grep -E "$2" $T/$1 > $T/$1.$3; }          # one tool's events from a wide slice
   g b10 'sched_switch' sw; g f10 'sched_switch' sw
   g b10 'sched_process_fork|sched_process_exit' fe; g f10 'sched_process_fork|sched_process_exit' fe
-  g b10 'sched_switch|syscall_entry_' run; g f10 'sched_switch|syscall_entry_' run
+  # tool 36 reads the wide 10 s slice itself: it acts only on sched_switch and syscall entries (the other
+  # events only feed its name table), and a copy of all syscall entries was most of a run's peak space
   g b10 'net_dev_queue' net; g f10 'net_dev_queue' net
   g b20 'sched_switch|sched_waking|sched_wakeup' sch; g f20 'sched_switch|sched_waking|sched_wakeup' sch
   g b20 'net_dev_queue' net; g f20 'net_dev_queue' net
@@ -116,7 +117,7 @@ one() {
   py 33_cpu_starved       $L/33_cpu_weight/tools/cpu_starved.py $w/b20.sch $w/f20.sch 20
   py 34_scan_fanout       $L/34_port_scan/tools/scan_fanout.py $w/f20.net 20 $w/b20.net
   py 35_thread_growth     $L/35_code_thread_leak/tools/thread_growth.py $w/b10.fe $w/f10.fe 10
-  py 36_cpu_runs          $L/36_code_spin_loop/tools/cpu_runs.py $w/b10.run $w/f10.run 10
+  py 36_cpu_runs          $L/36_code_spin_loop/tools/cpu_runs.py $w/b10 $w/f10 10
   py 37_bytes_per_call    $L/37_code_large_payload/tools/bytes_per_call.py $w/f10.net 10 $w/b10.net
   py 39_rt_cpu            $L/39_rt_hog/tools/rt_cpu.py $w/b10.sw $w/f10.sw 10
   py 40_big_resends       $L/40_mtu_blackhole/tools/big_resends.py $w/f10.net 10 $w/b10.net
