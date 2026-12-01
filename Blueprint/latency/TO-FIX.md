@@ -31,7 +31,7 @@ A running list so nothing is forgotten. Started 20-11-2026. When an item is done
 | B5 | The agent cuts the same slices again in a later step (allowed, costs time). Tell it which slices already exist in the scratch folder |
 | B6 | A tool call with wrong arguments uses up the step budget (seen in blueprints 1 and 24) |
 | B7 | Only OpenAI-compatible providers. No Claude message shape yet |
-| B8 | `agent_v2.py` and RCA Studio still read `README_v1.md`. Switch them to `blueprint.yaml` / `BLUEPRINT.md`, then retire the old READMEs. RCA Studio's vendored copy goes through its sync script, never by hand |
+| B8 | DONE 01-12-2026: agent, eval and RCA Studio read `BLUEPRINT.md`; README_v1.md retired. (Was: `agent_v2.py` and RCA Studio still read `README_v1.md`. Switch them to `blueprint.yaml` / `BLUEPRINT.md`, then retire the old READMEs. RCA Studio's vendored copy goes through its sync script, never by hand |
 | B9 | The MCP server prototype (RCA Studio) serves README text. It should serve the steps of `blueprint.yaml` |
 | B10 | A selector that picks the first blueprint. Today the blueprint is given |
 
