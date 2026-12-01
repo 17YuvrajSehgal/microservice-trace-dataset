@@ -21,3 +21,33 @@ with 54-61% of all cores; the closest other run has 29% of the cores and 42% idl
 fullest other machine with a newcomer is 11% idle.
 
 MACHINE NOT FULL is not a family verdict: 16 `noisy_neighbor` runs and 66 others.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+## Part 5. Limits of this blueprint
+
+- It confirms or rejects one cause: CPU competition from a nameable co-tenant workload. If a step points elsewhere (cap, overload, disk, locks), it stops and tells you so.
+- It cannot say which workload "deserves" the CPU. The scheduler shared the machine exactly as configured; whether the aggressor is legitimate is a question for the operator, not the trace.
+- It cannot give service or container names — only process names (truncated to 15 characters by the kernel) and namespace numbers.
+- It needs scheduling events. A trace without `sched_switch` cannot be used.
+- It needs a normal stretch to compare with, in the same trace or a healthy one of the same system.
+- The shares printed by `cpu_hogs.py` depend on the slice you chose. Quote the slice with the number.
+- The worked cases behind this blueprint are one machine under heavy CPU over-subscription and one larger host with a subtle co-tenant. Their exact numbers are deliberately NOT printed as thresholds: judge each slice by comparison with its own baseline, not against memorized values.
+- **`cpu_newcomer.py`, measured on all 304 v2 runs of both applications** (17-11-2026, per-run
+  lines in `RESULTS.md`). FILLS THE MACHINE: 10 of 10 `anomaly_cpu` runs (24 or 32 `stress-ng-cpu`
+  processes, 54-61% of all cores, 0% idle) and 0 of the other 294. MACHINE NOT FULL: 16 of 16
+  `noisy_neighbor` runs (2 or 4 processes at exactly 1.0 or 2.0 cores), and also 66 runs of
+  other families whose injected workload uses about one core (`anomaly_mem`, `lock_contention`,
+  `priority_inversion`, `nagle_delayed_ack`, `resource_abuse`, a restarted JVM in `svc_mem_cap`).
+  So the second verdict names a newcomer; it does not name the family.
+- **Only the aggressive setting of `anomaly_cpu` was collected.** The recipe's subtle setting
+  (half the cores at 50% load) would leave idle cores and read as MACHINE NOT FULL.
+- **Arrival beats share.** A subtle neighbor's share can be small. The decisive questions are: is the group NEW, did the waits rise when it arrived, and is idle NOT the biggest share. Share size alone neither confirms nor rejects.
+
+---

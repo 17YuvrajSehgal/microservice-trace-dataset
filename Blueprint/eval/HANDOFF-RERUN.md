@@ -1,5 +1,8 @@
 # Handoff — matched-blueprint eval, what to re-run with the new GPT key
 
+> **01-12-2026:** the `README_v1.md` files named below were deleted; every blueprint now lives in its `blueprint.yaml` (rendered as `BLUEPRINT.md`), and the evidence of the first versions is kept in each folder's `RESULTS.md`. The exact files these results used are in git history (before commit "blueprints: README_v1.md retired").
+
+
 **Read first:** `Blueprint/eval/results/RESULTS.md` (full current results) and
 `Blueprint/eval/README.md` (how the harness works). This file is the short "what's left" map.
 

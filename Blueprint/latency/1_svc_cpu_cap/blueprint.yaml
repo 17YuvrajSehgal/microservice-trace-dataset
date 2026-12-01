@@ -1,5 +1,5 @@
 # Blueprint 1 as a structure the agent harness reads (prototype, 20-11-2026).
-# The wording is taken from README_v1.md; no rule or number is new.
+# The wording is taken from its first version (README_v1.md, deleted 01-12-2026; its evidence is kept in RESULTS.md); no rule or number is new.
 # Read by Blueprint/agent/bp_graph.py. See Blueprint/latency/METHOD.md for the idea.
 #
 # kind: fixed   the harness runs the commands itself and reads the values. No model call.

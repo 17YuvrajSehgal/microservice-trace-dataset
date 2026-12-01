@@ -2,7 +2,7 @@
 
 Measures **how often the agent detects a fault when handed the correct blueprint**. Everything
 runs from the `Blueprint/` tree: the agent is `Blueprint/agent`, the blueprints are
-`Blueprint/latency/*/README_v1.md`, the scorer is here. No dependency on the old `agentic-rca`
+`Blueprint/latency/*/BLUEPRINT.md`, the scorer is here. No dependency on the old `agentic-rca`
 harness or `blueprints/lib`.
 
 ## Files

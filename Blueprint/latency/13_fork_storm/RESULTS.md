@@ -45,3 +45,41 @@ Outputs: `work/dx_check/sweep_ss/`.
 
 `fork_storm` 5 of 5 (PROCESS STORM, 100/s against 0.0/s); no verdict in the other 165 runs.
 With Train Ticket: 10 of 10, 0 false alarms in 294.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+(top)
+
+### Blueprint: a workload creating processes at a runaway rate (fork_storm)
+
+| | |
+|---|---|
+| Problem class | Resource abuse / scheduler pressure (host-wide) |
+| Root cause this blueprint confirms or rejects | One workload creates **new processes** much faster than before: a crash-looping supervisor, a shell loop spawning a process per item, a runaway job. Each new process costs a `fork` (page tables copied), an `exec`, an `exit`, and scheduler work; the rest of the host pays in CPU and run-queue delay, often with no single resource clearly saturated |
+| Evidence | An LTTng kernel trace only: `metadata`, the channel files, `index/` |
+| Not used | Logs, metrics (cAdvisor's process count would show it too), request traces |
+
+**When to use this.** The event rate of the whole host rose with no obvious culprit in CPU tables;
+or `sched_process_fork` / `sched_process_exec` dominate a slice; or many short-lived processes
+appear and vanish.
+
+> **Honest status.** Calibrated on the 5 labelled Sock Shop v2 `fork_storm` runs (a co-located
+> container running a bounded fork loop for 120 s) and checked against 15 runs of other faults and
+> 3 normal runs. See Part 4 for the numbers.
+
+---
+
+## Part 4. Measured, and limits
+
+- On the 5 labelled runs: see `RESULTS.md` next to this file for the per-run lines.
+- The bar (>= 20 processes/s and >= 10x baseline) is set between the host's own steady
+  process creation (up to ~45/s from docker and the tracer, steady, so the ratio stays near 1)
+  and the storm (~100/s from nothing).
+- A slow leak (a few extra processes per second) stays under the bar. Lower `RATE_MIN` only with
+  a baseline from the same host.

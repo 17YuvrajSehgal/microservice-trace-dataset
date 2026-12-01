@@ -47,3 +47,52 @@ The catalogue holds a lock across its list query. Nothing separates the 5 runs f
 | `futex` calls by the catalogue, fault against reference | 0.98-1.03 times | 0.95-1.05 times |
 
 So at this load the lock is not contended enough to show. No blueprint was written.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+## Part 1. Background
+
+The packets show, for every connection, when the client sends data and when the server
+answers. A call is one such exchange. For each service the tool counts the calls it makes to
+each dependency and divides by the requests the service itself received in the same slice.
+
+| catalogue -> its database | healthy | this fault |
+|---|---|---|
+| calls per request received | 2.0-2.8 | **3.15-3.83** |
+| the same, against a slice after the fault | 0.97-1.23 times | **1.45-1.57 times** |
+| time per answer | 0.4-0.5 ms | 0.35-0.38 ms (not slower) |
+
+Two things can look the same and are not this fault:
+
+- **More calls to a slow or lossy dependency.** Those are retries. The tool requires that
+  the answers did not get slower.
+- **A different mix of user actions.** Calls per request depend on what the users do. A
+  baseline cut while the load was still ramping up gave 1.6 times for a healthy service
+  (a Java service -> its MongoDB) in many runs. The baseline must be at the same steady load.
+
+---
+
+## Part 4. Measured, and limits
+
+- Per-run lines: `RESULTS.md` next to this file.
+- **Against a slice after the fault (steady load): 6 of 6, 0 false alarms in the 175 other
+  runs that could be judged.** 123 runs could not be judged: no client and server pair has
+  200 calls and 200 received requests in both slices (104 Train Ticket runs and 19
+  Sock Shop runs; 3 of them are failed slice cuts).
+- **Against a slice before the fault (in the load ramp-up): not usable.** The 6 fault runs
+  are found, but a healthy pair rises 1.58 to 1.65 times in many runs of other families.
+- **The margin is thin.** Fault runs: 1.45 to 1.57. Highest healthy pair that passes the
+  other conditions: 1.28. The bar of 1.35 is fitted to this data.
+- **The rule was changed twice after sweeps.** First guess: 3 times, any pair. Final:
+  1.35 times, answers at most 1.1 times slower, 200 calls and 200 received requests. The
+  final rule was applied to the saved tables of job 2880078, not run again on the slices.
+- **One defect in one service.** The size of the rise depends on how often the list endpoint
+  is called and how many rows it returns. Another service would give another number.
+- A call is counted as "client data, then server data" on one connection. Commands that get
+  no answer (a statement close) are merged into the next call.

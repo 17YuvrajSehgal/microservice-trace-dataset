@@ -4,7 +4,7 @@
     python bp_check.py ../latency/*/blueprint.yaml
 
 ERROR  = the harness or the renderer would break, or a claim has no source.
-WARN   = look at it: a number in the yaml that is not in README_v1.md / RESULTS.md / a tool.
+WARN   = look at it: a number in the yaml that is not in RESULTS.md / a tool.
 Exit code 1 if any file has an error.
 """
 import glob
@@ -85,7 +85,7 @@ def check(path):
         err.append("no outcome has verdict: confirmed")
     # every number in the yaml's prose should come from the README, the results file or a tool
     known = source
-    for f in ("README_v1.md", "RESULTS.md"):
+    for f in ("RESULTS.md",):
         if os.path.exists(os.path.join(folder, f)):
             known += open(os.path.join(folder, f), encoding="utf-8").read()
     known = known.replace(",", "")
@@ -96,7 +96,7 @@ def check(path):
     nums = sorted({n for n in re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w])", prose.replace(",", "")) if len(n) > 1})
     missing = [n for n in nums if n not in known]
     if missing:
-        warn.append("numbers not found in README_v1.md / RESULTS.md / tools: " + ", ".join(missing))
+        warn.append("numbers not found in RESULTS.md / tools: " + ", ".join(missing))
     return err, warn
 
 

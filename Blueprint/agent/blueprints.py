@@ -4,7 +4,8 @@ agent a tool that runs the blueprint's own scripts.
 
 A blueprint is a self-contained folder (the `Blueprint/latency/1_svc_cpu_cap/` template):
 
-    <folder>/README_v1.md    the blueprint text (what the fault is, the step-by-step method)
+    <folder>/BLUEPRINT.md    the blueprint text (what the fault is, the step-by-step method),
+                             rendered from <folder>/blueprint.yaml by bp_render.py
     <folder>/tools/          the scripts the method tells the investigator to run
 
 `load(md_path)` wraps the markdown into a skillreg.Skill (so agent_v2's existing skill

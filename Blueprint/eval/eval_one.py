@@ -2,10 +2,10 @@
 """Run the Blueprint agent on ONE trace with ONE blueprint, score the verdict, write result.json.
 
 Everything comes from the Blueprint tree: the agent is Blueprint/agent, the blueprint is a
-Blueprint/latency/*/README_v1.md, the scorer is score.py here. The index each run needs
+Blueprint/latency/*/BLUEPRINT.md, the scorer is score.py here. The index each run needs
 (<run_id>.tsv.gz) is read from CTF_INDEX_ROOT.
 
-    python eval_one.py --run-dir <dir> --blueprint <README_v1.md> --problem svc_mem_cap \
+    python eval_one.py --run-dir <dir> --blueprint <BLUEPRINT.md> --problem svc_mem_cap \
                        --index-root <dir> --out <dir>
 
 Matched arm: --blueprint is the correct one for --problem. That answers "how often does the
@@ -74,7 +74,7 @@ def run(run_dir, blueprint, problem, index_root, out_dir, transcript=None):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", required=True)
-    ap.add_argument("--blueprint", default=None, help="README_v1.md; omit for the control arm")
+    ap.add_argument("--blueprint", default=None, help="BLUEPRINT.md; omit for the control arm")
     ap.add_argument("--problem", required=True)
     ap.add_argument("--index-root", required=True)
     ap.add_argument("--out", default=None)

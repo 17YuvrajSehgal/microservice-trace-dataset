@@ -1,5 +1,5 @@
 # Blueprint 0 as a structure (23-11-2026). The source of BLUEPRINT.md (bp_render.py) and
-# of the agent's steps (bp_graph.py). Wording and numbers are those of README_v1.md.
+# of the agent's steps (bp_graph.py). Wording and numbers come from its first version (README_v1.md, deleted 01-12-2026; its evidence is kept in RESULTS.md).
 # Not a blueprint for one root cause: a first-pass triage of a bare-metal host. It confirms
 # nothing by itself. Its outcomes hand the case to blueprint 8, 9, 10 or 11.
 

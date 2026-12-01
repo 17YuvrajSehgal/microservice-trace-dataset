@@ -1062,7 +1062,7 @@ def diagnose(run_dir, blueprint=None, blueprint_only=False, transcript_path=None
     application's source too (code_tree/grep/read + log_to_code), so a verdict can name a
     file and function. Default off, or ABL_CODE_ROOT=<dir>.
 
-    blueprint: path to a blueprint markdown (e.g. latency/1_svc_cpu_cap/README_v1.md).
+    blueprint: path to a blueprint markdown (e.g. latency/1_svc_cpu_cap/BLUEPRINT.md).
     Giving one does two things at once: the blueprint text is injected as the given skill,
     AND its sibling tools/ scripts become callable through the blueprint_tool - so the agent
     can follow the blueprint's method with the blueprint's own commands.

@@ -1,4 +1,16 @@
-# Blueprint: one client holds a server's connections (connection-pool exhaustion)
+# Blueprint 6 results
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+(top)
+
+### Blueprint: one client holds a server's connections (connection-pool exhaustion)
 
 | | |
 |---|---|
@@ -30,56 +42,6 @@ opened before the slice and is not closed in it.
 | the same pair in the baseline slice | **0** | about the same number |
 
 So an idle pool alone is not the fault. The holder is **new**: it is not in the baseline.
-
----
-
-## Part 2. What you need
-
-| Script | What it does | Usage |
-|---|---|---|
-| `idx_summary.py` | Date, span, health | `idx_summary.py <trace_dir> [--rate SECONDS]` |
-| `extract_slice.sh` | Cuts one slice with the events you name | `extract_slice.sh <trace_dir> <date> <time> <secs> <out> '<regex>'` |
-| `tcp_conns.py` | Connections per server and per client: opened, reset, refused, held; the verdict | `tcp_conns.py <slice> <secs> [baseline_slice]` |
-| `victim_info.py` | Who a pid is | see blueprint 2 |
-| `connect_census.py` | `connect()` calls per process (from the parked version; not needed for the verdict) | |
-
----
-
-## Part 3. Procedure
-
-### Step 1. Orient
-```bash
-python3 $TOOLS/idx_summary.py $TRACE --rate 10 | sed -n '/^data written per/,$p'
-```
-Pick a time inside the suspect window (`T`) and one before it (`T0`).
-
-### Step 2. Two slices of 20 s
-```bash
-bash $TOOLS/extract_slice.sh $TRACE $DAY $T  20 $WORK/net.txt  'net_dev_queue'
-bash $TOOLS/extract_slice.sh $TRACE $DAY $T0 20 $WORK/base.txt 'net_dev_queue'
-```
-The baseline is required. Without it the tool cannot tell the holder from a normal pool.
-
-### Step 3. The decisive check
-```bash
-python3 $TOOLS/tcp_conns.py $WORK/net.txt 20 $WORK/base.txt
-```
-
-| Verdict line | Meaning |
-|---|---|
-| `VERDICT: NEW CLIENT HOLDS CONNECTIONS OPEN AND IDLE: <comm> (pid_ns N) at <ip> holds K connections to A:port; it opened 0 and ended 0 in the slice, B bytes per connection; 0 in the baseline` | **This fault.** That client fills the server at A:port |
-| `NOTE: a standing pool, not new: ...` | A normal connection pool that was there before. Not the fault |
-| `VERDICT: SERVER ACCEPTS AND THEN RESETS CONNECTIONS: ...` | A different fault: blueprint 22 |
-| `VERDICT: NO RESET STORM, NO NEW HELD CONNECTIONS (...)` | Not this fault |
-
-### Step 4. Submit
-- `fault_type`: `conn_pool_exhaustion`.
-- `root_cause_service`: the client on the verdict line (`comm`, `pid_ns`, address). The
-  server on that line is the resource it fills.
-- `incident_window`: cut earlier slices to find the first one with the verdict.
-- `evidence`: the verdict line word for word.
-- Fix: stop or fix the client that does not return its connections; then look at the
-  connection limit of the server.
 
 ---
 

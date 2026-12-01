@@ -63,3 +63,50 @@ node, 17 min, shared with blueprint 11). Same slices as above. Outputs:
 10 of 10, 0 false alarms in 294. No slice failed.
 
 Without the bar the 12 rows in the middle read DISK HOG. The margin: 0.35 against 11.80.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+## Part 1. Background
+
+`block_rq_issue` names the process that queued a request; `block_rq_complete` fires when the
+disk is done (matched on device + sector, so each request has a latency). A `sched_switch` with
+`prev_state = 2` puts a thread in **D state**; the time until it is switched back in is time
+spent waiting for I/O.
+
+Two traps, both measured:
+- **The tracer writes too.** `lttng-consumerd` issued ~1,500 requests/s in every slice, fault or
+  not. Counted in the total, it pulled the culprit's share down to 47%. The tool now takes the
+  share among **user-space issuers only** (kernel writeback threads and the tracer are left out).
+- **Kernel writeback looks slow at baseline.** `kworker` writeback requests had a p50 latency
+  of ~90 ms with nothing wrong (they are merged, batched writes). They are shown but never blamed.
+
+Measured on run r1: `stress-ng-hdd` (a new container) issued **22,389** requests in 10 s,
+**none** at baseline, spent 11.8 s/s in D state (many threads), and other writers' latency rose
+from p50 **1.0 ms to 4.7 ms**.
+
+| Lookalike | What the trace shows | How it differs |
+|---|---|---|
+| **disk hog (this)** | one user-space process >= 50% of user-space block requests, >= 10x baseline; others' latency and D state rise | — |
+| noisy neighbour (`2`) | runnable wait (CPU), little block I/O | CPU, not disk |
+| memory cap (`4`) | reclaim events; re-reads of the same pages | reclaim, not one writer |
+| slow database (`3`) | the DB answers late, little extra block I/O | no request flood |
+
+---
+
+## Part 4. Measured, and limits
+
+- Per-run lines on the labelled runs and the controls: `RESULTS.md` next to this file.
+- **All 304 v2 runs of both applications (17-11-2026): 10 of 10, 0 false alarms in 294.**
+- **The disk-wait bar was added after the Train Ticket check.** The hog's own threads must
+  wait on the disk for 1 thread-second per second or more. True hogs: 11.8 to 15.9. Without
+  the bar, 12 runs read DISK HOG: 11 memory-capped JVMs (0.07 to 0.14) and one host `grep`
+  that read 97 MB/s (0.35). The first check on 25 Sock Shop runs did not include those families.
+- One device in our data. On a host with several disks, run the tool per `dev` (not split yet).
+- A database that legitimately writes a lot (a bulk load) will also be named: the baseline
+  ratio is what makes it an anomaly.

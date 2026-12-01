@@ -45,3 +45,74 @@ So the two steps together: 15 of 15, 0 false alarms in 288 other runs.
 called an idle `toxiproxy` frozen in 3 of the 80 runs. The rule now also needs 3 threads
 woken from 1 s or more of sleep. Run on every namespace instead of the named one, it still
 calls `toxiproxy` frozen in 3 Train Ticket runs (7 threads, 3-4 woken); real freezes wake 13-133.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+(top)
+
+### Blueprint: a service that stopped running (dependency_outage)
+
+| | |
+|---|---|
+| Problem class | Availability (a dependency is down or frozen) |
+| Root cause this blueprint confirms or rejects | One container's processes **stop being scheduled at all**: paused (`docker pause`, a cgroup freezer, `SIGSTOP`), or dead. Its callers then wait on connections that never answer, time out and retry, so they slow down too |
+| Evidence | An LTTng kernel trace with the container context (`pid_ns`) |
+| Not used | Logs (they would show the timeouts), request traces (they would point at the callee) |
+
+**When to use this.** Requests fail or time out; several services slow at once; nothing burns
+CPU, disk or network. The question is: **who went quiet?**
+
+> **Honest status (updated 17-11-2026).** Calibrated on the 5 labelled Sock Shop v2
+> `dependency_outage` runs (`payment` paused with `docker pause` for 120 s). It also covers
+> `queue_backlog` (the queue consumer paused the same way). Checked on all 304 v2 runs of both
+> applications: the two steps together find 15 of 15 frozen containers with 0 false alarms.
+> **Step 3 alone is not enough**: silence alone fires on 80 other runs (Part 4), so Step 3b
+> is required.
+
+---
+
+## Part 1. Background
+
+Every running thread produces kernel events (it is scheduled in and out, it makes system calls).
+A **paused** container's threads are never scheduled, so **no event at all carries its
+namespace**. That silence is the signature: measured on run r1, the paused `payment` service
+went from 3,441 events in 10 s to **exactly 0**, while its callers fell to about half.
+
+The tool also tells "paused" from "died": a dead container shows `sched_process_exit` events
+first (and, if it restarts, new `exec`s).
+
+| Lookalike | What the trace shows | How it differs |
+|---|---|---|
+| **frozen / paused service (this)** | one namespace drops to 0 events, no exits | — |
+| a crash | the namespace's processes exit (`sched_process_exit`), maybe restart | exits present - the tool says SERVICE GONE |
+| fd_exhaustion (`12`) | EMFILE, then a restart loop | errors and restarts, not silence |
+| deadlock (`14`) | the process still produces events; some threads stuck in futex | not silent |
+| slow dependency (`3`) | the callee is busy and answers late | the callee is active, not silent |
+| a service with no traffic | low rate before and after | the bar needs >= 20 events/s before |
+
+---
+
+## Part 4. Measured, and limits
+
+- Per-run lines on the labelled runs and the controls: `RESULTS.md` next to this file.
+- **Full check, 17-11-2026 (all 304 runs).** `ns_silence.py` finds the frozen container in
+  15 of 15 runs (`dependency_outage` on both applications, `queue_backlog`). It also reports a
+  frozen service on 80 other runs: 12 on Sock Shop and 68 on Train Ticket (idle `openresty`
+  and `toxiproxy`, helper processes that ended between the two slices, traffic that
+  collapsed). `freeze_moment.py` on the named namespace keeps the 15 (19-143 threads within
+  0.1-1.7 ms, 13-133 of them woken from sleep), calls 5 "exited" and rejects 75.
+- **`freeze_moment.py` must be given the namespace from Step 3.** Run on every namespace it
+  still calls an idle `toxiproxy` frozen in 3 Train Ticket runs (7 threads, 3-4 woken from
+  sleep): a small Go program wakes all its threads now and then by itself.
+- **The trace cannot tell `queue_backlog` from `dependency_outage`.** Accepted connections do
+  not help (0-1 in 10 s for both; connections are kept open).
+- Needs the container context (`pid_ns`). On a bare-metal box, run it per process name instead
+  (not built yet).
+- A service that idles legitimately (no traffic at all) can look silent; the bar (>= 20
+  events/s before) keeps quiet services out.

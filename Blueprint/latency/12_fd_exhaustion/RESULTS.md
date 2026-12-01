@@ -56,3 +56,54 @@ piled up before reporting.
 
 With Train Ticket: 10 of 10; 0 false alarms in 129 Train Ticket runs, 11 cascade verdicts in
 163 Sock Shop runs.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+(top)
+
+### Blueprint: a service that ran out of file descriptors (fd_exhaustion)
+
+| | |
+|---|---|
+| Problem class | Resource limit (per-process) |
+| Root cause this blueprint confirms or rejects | One service's process hit its **open-file limit** (`RLIMIT_NOFILE`). Every call that needs a new descriptor — `accept4` for an incoming connection, `socket` for an outgoing one, `openat`, `pipe2`, `epoll_create1` — fails with **EMFILE** (`ret = -24`). The service then drops or refuses requests, and a Node/Go service usually **crashes and restarts** on the first EMFILE in `accept`, so the symptom is a restart loop |
+| Evidence | An LTTng kernel trace only: `metadata`, the channel files, `index/` |
+| Not used | Logs ("EMFILE: too many open files"), container_file_descriptors metrics, application counters |
+
+**When to use this.** The selector saw EMFILE/ENFILE returns, or a service restarting repeatedly, or
+an operator reports "connections refused / too many open files" on one service.
+
+> **Honest status.** Calibrated on one labelled Sock Shop v2 run (`fd_exhaustion_aggressive_steady_r1`:
+> the front-end's `RLIMIT_NOFILE` lowered to just above its idle use for 120 s). Measured: **23 EMFILE
+> returns by `node` on `accept4`/`socket` inside the window, 0 in the 50 s baseline; 9 execs of
+> `/usr/local/bin/node` in the front-end's namespace in those 120 s, 0 in the baseline.** The other
+> four repeats are not yet checked; the campaign notes say the fault "restart-loops the front-end,
+> exactly 9 times per injection" (`CAMPAIGN-ISSUES.md` issue 22), which matches.
+
+---
+
+## Part 4. Limits
+
+- One labelled run so far. The tool's bar (`--min-hits 3`) comes from it; a single EMFILE in a
+  60 s window is reported in the table but not called a fault.
+- The trace shows the EMFILE returns, not the limit value. The highest fd seen is a lower bound on
+  the limit (Docker's default 1024; the measured run sat far below it).
+- If the trace has no `syscall_exit_*` events the fault is invisible here; say so.
+
+## Measured on all runs (17-11-2026): a true verdict that is not the root cause
+
+On all 304 v2 runs the tool finds the 10 injected runs. It also gives FD EXHAUSTION for the
+edge router (`traefik`) in 11 Sock Shop runs of `anomaly_net`, `code_event_loop_block` and
+`dns_delay`. There the front-end is slow, connections pile up in the proxy in front of it,
+and the proxy reaches its own default limit (highest fd 1023, thousands of EMFILE, 0 restarts).
+
+**Before you report this fault, ask why the descriptors ran out.** If the process is a proxy
+or gateway, its highest fd sits at a default limit (1023), and the service behind it is slow
+or failing, the descriptor limit is a consequence. Report the fault of the service behind it
+and name the proxy as a victim. Per-run lines: `RESULTS.md`.

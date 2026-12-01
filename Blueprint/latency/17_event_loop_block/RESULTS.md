@@ -59,3 +59,47 @@ quiet runs cannot reach it.
 ## Not tested
 - A blocked thread in a multi-threaded service (Go, Java). No labelled run has one.
 - The agent. This is the tool alone; no LLM run has used this blueprint yet.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+### Step 1. Orient
+
+```bash
+python3 $TOOLS/idx_summary.py $TRACE --rate 10 | sed -n '/^data written per/,$p'
+```
+Write down `DAY`, the span, and where the event rate **falls** (`WINDOW_START`). A blocked
+front door makes the whole host quieter: on run r1 the host's scheduling and system-call events
+fell about 8x (1.6 million lines in the 5 s baseline slice, 0.21 million in the fault slice).
+If the rate never changes, pick the middle of the recording and a slice near its start.
+
+### Step 2. A fault slice and a baseline (5 s each)
+
+```bash
+bash $TOOLS/extract_slice.sh $TRACE $DAY $WINDOW_START 5 $WORK/lf.txt "$LEV"
+bash $TOOLS/extract_slice.sh $TRACE $DAY $BASE_START   5 $WORK/lb.txt "$LEV"
+```
+`WINDOW_START` here = a time 30-60 s after the change, so the slice is fully inside it.
+`BASE_START` = a stretch before the change. **The baseline is required**: a thread that computes
+without system calls is only a fault if it used to serve. Keep the slices at 5 s; the healthy
+one holds every system call on the host (about 1.6 million lines).
+
+## Part 4. Measured, and limits
+
+- 10 / 10 labelled runs fire; 47 / 47 other runs stay quiet. Per-run lines: `RESULTS.md`.
+- Margins: the fault runs spend 70-96% of the slice in long runs; the highest quiet service
+  thread is 6% (a MongoDB connection thread under a CPU cap). The bar is 40%.
+- Three other code defects (`code_lock_across_io`, `code_n_plus_one`, `code_unbounded_cache`)
+  stay quiet here, correctly: they change nothing measurable in those runs.
+- Only Node.js is covered by data. The check is per thread, so a blocked worker in a
+  multi-threaded service would be found on that thread, but the service would keep answering on
+  its others and the host would not go quiet. That case is not tested.
+- A thread that legitimately computes for long stretches from the start (batch work, a compiler)
+  gets a NOTE: it was the same in the baseline.
+- A fault already active at the start of the recording has no baseline; the tool then says only
+  NOTE.

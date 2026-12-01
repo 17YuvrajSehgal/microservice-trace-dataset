@@ -36,17 +36,36 @@ BLUEPRINTS = {
     # a service's own thread computes without entering the kernel (both visible code defects)
     "code_event_loop_block": "17_event_loop_block",
     "code_serial_awaits":    "17_event_loop_block",
+    # problems read with another problem's blueprint (01-12-2026)
+    "mem_cap":         "4_svc_mem_cap",          # v4 memory cap: blueprint 4's mem_pressure.py found it unchanged
+    "lock_contention": "11_priority_inversion",  # blueprint 11's locks step ends in LOCK CONTENTION, its sibling verdict
+    "queue_backlog":   "15_dependency_outage",   # the same trace as dependency_outage (consumer frozen)
+    # no blueprint: anomaly_cpu, anomaly_mem, anomaly_net (host-wide stress), code_lock_across_io (no kernel signal)
     # agentic experiments map onto the same blueprints
     "io_cap":         None,          # no blueprint yet
     "threads":        None,          # no blueprint yet
 }
 
 
+def _from_yaml():
+    """problem -> folder for every blueprint, from its own blueprint.yaml (id and fault_type). The hand-written
+    BLUEPRINTS above wins: it holds the aliases (one problem read with another problem's blueprint)."""
+    import glob
+    import yaml
+    out = {}
+    for y in glob.glob(os.path.join(BP_ROOT, "*", "blueprint.yaml")):
+        spec = yaml.safe_load(open(y, encoding="utf-8")) or {}
+        for key in (spec.get("id"), spec.get("fault_type")):
+            if key:
+                out.setdefault(key, os.path.basename(os.path.dirname(y)))
+    return out
+
+
 def blueprint_path(problem: str):
-    folder = BLUEPRINTS.get(problem)
+    folder = BLUEPRINTS.get(problem, _from_yaml().get(problem) if problem not in BLUEPRINTS else None)
     if not folder:
         return None
-    md = os.path.join(BP_ROOT, folder, "README_v1.md")
+    md = os.path.join(BP_ROOT, folder, "BLUEPRINT.md")
     return md if os.path.exists(md) else None
 
 

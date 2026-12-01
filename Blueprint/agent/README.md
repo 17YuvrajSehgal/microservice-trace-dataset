@@ -12,7 +12,7 @@ There is no data-layer dependency:
 
 ```bash
 python agent_v2.py /path/to/run_dir                                  # first-principles
-python agent_v2.py /path/to/run_dir ../latency/1_svc_cpu_cap/README_v1.md   # with a blueprint
+python agent_v2.py /path/to/run_dir ../latency/1_svc_cpu_cap/BLUEPRINT.md   # with a blueprint
 ```
 
 **Giving a blueprint does two things at once** (`blueprints.py`):

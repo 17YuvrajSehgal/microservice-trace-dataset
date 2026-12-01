@@ -47,3 +47,24 @@ The tool was not changed. The 10 `resource_abuse` verdicts are real contention o
 interpreter lock inside the injected CPU burner; the README (Part 5) now tells the reader to
 check blueprint 18 before reporting. A bar between the two groups (92-99 against 3,345 waits
 per second) would separate these runs but would be fitted to two injected workloads.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+## Part 5. Limits of this blueprint
+
+- It confirms or rejects two causes: a lock held by a thread that cannot run, and a lock many threads fight over. If a step points elsewhere, it stops and tells you so. It does not diagnose that other cause.
+- It needs the `futex` events. A trace recorded without `--syscall` (or without `futex` in the list) cannot be judged.
+- It sees the kernel half of the lock: the address, the waits, the wakes, the releaser's scheduling state. It does not see which mutex in the program that address is, nor what the critical section does. A user-space trace (LTTng-UST, `pthread` tracepoints) is the next instrument if that matters.
+- The releaser is "the thread that issued the wake inside the wait". For a condition variable with many waiters, the wake may come from a thread that did not hold any lock; the class rules (`event`) catch most of that, not all. Step 4 is the check.
+- Interpreter locks (Python's GIL, Ruby's GVL) show as one hot futex among the interpreter's threads. The tool reports them honestly as contention; whether that is the fault or the language's normal behaviour needs the baseline.
+- **Measured on all 304 v2 runs of both applications (17-11-2026, `RESULTS.md`): 20 of 20 on the two lock families, 11 other runs also read LOCK CONTENTION.** Ten are the `resource_abuse` runs: the injected workload is a multi-threaded Python CPU burner, and its threads queue on the interpreter lock in 5 ms timed waits (92-99 waits/s, lock-wait time 107-114% of the slice, top waiter 28-34% of its time; the labelled contention runs are at 3,345-3,630 waits/s, 1,477-1,486%, 92-93%). The contention is real; the fault family is not. **Before you report LOCK CONTENTION, check whether the contended process is a new CPU-heavy process with periodic connections (blueprint 18).** The eleventh is one `svc_mem_cap` run (2 waits of 5.9 s in `containerd-shim`).
+- The bars (5% / 20% / 0.2 ms, 30% / 50% / 70%) are first-pass numbers from one labelled contention run, synthetic inversion data and five negatives. Check the raw percentages the tool prints when a verdict looks borderline.
+- Trace holes (snapshot buffers, discarded events) are left out of every number, and the tools say so.
+
+---

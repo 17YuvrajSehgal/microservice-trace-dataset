@@ -46,3 +46,19 @@ Outputs: `work/dx_check/sweep_ss/`.
 `deadlock` 5 of 5 (22 threads on 22 locks); no verdict in 163 other runs; 2 runs had no
 result (the slice cut failed: `anomaly_mem_subtle_steady_r3`, `svc_mem_cap_aggressive_steady_r5`).
 With Train Ticket: 10 of 10, 0 false alarms in 292.
+
+## Kept from the first version of this blueprint (README_v1.md, deleted 01-12-2026)
+
+
+
+Copied word for word from the first, hand-written version of this blueprint before it was deleted: the sections that hold the measurements `blueprint.yaml` quotes, and its measured/limits sections. The procedure itself now lives in `blueprint.yaml` (rendered as `BLUEPRINT.md`).
+
+
+
+## Part 4. Measured, and limits
+
+- Per-run lines on the labelled runs and the controls: `RESULTS.md` next to this file.
+- Python's `threading.Lock` and glibc mutexes both block in `FUTEX_WAIT` with `utime = 0` when
+  there is no timeout; a lock taken with a timeout returns and is never counted.
+- A deadlock among long-lived threads (Part 1, last paragraph) needs a slice that starts before
+  the hang.
