@@ -42,3 +42,14 @@ Lookalikes (real effects of other faults; no tool change; to be written into the
 | 42 `new_programs` | 105 -> 21 | a service restarted INSIDE its container re-runs its start programs in a namespace that existed | if the new programs include the program already running there, it is a restart (a NOTE) |
 | 40 `big_resends` | own 0/5 -> 5/5 at the injection; 12 alarms | real loss (svc_net, anomaly_net) and a bulk transfer's huge segments; tried "the same segment sent 3+ times" - every resent segment, blackhole or not, is seen exactly twice in 10 s, so it does not separate them | none: lookalikes |
 | 55 `paced_calls` | 18 -> 12 | the v4 test client paces its 4 workers with a timer, so its calls really leave on a clock once a fault puts the workers in step | none: a test-client artifact, noted in the blueprint |
+
+## Final re-test of the second fixes (01-12-2026, job 2990124: 111 runs, 0 failed)
+| tool | own | false alarms: sweep -> re-test -> final | what remains |
+|---|---|---|---|
+| 42 `new_programs` | 5/5 | 105 -> 21 -> 0 | none (an entrypoint script running again also marks a restart: Java containers' threads are not named java) |
+| 62 `gc_work` | 9/9, healthy quiet | 21 -> 21 -> 11 | real collector work: toxiproxy and otelcol-contrib (Go) under more load or a memory cap; Train Ticket JVMs' GC threads under a memory cap or a network fault - lookalikes |
+| 36 `cpu_runs` | Sock Shop 10/10 (v4 spin loop: known limit) | 113 -> 36 -> 35 | real CPU stretches: stress-ng run INSIDE an existing Train Ticket container, node blocking its event loop, mongod on the slow query, JVMs under memory pressure - lookalikes |
+
+Final state, all tools: 50, 60, 63, 64, 47, 42 have 0 false alarms; 53 and 41 have 0 at the blueprint level (their next
+step rejects the rest); 40, 41, 54 find all their own runs at the injection time; everything else that still fires is
+a real effect of another fault (lookalikes, listed above) or the v4 test client's timer (55).
