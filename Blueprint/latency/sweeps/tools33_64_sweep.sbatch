@@ -26,7 +26,7 @@ set -uo pipefail
 S=/scratch/yuvraj17/stratatrace
 REPO=$S/repo; L=$REPO/Blueprint/latency
 W=${W:-$S/work/sweep_tools33_64}
-JOBS=${JOBS:-40}; JOBS_GZ=${JOBS_GZ:-12}      # a v3 run's temporary copy is 25-35 GB
+X
 export BT2=$S/tools/bt21.sh
 export TMPDIR="${SLURM_TMPDIR:-/tmp}/bt"; mkdir -p "$TMPDIR" "$W/out" "$W/k" "$W/tmp"
 module load python/3.11 >/dev/null 2>&1 || true
