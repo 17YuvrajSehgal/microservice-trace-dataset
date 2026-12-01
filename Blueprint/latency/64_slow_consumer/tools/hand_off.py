@@ -22,13 +22,17 @@ import re
 import sys
 from collections import defaultdict
 
-MIN_BASE = 100         # the hand-off: at least this many wake-ups per second in the baseline
+MIN_BASE = 300         # the hand-off: at least this many wake-ups per second in the baseline
 MAX_LEFT = 0.1         # ... falling to at most this share of it in the suspect slice
 MIN_ACTIVE = 0.3       # ... while the woken thread still goes on the CPU this share of its baseline times
 MIN_WAKER = 0.5        # ... and the waker still runs this share of its baseline times (it keeps producing)
 # Bars set before the first labelled run was read in full (30-11-2026), from what a hand-off is.
 # Run 1 of C and Java were looked at only to see the events (C: producer futex 500/s -> 2.3/s,
 # consumer still cycling at 325/s).
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): MIN_BASE 100 -> 300, set from the sweep (not before it).
+# 18 alarms came from hand-offs of 102-190 per second that stop for other reasons: dockerd's internal threads
+# (102-112 -> about 7), and v4 programs whose helper thread is no longer woken while the program is stuck
+# elsewhere (fsync_storm Go 145, mem_cap Python 110-190). The 9 labelled runs hand off 500 items per second.
 LINE = re.compile(r'^\[(\d\d):(\d\d):([\d.]+)\] \([^)]*\) \S+ (sched_waking|sched_switch): \{ cpu_id = \d+ \}, '
                   r'\{ pid = (\d+), tid = (\d+), procname = "([^"]*)"')
 WAKE = re.compile(r'comm = "([^"]*)", tid = (\d+)')

@@ -18,3 +18,18 @@ LIMIT 36: misses all 15 v4 spin_loop runs - the v4 program busy-waits 2 ms per r
 | 47 `fd_growth` | 27 (6 problems), all docker-proxy | Docker's port forwarder opens one pipe pair per forwarded connection (504 pipe fds beside 510 sockets in 20 s); when a fault slows the services its connections stay open | pipes counted apart; only pipes beyond the process's socket growth count as files | 0 expected (all 27 are this pattern) | no |
 | 51 `dev_delay` | 26 (3 problems) | REAL: anomaly_net (netem in every container), svc_net (netem + loss in one), net_bandwidth (tbf; blueprint 32 uses this same tool) all make packets wait at the sender's interface | no tool change: lookalikes, told apart in the blueprints (loss -> svc_net, many delayed senders -> anomaly_net, wait growing with load -> bandwidth) | - | - |
 | 62 `gc_work` | 21 (5 problems) | 13: munmap of thread stacks in thread-per-connection servers under connection churn (C, Java, Python 400-800/s); 8: real collector work (a TT JVM under a memory cap or restarting; toxiproxy, Go, collecting more under 3x load) | hand-back route counts madvise only (Go GC 1,060-1,210/s, Node 90-108/s, about 0 before) | 13 expected gone; 8 stay as lookalikes | own family re-tested below |
+| 55 `paced_calls` | 18, all v4 | the v4 test client waits for each answer before its next call, so a slowed server sets a "clock" at its own answer time (6-9 ms; retry_storm's 20 ms timeout) | MIN_HOLD: the clock's period must be 1.5x the median answer time (a timer holds calls back longer than answers take); otherwise a NOTE | to be re-tested (answer times are not in the saved verdicts) | no |
+| 64 `hand_off` | 18 (incl. healthy) | hand-offs of 102-190 per second that stop for other reasons: dockerd's internal threads, v4 programs stuck elsewhere | MIN_BASE 100 -> 300 (set from the sweep; the 9 labelled runs hand off 500 items per second) | 0 false alarms, own 9/9 | no |
+| 40 `big_resends` | 7; missed its own 5 | the SWEEP's window: blueprint 40 cuts the suspect slice AT the injection (its RESULTS: "a slice at 40 s finds nothing"); at +30 s the baseline already held 160 resends | no tool change; the re-test calls it at the injection | - | no |
+
+Lookalikes (real effects of other faults; no tool change; to be written into the blueprints):
+- 46 `pkt_order` (16): netem jitter in anomaly_net / svc_net really reorders packets.
+- 35 `thread_growth` (12): Java thread pools grow under a CPU or memory squeeze at about the v3 leak's rate (3/s); over a longer window a pool stops at its maximum, a leak does not.
+- 45 `conn_rate` (11): real churn - retry_storm reconnects on every retry; a gateway reconnects while its upstream restarts.
+- 52 `dns_retry` (10): dns_delay is the sibling family (same dropped queries, musl); under fd_exhaustion node cannot open sockets.
+- 39 `rt_cpu` (9): priority_inversion's mid threads are real-time spinners.
+- 56 `half_open` (8): the memory cap kills the target, so connection attempts never complete.
+- 57 `sync_rate` (7): stress-ng --hdd really syncs 70-100 times per second.
+- 40 `big_resends` (7): svc_net / anomaly_net really drop packets.
+- 33 `cpu_starved` (6), 43 `switch_rate` (5), 49 `busy_sleep` (1): real starvation, a real thread storm, a real stalling busy thread.
+- 51 `dev_delay` (26), 62 `gc_work` (8 of 21): see their rows.

@@ -46,6 +46,12 @@ MIN_BUMP = 2.0         # the peak's 1 ms bin holds at least this many times the 
 # most gaps short, so its most common gap is the shortest one; the first version called that a 2 ms clock
 # (traefik to the front-end, in one reversed run).
 KERNEL_CTX = ("swapper/", "ksoftirqd/", "kworker/")
+MIN_HOLD = 1.5         # the clock's period is at least this many times the median answer time
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): MIN_HOLD added. A client that waits for each answer
+# before its next call (a closed loop) sends on the server's pace: when a fault slows the server to 6-9 ms, the
+# gaps gather at 6-9 ms, a "clock" that is only the answer time (18 alarms, all v4 test clients with 4 workers;
+# retry_storm's 20 ms is the client's timeout). A timer holds calls back LONGER than the answers take: in the
+# labelled runs the gaps were 8.5-12 ms while the catalogue answered in a few ms.
 
 re_time = re.compile(r'^\[(\d+):(\d+):(\d+)\.(\d+)\]')
 re_ctx = re.compile(r'pid = (\d+), tid = (\d+), procname = "([^"]*)"')
@@ -63,6 +69,7 @@ def tsec(line):
 
 def read(lines):
     starts = defaultdict(list)                   # (client, server, port) -> call start times
+    answers = defaultdict(list)                  # (client, server, port) -> answer times in ms
     pend = {}
     seen = set()
     servers = set()                              # (address, port) pairs that answer
@@ -87,6 +94,9 @@ def read(lines):
             votes[s][(cx.group(3), pn.group(1) if pn else "?")] += 1
         if from_server:                          # an answer from the server ends the pending call
             if (d, dp, s, sp) in pend:
+                t0, ta = pend[(d, dp, s, sp)], tsec(line)
+                if t0 and ta is not None:
+                    answers[(d, s, sp)].append((ta - t0) * 1e3)
                 pend[(d, dp, s, sp)] = False
                 servers.add((s, sp))
             continue
@@ -94,9 +104,9 @@ def read(lines):
             t = tsec(line)
             if t is not None:
                 starts[(s, d, dp)].append(t)
-                pend[(s, sp, d, dp)] = True
+                pend[(s, sp, d, dp)] = t
     who = {ip: max(v, key=v.get) for ip, v in votes.items()}
-    return {k: sorted(v) for k, v in starts.items() if (k[1], k[2]) in servers}, who
+    return {k: sorted(v) for k, v in starts.items() if (k[1], k[2]) in servers}, who, answers
 
 
 def gaps(ts):
@@ -104,7 +114,7 @@ def gaps(ts):
 
 
 def report(data, secs, base):
-    starts, who = data
+    starts, who, answers = data
     bstarts = base[0]
     rows = []
     for k, ts in starts.items():
@@ -138,6 +148,12 @@ def report(data, secs, base):
         if share < MIN_SHARE or nb < 10 or share < MIN_RISE * bshare or bump < MIN_BUMP:
             continue
         nm = who.get(k[0], ("?", "?"))
+        rt = sorted(answers.get(k, []))
+        med_rt = rt[len(rt) // 2] if rt else 0.0
+        if med_rt and peak < MIN_HOLD * med_rt:
+            out.append(f"NOTE: gaps of {k[0]} to {k[1]}:{k[2]} gather near {peak:.0f} ms, but the median answer takes "
+                       f"{med_rt:.1f} ms: the client waits for each answer (its pace is the server's), not a timer")
+            continue
         out.append(f"VERDICT: CALLS LEAVE ON A CLOCK: {k[0]} ({nm[0]}, pid_ns {nm[1]}) sent {n} calls to {k[1]}:{k[2]} in {secs:.0f} s and "
                    f"{share:.0%} of the gaps between them are {peak - BAND_MS:.1f} to {peak + BAND_MS:.1f} ms, {bshare:.0%} in the baseline - "
                    f"the client releases its calls from a timer of about {peak:.0f} ms (a queue, a throttle or a batcher)")
