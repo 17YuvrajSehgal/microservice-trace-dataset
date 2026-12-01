@@ -21,7 +21,17 @@ OWN = {"33": {"cpu_weight"}, "34": {"port_scan"}, "35": {"code_thread_leak"},
        "50": {"code_chatty_calls"}, "51": {"net_latency"}, "52": {"dns_delay_jvm"}, "53": {"slow_query"},
        "54": {"code_rate_limit"}, "55": {"code_unbounded_queue"}, "56": {"syn_flood"},
        "57": {"fsync_storm"}, "58": {"io_stall"}, "59": {"listen_overflow"}, "60": {"crash_loop"},
-       "61": {"retry_storm"}, "62": {"gc_pause"}, "63": {"db_deadlock"}, "64": {"slow_consumer"}}
+       "61": {"retry_storm"}, "62": {"gc_pause"}, "63": {"db_deadlock"}, "64": {"slow_consumer"},
+       # blueprints 2-32 (tools1_32_sweep.sbatch, 01-12-2026); aliases as in Blueprint/eval/datasets.py
+       "02": {"noisy_neighbor"}, "04": {"svc_mem_cap", "mem_cap"}, "06": {"conn_pool_exhaustion"},
+       "11": {"lock_contention", "priority_inversion"}, "12": {"fd_exhaustion"}, "13": {"fork_storm"},
+       "14": {"deadlock"}, "15": {"dependency_outage", "queue_backlog"}, "16": {"anomaly_disk"},
+       "17": {"code_event_loop_block", "code_serial_awaits"}, "18": {"resource_abuse"},
+       "19": {"data_exfiltration"}, "20": {"nagle_delayed_ack"}, "21": {"dns_delay", "dns_delay_jvm"},
+       "22": {"error_storm"}, "23": {"code_n_plus_one"}, "24": {"code_unbounded_cache"},
+       "25": {"code_lock_contended", "db_table_lock"}, "26": {"svc_cpuset"}, "27": {"disk_full"},
+       "28": {"port_exhaustion"}, "29": {"pid_limit"}, "30": {"code_lock_contended", "db_table_lock"},
+       "31": {"slow_client"}, "32": {"net_bandwidth"}}
 
 
 def verdict(path):
