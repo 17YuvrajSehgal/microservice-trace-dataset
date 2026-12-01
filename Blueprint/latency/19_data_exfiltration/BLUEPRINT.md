@@ -101,8 +101,8 @@ Write down: `sender` (the process on the BULK ONE-WAY TRANSFER verdict line (com
 net_loss.py $WORK/net.txt 10
 ```
 
-Run net_loss.py on the same slice. It has no VERDICT line. Look for the line that
-says whether any queue dropped segments. If it reports dropped segments, the case
+Run net_loss.py on the same slice. Its last line is a VERDICT; `NO QUEUE DROPS PACKETS`
+means no queue dropped segments. If it reports dropped segments, the case
 goes to blueprint 5 instead.
 
 | The step ends with | When | Verdict line | Then |

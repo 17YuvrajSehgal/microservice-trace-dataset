@@ -46,6 +46,7 @@ Problems that look similar:
 | `cpu_hogs.py` | Who used the CPU, and who held it WHILE the victim waited. A cap leaves the CPUs idle during the waits; this proves it | `cpu_hogs.py <slice.txt> <slice_seconds> [victim_pid]` |
 | `victim_info.py` | Who the victim is: PID, names, threads, container | `victim_info.py <sched_events.txt> <slice_seconds> <pid> [rows]` |
 | `wake_graph.py` | Which processes wake the victim, and which ones it wakes | `wake_graph.py <sched_events.txt> <pid> [rows]` |
+| `cap_check.py` | The whole rule of this blueprint in one line: runs sched_budget, cpu_hogs and cpu_ceiling on the two slices; the victim must have new long CPU waits, the CPUs must sit idle while it waits, and its busy periods must stop below the period | `cap_check.py <baseline_slice.txt> <fault_slice.txt> <slice_seconds>` |
 
 ## Part 3. Procedure
 
@@ -163,9 +164,14 @@ Write down: `period_ms` (the quota period (from the rhythm, or 100 if none was f
 ### Step 6. Check the look-alike causes. The check that settles it is who held the CPUs while the victim waited. (`rule_out`)
 
 ```
+cap_check.py $WORK/baseline_slice.txt $WORK/fault_slice.txt 10
 cpu_hogs.py $WORK/fault_slice.txt 10 <victim_pid>
 ```
 
+cap_check.py applies this blueprint's whole rule to the two slices and ends with one
+VERDICT line: `CPU CAP ON ONE SERVICE` or `NO CPU CAP` with the first check that
+failed. Its METRICS line holds the numbers. If it names another victim than yours, or
+disagrees with what the steps before showed, say which and why.
 cpu_hogs.py says where every CPU-second went while the victim had a thread ready and
 waiting. Cap: idle is a large share; nobody took the CPU, the kernel refused the
 victim. One name or one group takes most of it and idle is small: a noisy neighbor.
@@ -177,7 +183,7 @@ Write down: `idle_share` (share of the CPU time that was idle while the victim w
 
 | The step ends with | When | Verdict line | Then |
 |---|---|---|---|
-| `cpus_idle` | idle is a large share while the victim waits and the other checks look like a cap |  | go to `identify` Root cause **confirmed**. |
+| `cpus_idle` | cap_check.py reads CPU CAP ON ONE SERVICE for the victim (idle is a large share while it waits) and the other checks look like a cap | `VERDICT: CPU CAP ON ONE SERVICE ...` | go to `identify` Root cause **confirmed**. |
 | `lookalike_open` | idle is large but one of the other checks does not look like a cap. Say which one; the cap is unconfirmed |  | go to `identify` Root cause **unconfirmed**. |
 | `neighbor` | one name or one group takes most of the CPU and idle is small |  | **Stop.** A noisy neighbor, not a cap. Hand the case to the noisy-neighbor blueprint. Root cause **rejected**. |
 

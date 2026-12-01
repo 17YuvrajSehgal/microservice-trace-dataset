@@ -97,3 +97,11 @@ is expected and is reported, not explained away. Test numbers are never mixed in
   selectors A, B, C and the first router (`select/`) are removed (git history keeps them; `selector/FINDINGS.md`
   records how they compared). The selector's text and tools are unchanged; only its folder name differs from
   `blueprints-v1.0`.
+- **01-12-2026, blueprints v1.1** (tag `blueprints-v1.1`, manifest `Blueprint/FROZEN-v1.1.sha256`).
+  - Verdict tools for the blueprints that had none: 1 `cap_check.py`, 3 `dep_lag.py`, 5 a VERDICT line in
+    `net_loss.py` (its existing rule). Their yaml calls them in the decisive step. Bars of 1 and 3 come from the
+    yaml's words and are checked on the 895-run sweep; a bar re-set from it is in-sample and is said so.
+  - One version of every shared tool in every folder: `cpu_hogs.py`, `runq_wait.py`, `net_loss.py` (help text
+    and comments only), and `call_fanout.py`, where blueprint 23 now uses the rule blueprint 50 got from the sweep
+    (ratio 2.0 and at least 0.5 extra calls, was 1.35).
+  - Why: so every container blueprint can be scored without an LLM, and no blueprint runs an older tool.

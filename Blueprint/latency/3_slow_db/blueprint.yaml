@@ -69,6 +69,7 @@ lookalikes: |
 tools:
   idx_summary.py: {does: "Trace date, start, end, health checks, and data written over time", usage: "idx_summary.py <trace_dir> [--rate SECONDS]"}
   dep_slice.sh: {does: "Cuts a slice with scheduling events AND the blocking system calls (reads, writes, polls, futex). The slices for this blueprint come from here", usage: "dep_slice.sh <trace_dir> <YYYY-MM-DD> <HH:MM:SS> <seconds> <out_file>"}
+  dep_lag.py: {does: "The census decision in one line: runs sock_lag and sched_budget on both slices; one process's answer gap must jump against its own baseline while answers keep flowing and no process is newly starved of CPU", usage: "dep_lag.py --slices <baseline_slice.txt> <fault_slice.txt> <slice_seconds>"}
   sock_lag.py: {does: "The decisive tool. Request-to-answer gap per process and per connection. Finds the victim, the slow connection, and the size of the delay", usage: "sock_lag.py <slice.txt> <slice_seconds> <pid|all> [top]"}
   sleep_where.py: {does: "Where each process's sleep time goes: socket reads, event loop, locks, timers, disk. Separates dependency waiting from lock waiting for threaded programs", usage: "sleep_where.py <slice.txt> <slice_seconds> [pid]"}
   sched_budget.py: {does: "Time budget per process: running, waiting, sleeping. Used here to rule the CPU out", usage: "sched_budget.py <sched_events.txt> <slice_seconds> [pid_to_always_show]"}
@@ -145,7 +146,12 @@ steps:
       - sched_budget.py $WORK/base.txt 10
       - sock_lag.py $WORK/base.txt 10 all
       - sock_lag.py $WORK/fault.txt 10 all
+      - dep_lag.py --slices $WORK/base.txt $WORK/fault.txt 10
     read: |
+      dep_lag.py applies the three questions below and the CPU gate to the two slices and
+      ends with one VERDICT line: `SLOW DEPENDENCY` or `NO SLOW DEPENDENCY` with the first
+      check that failed. It compares every process, also those missing from the short
+      `all` tables. It cannot judge whether your baseline is quiet: check that yourself.
       Cut one baseline slice and one or two slices inside the window with dep_slice.sh,
       not extract_slice.sh: the gap needs the syscalls. If sock_lag.py prints `no
       request-to-answer pairs found` on these slices, the gap cannot be measured.
@@ -180,7 +186,8 @@ steps:
     budget: 8
     outcomes:
       gaps_jumped:
-        when: all three answers are yes. There is a slow dependency somewhere
+        when: all three answers are yes (dep_lag.py reads SLOW DEPENDENCY). There is a slow dependency somewhere
+        line: "VERDICT: SLOW DEPENDENCY"
         next: pin_connection
       cpu_starved:
         when: a process shows long CPU waits (many at 50 ms or more) in the fault slice that the baseline slice does not have

@@ -60,6 +60,7 @@ tools:
   cpu_hogs.py: {does: "Who used the CPU, and who held it WHILE the victim waited. A cap leaves the CPUs idle during the waits; this proves it", usage: "cpu_hogs.py <slice.txt> <slice_seconds> [victim_pid]"}
   victim_info.py: {does: "Who the victim is: PID, names, threads, container", usage: "victim_info.py <sched_events.txt> <slice_seconds> <pid> [rows]"}
   wake_graph.py: {does: "Which processes wake the victim, and which ones it wakes", usage: "wake_graph.py <sched_events.txt> <pid> [rows]"}
+  cap_check.py: {does: "The whole rule of this blueprint in one line: runs sched_budget, cpu_hogs and cpu_ceiling on the two slices; the victim must have new long CPU waits, the CPUs must sit idle while it waits, and its busy periods must stop below the period", usage: "cap_check.py <baseline_slice.txt> <fault_slice.txt> <slice_seconds>"}
 
 facts:
   day: trace date, YYYY-MM-DD (UTC)
@@ -234,8 +235,13 @@ steps:
     kind: guided
     goal: Check the look-alike causes. The check that settles it is who held the CPUs while the victim waited.
     suggested:
+      - cap_check.py $WORK/baseline_slice.txt $WORK/fault_slice.txt 10
       - cpu_hogs.py $WORK/fault_slice.txt 10 <victim_pid>
     read: |
+      cap_check.py applies this blueprint's whole rule to the two slices and ends with one
+      VERDICT line: `CPU CAP ON ONE SERVICE` or `NO CPU CAP` with the first check that
+      failed. Its METRICS line holds the numbers. If it names another victim than yours, or
+      disagrees with what the steps before showed, say which and why.
       cpu_hogs.py says where every CPU-second went while the victim had a thread ready and
       waiting. Cap: idle is a large share; nobody took the CPU, the kernel refused the
       victim. One name or one group takes most of it and idle is small: a noisy neighbor.
@@ -246,7 +252,8 @@ steps:
     budget: 4
     outcomes:
       cpus_idle:
-        when: idle is a large share while the victim waits and the other checks look like a cap
+        when: cap_check.py reads CPU CAP ON ONE SERVICE for the victim (idle is a large share while it waits) and the other checks look like a cap
+        line: "VERDICT: CPU CAP ON ONE SERVICE"
         verdict: confirmed
         next: identify
       lookalike_open:

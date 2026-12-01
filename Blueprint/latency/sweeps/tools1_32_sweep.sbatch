@@ -72,7 +72,7 @@ one() {
   local ts2 end2 sl2; for s in lagb:-40 lagf:+30; do IFS=: read sl2 ts2 <<< "$s"
     end2=$(date -u -d "$(at $ts2) UTC + 10 seconds" "+%Y-%m-%d %H:%M:%S")
     python3 $(dirname $X)/idx_slice.py "$CTF" "$(at $ts2)" "$end2" $T/$sl2.mini > /dev/null 2>&1 || cp -as "$(cd "$CTF"; pwd)" $T/$sl2.mini
-    $BT2 --clock-gmt --begin "$(at $ts2)" --end "$end2" $T/$sl2.mini 2>/dev/null | { grep -E "$ELAG" || true; }       | python3 $L/3_slow_db/tools/sock_lag.py /dev/stdin 10 all 100000 > $T/$sl2.out 2>&1
+    $BT2 --clock-gmt --begin "$(at $ts2)" --end "$end2" $T/$sl2.mini 2>/dev/null | { grep -E "$ELAG" || true; }       | python3 $L/3_slow_db/tools/sock_lag.py /dev/stdin 10 all 1000 > $T/$sl2.out 2>&1
     rm -rf $T/$sl2.mini
   done
   [ -n "$tmpk" ] && rm -rf $tmpk
@@ -105,7 +105,8 @@ one() {
     } > $O/$name; }
   run cap       $L/1_svc_cpu_cap/tools/cap_check.py $w/b10.sch $w/f10.sch 10
   run budget    $L/1_svc_cpu_cap/tools/sched_budget.py $w/f10.sch 10
-  run dl        $L/3_slow_db/tools/dep_lag.py $T/lagb.out $T/lagf.out $T/budget.out
+  run bbudget   $L/1_svc_cpu_cap/tools/sched_budget.py $w/b10.sch 10
+  run dl        $L/3_slow_db/tools/dep_lag.py $T/lagb.out $T/lagf.out $T/budget.out $T/bbudget.out
   run netloss   $L/5_svc_net/tools/net_loss.py $w/f10.nl 10
   run newcomer  $L/2_noisy_neighbor/tools/cpu_newcomer.py $w/b10.sch $w/f10.sch 10
   run mem       $L/4_svc_mem_cap/tools/mem_pressure.py $w/f10.mem 10
@@ -133,6 +134,7 @@ one() {
   pk 01_cap_check      cap      'VERDICT: CPU CAP ON ONE SERVICE'
   pk 03_dep_lag        dl       'VERDICT: SLOW DEPENDENCY'
   pk 05_net_loss       netloss  "VERDICT: ONE SERVICE'S PATH DROPS PACKETS"
+  pk 05_net_loss_hostwide netloss 'VERDICT: NO ONE-PATH LOSS - HOST-WIDE DROPS'   # blueprint 5's anomaly_net outcome
   pk 02_cpu_newcomer   newcomer 'VERDICT: NEW CPU USER FILLS THE MACHINE'
   pk 04_mem_pressure   mem      'VICTIM CONTAINER'
   pk 06_tcp_conns      tcp      'VERDICT: NEW CLIENT HOLDS CONNECTIONS OPEN AND IDLE'

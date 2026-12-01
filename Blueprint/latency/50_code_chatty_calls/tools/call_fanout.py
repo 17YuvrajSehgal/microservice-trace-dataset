@@ -38,8 +38,8 @@ MIN_RATIO_BIG = 2.0    # with --slower-ok: calls per received request at least d
                        # code_chatty_calls (27-11-2026: 3.5x there, answers 9x slower); runs 2-5 not seen first.
 SLOWER_OK = False      # set by --slower-ok. Without it the tool behaves exactly as before.
 MIN_EXTRA = 0.5        # both rules: at least this many MORE calls per received request than the baseline
-# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026), in this blueprint's copy only (blueprint 23
-# keeps the fitted 1.35): MIN_RATIO_UP 1.35 -> 2.0 and MIN_EXTRA added. The 1.35 rule fired on 160 runs
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): MIN_RATIO_UP 1.35 -> 2.0 and MIN_EXTRA added.
+# Blueprint 23 (n_plus_one) uses this same copy since 01-12-2026 (one version of each tool everywhere). The 1.35 rule fired on 160 runs
 # of 24 other problems: Java services' calls to MongoDB drift 1.4x between any two windows (13.5 -> 18.6
 # per request), and fractions of a call (0.2 -> 0.3 to the span collector, 0.0 -> 0.1 to the v4 noise
 # server) passed the ratio. Own runs fire on the --slower-ok rule (0.6 -> 2.2 per request) and still do.

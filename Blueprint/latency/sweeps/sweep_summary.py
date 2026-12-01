@@ -23,7 +23,7 @@ OWN = {"33": {"cpu_weight"}, "34": {"port_scan"}, "35": {"code_thread_leak"},
        "57": {"fsync_storm"}, "58": {"io_stall"}, "59": {"listen_overflow"}, "60": {"crash_loop"},
        "61": {"retry_storm"}, "62": {"gc_pause"}, "63": {"db_deadlock"}, "64": {"slow_consumer"},
        # blueprints 2-32 (tools1_32_sweep.sbatch, 01-12-2026); aliases as in Blueprint/eval/datasets.py
-       "01": {"svc_cpu_cap"}, "03": {"slow_db"}, "05": {"svc_net"},
+       "01": {"svc_cpu_cap"}, "03": {"slow_db"}, "05": {"svc_net"}, "05_net_loss_hostwide": {"anomaly_net"},
        "02": {"noisy_neighbor"}, "04": {"svc_mem_cap", "mem_cap"}, "06": {"conn_pool_exhaustion"},
        "11": {"lock_contention", "priority_inversion"}, "12": {"fd_exhaustion"}, "13": {"fork_storm"},
        "14": {"deadlock"}, "15": {"dependency_outage", "queue_backlog"}, "16": {"anomaly_disk"},
@@ -67,7 +67,7 @@ def main():
           "|---|---|---|---|---|"]
     fa_detail = []
     for tool in sorted(by_tool):
-        own = OWN.get(tool[:2], set())
+        own = OWN.get(tool, OWN.get(tool[:2], set()))   # a full name first: one tool can score two outcomes
         rs = by_tool[tool]
         env_hit, env_n = defaultdict(int), defaultdict(int)
         own_quiet_fired, fa, none = 0, defaultdict(int), 0

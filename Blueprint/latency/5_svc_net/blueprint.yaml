@@ -21,7 +21,7 @@ status: >-
   0 dropped in 36 healthy slices; on 10 one-container runs 100% of the drops are at the
   injected container; on 16 host-wide runs 8-10 senders drop (one application) and 7-13
   (the other). This folder has no sweep of the tool on all runs and no results file.
-  `net_loss.py` prints tables and one `->` summary line, no `VERDICT:` line. The numbers of
+  `net_loss.py` prints tables, one `->` summary line and (since 01-12-2026) one `VERDICT:` line. The numbers of
   the solved case (4 retransmits in 90,107; 1.4-3.2% per flow) were measured with the tool
   before the change; read them as "near zero when healthy, clearly above when degraded".
   The README does not use the family names: it says "degraded path of one service" and
@@ -146,9 +146,11 @@ steps:
     read: |
       Cut one baseline slice and two or three inside the window, keeping the network events.
       net_loss.py prints the overall retransmission rate, the worst flows with their
-      senders and containers (`net_ns`), and a per-container summary. It has no VERDICT
-      line. The line `Senders whose own queue dropped segments: K of N` and the line under
-      it answer the one-service or host-wide question.
+      senders and containers (`net_ns`), and a per-container summary. The line `Senders
+      whose own queue dropped segments: K of N` and the line under it answer the
+      one-service or host-wide question; the last line repeats the answer as a VERDICT:
+      `ONE SERVICE'S PATH DROPS PACKETS`, `NO ONE-PATH LOSS - HOST-WIDE DROPS` or `NO QUEUE
+      DROPS PACKETS`.
       - Healthy: 0 DROPPED. `sent twice` alone is not a fault.
       - (Nearly) all drops at ONE sender's queue (the `-> the ONE-PATH shape` line): that
         container's path is degraded. Measured on 10 one-container runs of two

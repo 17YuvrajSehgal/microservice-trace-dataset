@@ -10,7 +10,7 @@
 
 **When to use this.** One service is slow and every service that calls it slows down with it, but there is no error message anywhere: TCP hides this from every log and every application error counter. The machine's network is fine and the other services talk normally. The trace usually writes less data per second.
 
-**Status.** `net_loss.py` was changed on 17-11-2026 and re-measured on 79 slices of two applications: 0 dropped in 36 healthy slices; on 10 one-container runs 100% of the drops are at the injected container; on 16 host-wide runs 8-10 senders drop (one application) and 7-13 (the other). This folder has no sweep of the tool on all runs and no results file. `net_loss.py` prints tables and one `->` summary line, no `VERDICT:` line. The numbers of the solved case (4 retransmits in 90,107; 1.4-3.2% per flow) were measured with the tool before the change; read them as "near zero when healthy, clearly above when degraded". The README does not use the family names: it says "degraded path of one service" and "host-wide network problem". The scheduler step and the lookalike checks were written on one solved case. Agent (23-11-2026, graph harness, gpt-6-luna): one `svc_net` run and one `anomaly_net` run, both confirmed.
+**Status.** `net_loss.py` was changed on 17-11-2026 and re-measured on 79 slices of two applications: 0 dropped in 36 healthy slices; on 10 one-container runs 100% of the drops are at the injected container; on 16 host-wide runs 8-10 senders drop (one application) and 7-13 (the other). This folder has no sweep of the tool on all runs and no results file. `net_loss.py` prints tables, one `->` summary line and (since 01-12-2026) one `VERDICT:` line. The numbers of the solved case (4 retransmits in 90,107; 1.4-3.2% per flow) were measured with the tool before the change; read them as "near zero when healthy, clearly above when degraded". The README does not use the family names: it says "degraded path of one service" and "host-wide network problem". The scheduler step and the lookalike checks were written on one solved case. Agent (23-11-2026, graph harness, gpt-6-luna): one `svc_net` run and one `anomaly_net` run, both confirmed.
 
 ## Part 1. Background
 
@@ -115,9 +115,11 @@ net_loss.py $WORK/n_f2.txt 10
 
 Cut one baseline slice and two or three inside the window, keeping the network events.
 net_loss.py prints the overall retransmission rate, the worst flows with their
-senders and containers (`net_ns`), and a per-container summary. It has no VERDICT
-line. The line `Senders whose own queue dropped segments: K of N` and the line under
-it answer the one-service or host-wide question.
+senders and containers (`net_ns`), and a per-container summary. The line `Senders
+whose own queue dropped segments: K of N` and the line under it answer the
+one-service or host-wide question; the last line repeats the answer as a VERDICT:
+`ONE SERVICE'S PATH DROPS PACKETS`, `NO ONE-PATH LOSS - HOST-WIDE DROPS` or `NO QUEUE
+DROPS PACKETS`.
 - Healthy: 0 DROPPED. `sent twice` alone is not a fault.
 - (Nearly) all drops at ONE sender's queue (the `-> the ONE-PATH shape` line): that
   container's path is degraded. Measured on 10 one-container runs of two

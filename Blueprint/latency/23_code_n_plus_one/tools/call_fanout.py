@@ -29,7 +29,7 @@ from statistics import median
 
 MIN_CALLS = 200        # a pair is judged only if the client made this many calls to the server
                        # AND received this many requests itself in the slice
-MIN_RATIO_UP = 1.35    # amplification: calls per received request grew by this factor. Fitted:
+MIN_RATIO_UP = 2.0     # amplification: calls per received request grew by this factor. Fitted:
                        # the 6 labelled runs are at 1.45-1.57, the next healthy pair at 1.28
 MAX_SLOWER = 1.1       # ... while the answers did not get slower than this factor (more calls
                        # to a slow or lossy dependency are retries, a different fault)
@@ -37,6 +37,12 @@ MIN_RATIO_BIG = 2.0    # with --slower-ok: calls per received request at least d
                        # least twice the calls, and its answers got slower. Set after run 1 of
                        # code_chatty_calls (27-11-2026: 3.5x there, answers 9x slower); runs 2-5 not seen first.
 SLOWER_OK = False      # set by --slower-ok. Without it the tool behaves exactly as before.
+MIN_EXTRA = 0.5        # both rules: at least this many MORE calls per received request than the baseline
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): MIN_RATIO_UP 1.35 -> 2.0 and MIN_EXTRA added.
+# Blueprint 23 (n_plus_one) uses this same copy since 01-12-2026 (one version of each tool everywhere). The 1.35 rule fired on 160 runs
+# of 24 other problems: Java services' calls to MongoDB drift 1.4x between any two windows (13.5 -> 18.6
+# per request), and fractions of a call (0.2 -> 0.3 to the span collector, 0.0 -> 0.1 to the v4 noise
+# server) passed the ratio. Own runs fire on the --slower-ok rule (0.6 -> 2.2 per request) and still do.
 KERNEL_CTX = ("swapper/", "ksoftirqd/", "kworker/")
 
 re_time = re.compile(r'^\[(\d+):(\d+):(\d+)\.(\d+)\]')
@@ -149,7 +155,8 @@ def report(cur, secs, base=None):
     hits = 0
     for k, r in sorted(rows.items(), key=lambda kv: -kv[1]["per_in"] / max(1e-9, brow.get(kv[0], {}).get("per_in", 1e9))):
         b = brow.get(k)
-        if b and r["per_in"] >= MIN_RATIO_UP * b["per_in"] and r["rt"] <= MAX_SLOWER * b["rt"]:
+        if (b and r["per_in"] >= MIN_RATIO_UP * b["per_in"] and r["per_in"] - b["per_in"] >= MIN_EXTRA
+                and r["rt"] <= MAX_SLOWER * b["rt"]):
             out.append(f"VERDICT: CALL AMPLIFICATION: {name(k[0])} at {k[0]} makes {r['per_in']:.1f} calls to {k[1]}:{k[2]} "
                        f"per request it receives, {b['per_in']:.1f} in the baseline ({r['per_in'] / b['per_in']:.1f}x); "
                        f"each answer takes {r['rt']:.2f} ms ({b['rt']:.2f} before)")
@@ -158,7 +165,7 @@ def report(cur, secs, base=None):
         for k, r in sorted(rows.items(), key=lambda kv: -kv[1]["calls"]):
             b = brow.get(k)
             if (b and r["per_in"] >= MIN_RATIO_BIG * b["per_in"] and r["calls"] >= MIN_RATIO_BIG * b["calls"]
-                    and r["rt"] > MAX_SLOWER * b["rt"]):
+                    and r["per_in"] - b["per_in"] >= MIN_EXTRA and r["rt"] > MAX_SLOWER * b["rt"]):
                 out.append(f"VERDICT: MORE CALLS PER REQUEST AND SLOWER ANSWERS: {name(k[0])} at {k[0]} makes {r['per_in']:.1f} "
                            f"calls to {k[1]}:{k[2]} per request it receives, {b['per_in']:.1f} in the baseline "
                            f"({r['per_in'] / b['per_in']:.1f}x); the server gets {r['calls'] / secs:.0f} calls per second "

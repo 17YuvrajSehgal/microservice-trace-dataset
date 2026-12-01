@@ -61,6 +61,7 @@ Problems that look similar:
 |---|---|---|
 | `idx_summary.py` | Trace date, start, end, health checks, and data written over time | `idx_summary.py <trace_dir> [--rate SECONDS]` |
 | `dep_slice.sh` | Cuts a slice with scheduling events AND the blocking system calls (reads, writes, polls, futex). The slices for this blueprint come from here | `dep_slice.sh <trace_dir> <YYYY-MM-DD> <HH:MM:SS> <seconds> <out_file>` |
+| `dep_lag.py` | The census decision in one line: runs sock_lag and sched_budget on both slices; one process's answer gap must jump against its own baseline while answers keep flowing and no process is newly starved of CPU | `dep_lag.py --slices <baseline_slice.txt> <fault_slice.txt> <slice_seconds>` |
 | `sock_lag.py` | The decisive tool. Request-to-answer gap per process and per connection. Finds the victim, the slow connection, and the size of the delay | `sock_lag.py <slice.txt> <slice_seconds> <pid|all> [top]` |
 | `sleep_where.py` | Where each process's sleep time goes: socket reads, event loop, locks, timers, disk. Separates dependency waiting from lock waiting for threaded programs | `sleep_where.py <slice.txt> <slice_seconds> [pid]` |
 | `sched_budget.py` | Time budget per process: running, waiting, sleeping. Used here to rule the CPU out | `sched_budget.py <sched_events.txt> <slice_seconds> [pid_to_always_show]` |
@@ -114,8 +115,13 @@ sched_budget.py $WORK/fault.txt 10
 sched_budget.py $WORK/base.txt 10
 sock_lag.py $WORK/base.txt 10 all
 sock_lag.py $WORK/fault.txt 10 all
+dep_lag.py --slices $WORK/base.txt $WORK/fault.txt 10
 ```
 
+dep_lag.py applies the three questions below and the CPU gate to the two slices and
+ends with one VERDICT line: `SLOW DEPENDENCY` or `NO SLOW DEPENDENCY` with the first
+check that failed. It compares every process, also those missing from the short
+`all` tables. It cannot judge whether your baseline is quiet: check that yourself.
 Cut one baseline slice and one or two slices inside the window with dep_slice.sh,
 not extract_slice.sh: the gap needs the syscalls. If sock_lag.py prints `no
 request-to-answer pairs found` on these slices, the gap cannot be measured.
@@ -151,7 +157,7 @@ Write down: `victim_pid` (pid of the deepest process whose gap p50 jumped).
 
 | The step ends with | When | Verdict line | Then |
 |---|---|---|---|
-| `gaps_jumped` | all three answers are yes. There is a slow dependency somewhere |  | go to `pin_connection` |
+| `gaps_jumped` | all three answers are yes (dep_lag.py reads SLOW DEPENDENCY). There is a slow dependency somewhere | `VERDICT: SLOW DEPENDENCY ...` | go to `pin_connection` |
 | `cpu_starved` | a process shows long CPU waits (many at 50 ms or more) in the fault slice that the baseline slice does not have |  | **Stop.** The CPU is the story, not a dependency. Everything that talks to a CPU-starved process gets slow answers from it. Hand the case to blueprint `1_svc_cpu_cap`. Root cause **rejected**. |
 | `no_answers` | the gaps jumped but answers fell to (nearly) zero |  | **Stop.** The dependency is not slow, it is GONE. Calls hang or fail. That is an outage, not this blueprint. Report "dependency produces no answers". Hand the case to blueprint `15_dependency_outage`. Root cause **rejected**. |
 | `no_jump` | no jump anywhere, against a baseline that is demonstrably quiet |  | **Stop.** Report "no slow-dependency signature found". Do not write "no fault". This blueprint does not look for CPU, memory, or lock problems. Root cause **rejected**. |
