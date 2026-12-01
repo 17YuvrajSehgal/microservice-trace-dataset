@@ -49,3 +49,13 @@
 - 7 skipped: packet drops on switch traces, no such problem in our catalog.
 - Separate bare-metal blueprints (0, 8-11) are history, not design: to merge into one blueprint per
   problem after the Montreal talk (needs a "scan every thread" mode and a check of event coverage).
+
+## Blueprints 27-29: fault slice from the start of the fault (pilot finding)
+- The 1-32 sweep pilot: blueprint 27 missed its own disk_full run. Cause: the yaml told the agent (and so
+  the sweep) to slice 30-50 s after the injection; RESULTS.md had measured the first 20 s (mongod aborts at
+  about 8 s and 70 s) and already recorded 30-50 s as quiet. The yaml contradicted its own evidence.
+- Fix: yaml of 27, 28, 29 says start AT the suspect time; the sweep cuts an extra 20 s slice from the
+  injection (error-return exits only) for new_errors. Tool and bars unchanged. Not re-piloted yet (user: run
+  nothing until asked).
+- Pilot also showed 15 (ns_silence) firing on all three v2 runs (quiet or short-lived processes going to
+  0 events/s): expect false alarms there in the sweep.

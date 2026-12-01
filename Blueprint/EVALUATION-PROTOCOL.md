@@ -105,3 +105,7 @@ is expected and is reported, not explained away. Test numbers are never mixed in
     and comments only), and `call_fanout.py`, where blueprint 23 now uses the rule blueprint 50 got from the sweep
     (ratio 2.0 and at least 0.5 extra calls, was 1.35).
   - Why: so every container blueprint can be scored without an LLM, and no blueprint runs an older tool.
+- **01-12-2026, after the v1.1 tag: blueprints 27-29 slice from the start of the fault.** Their yaml said "a slice
+  that starts 30 s after" the suspect time, but their RESULTS.md measured the first 20 s and records the +30 s
+  slice as quiet (between two crashes). The 1-32 sweep pilot missed disk_full for this reason. The yaml now says
+  to start AT the suspect time; the sweep cuts that slice for them. The tool and its bars are unchanged.

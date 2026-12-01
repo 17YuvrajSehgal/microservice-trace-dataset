@@ -21,6 +21,8 @@
 #   B20 20 s  scheduling, net_dev_queue, the syscall exits of 27-29                          (base, fault)
 #   C60 60 s  from injection+20: scheduling, futex, connect, DNS calls, brk/mmap/munmap        (fault)
 #   D90 90 s  from injection-30: the descriptor-creating exits of 12                         (fault)
+#   E20 20 s  FROM the injection: the syscall exits of 27-29 (fault). Their RESULTS.md measured the first 20 s;
+#             +30 s falls between two crashes (disk_full, 01-12-2026 pilot: quiet)
 # Tool only, no API. Resumable: a run whose .done marker exists is skipped.
 #
 #   PILOT=<run_id> bash tools1_32_sweep.sbatch     # one run, on the login node, as a test
@@ -63,7 +65,7 @@ one() {
   local T=$W/tmp/$id; mkdir -p $T
   at() { local n=$1; if [ "${n#-}" != "$n" ]; then date -u -d "$A - ${n#-} seconds" "+%Y-%m-%d %H:%M:%S"; else date -u -d "$A + ${n#+} seconds" "+%Y-%m-%d %H:%M:%S"; fi; }
   local s sl lb ts ev
-  for s in b10:10:-40:EA f10:10:+30:EA b20:20:-40:EB f20:20:+30:EB f60:60:+20:EC f90:90:-30:ED; do
+  for s in b10:10:-40:EA f10:10:+30:EA b20:20:-40:EB f20:20:+30:EB f60:60:+20:EC f90:90:-30:ED f20z:20:+0:EERR; do
     IFS=: read sl lb ts ev <<< "$s"
     bash $X "$CTF" $(at $ts) $lb $T/$sl "${!ev}" >> $T/x.log 2>&1
     [ -s $T/$sl ] || full_cut "$(at $ts)" $lb $T/$sl "${!ev}" >> $T/x.log 2>&1
@@ -130,7 +132,7 @@ one() {
   run un        $L/25_code_lock_contended/tools/unanswered.py $w/f20.ev 20 $w/b20.ev
   run wc        $L/25_code_lock_contended/tools/wait_cause.py $T/iw.out $T/dd.out $T/un.out
   run confine   $L/26_svc_cpuset/tools/cpu_confine.py $w/b20.sch $w/f20.sch 20
-  run errs      $L/27_disk_full/tools/new_errors.py $w/b20.err $w/f20.err 20
+  run errs      $L/27_disk_full/tools/new_errors.py $w/b20.err $w/f20z 20
   pk 01_cap_check      cap      'VERDICT: CPU CAP ON ONE SERVICE'
   pk 03_dep_lag        dl       'VERDICT: SLOW DEPENDENCY'
   pk 05_net_loss       netloss  "VERDICT: ONE SERVICE'S PATH DROPS PACKETS"

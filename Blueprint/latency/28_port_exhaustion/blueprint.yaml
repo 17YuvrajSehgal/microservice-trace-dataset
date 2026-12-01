@@ -73,7 +73,9 @@ steps:
     - idx_summary.py $TRACE --rate 10
     read: 'The last table is the trace data written per 10 s. If you were given a suspect time, take a slice that
 
-      starts 30 s after it, and a baseline slice that ends 20 s before it. If not, take the stretch where the rate
+      starts AT it (the first 20 s of the fault: measured, the errors are there; a slice
+
+      30 s later can fall between two crashes and read quiet), and a baseline slice that ends 20 s before it. If not, take the stretch where the rate
 
       changes and a stretch before it with the same traffic. Both slices are 20 s and must lie inside the trace.
 
