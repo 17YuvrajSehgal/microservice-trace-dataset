@@ -1,0 +1,28 @@
+# 01-12-2026 decisions
+
+## Sweep of tools 33-64 on all 895 runs, then fixes (details: Blueprint/latency/sweeps/results/FIXES.md)
+- Sweep (3 jobs, all 895 runs): 793 false alarms. Each was sorted into a tool that is too loose, an artifact of the
+  sweep or the test harness, or a REAL effect of another fault (a lookalike). Only the first kind was fixed.
+- Two re-tests on fresh slices (job 2987408: 13 tools x 895 runs; job 2990124: 3 tools x 111 runs). Final:
+  50, 60, 63, 64, 47, 42 have 0 false alarms; 41 and 53 have 0 at the blueprint level; 40, 41, 54 find all their own
+  runs (my sweep window was wrong for them, not the tools); everything else that fires is a real lookalike, or the v4
+  test client's own timer (55).
+- Why classify instead of loosening/tightening until 0: an alarm that is a real effect (stress-ng syncing to disk,
+  netem jitter reordering packets, a JVM really collecting) is a finding for the blueprint's lookalike list; tuning
+  it away would make the tool blind to the mechanism it is built to see.
+- Bars changed after the sweep are marked so in each tool header (64's 300/s was set from the sweep itself).
+- Known limits kept, not hidden: 36 cannot see the v4 spin loop (2 ms < 5 ms bar); 59 cannot cover Node; 64 cannot
+  cover Go or Node; tried and dropped for 40: "same segment resent 3+ times" (every resent segment is seen exactly
+  twice in 10 s, blackhole or not).
+
+## Blueprints 57-64 (the v4-only problems)
+- Written from the real per-run verdict lines (generator), not by hand: RESULTS.md numbers and yaml prose come from
+  one source, so bp_check passes with 0 warnings. Own runs: 57, 58, 60, 61 15/15; 59 12/15; 62 9/9; 63 6/6; 64 9/15.
+- fault_catalog §7: outcomes recorded against the pre-registered predictions; listen_overflow's prediction was wrong
+  (no SYN drops: connections wait in the accept queue instead).
+
+## Process lessons
+- A sweep job must cut each tool's slice the way its blueprint does (window and events), or it tests the job, not
+  the tool. Three own-family misses (40, 41, 54) were the sweep's window.
+- Something wrote 4 stray bytes ("clau") at the start of a job script on disk between two commits; it broke
+  sbatch. Check a job script's first line (`head -c 12 | od -c`) before submitting.
