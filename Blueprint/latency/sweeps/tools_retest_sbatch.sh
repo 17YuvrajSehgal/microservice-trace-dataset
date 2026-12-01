@@ -1,4 +1,4 @@
-clau#!/bin/bash
+#!/bin/bash
 #SBATCH --account=def-naser2
 #SBATCH --job-name=tools-retest
 #SBATCH --partition=compute
@@ -95,6 +95,9 @@ one() {
   local EWT='syscall_(entry|exit)_(poll|ppoll|epoll_wait|epoll_pwait|select|pselect6|recvfrom|read):'
   cut_long "$(at -40)" 20 $T/b20.wt "$EWT" >> $T/x.log 2>&1
   cut_long "$(at +30)" 20 $T/f20.wt "$EWT" >> $T/x.log 2>&1
+  # tool 40: a 10 s slice AT the injection, cut before a v3 run's temporary trace is deleted
+  bash $X "$CTF" $(at +0) 10 $T/f10i 'net_dev_queue' >> $T/x.log 2>&1
+  [ -s $T/f10i ] || full_cut "$(at +0)" 10 $T/f10i 'net_dev_queue' >> $T/x.log 2>&1
   [ -n "$tmpk" ] && rm -rf $tmpk
   for s in b10 f10 b20 f20 b60 f60; do [ -s $T/$s ] || { echo "SLICE FAILED $s ($(tail -1 $T/x.log))" > $O/FAILED; rm -rf $T; touch $O/.done; return; }; done
   g() { grep -E "$2" $T/$1 > $T/$1.$3; }          # one tool's events from a wide slice
@@ -118,8 +121,6 @@ one() {
   local w=$T secs=20
   py() { local name=$1; shift; python3 "$@" > $O/$name 2>&1; }
   # the tools changed after the sweep (FIXES.md), and the three that need the slice AT the injection
-  bash $X "$CTF" $(at +0) 10 $T/f10i 'net_dev_queue' >> $T/x.log 2>&1
-  [ -s $T/f10i ] || full_cut "$(at +0)" 10 $T/f10i 'net_dev_queue' >> $T/x.log 2>&1
   g b60 'sched_process_exec|syscall_entry_exit_group|sched_process_exit|sched_process_free' crf
   g f60 'sched_process_exec|syscall_entry_exit_group|sched_process_exit|sched_process_free' crf
   py 36_cpu_runs          $L/36_code_spin_loop/tools/cpu_runs.py $w/b10 $w/f10 10
