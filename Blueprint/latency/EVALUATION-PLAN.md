@@ -1,5 +1,10 @@
 # Evaluation plan for the blueprints and the agent
 
+> **01-12-2026:** sections 3 (data) and 5 (held-out testing) are replaced by `Blueprint/EVALUATION-PROTOCOL.md`
+> (blueprints frozen at tag `blueprints-v1.0`; all 895 catalog runs are the development set; only runs collected
+> after the tag are a test set). Sections 4 (arms) and 6 (scoring) still apply.
+
+
 Status: **proposal, 24-11-2026. Nothing here has been run.** The numbers for cost are
 estimates from the single runs of 20 to 24 November and from the earlier tool sweeps. The
 splits and the scoring rules in this file are meant to be fixed BEFORE the runs start; after

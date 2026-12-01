@@ -26,3 +26,13 @@
   the tool. Three own-family misses (40, 41, 54) were the sweep's window.
 - Something wrote 4 stray bytes ("clau") at the start of a job script on disk between two commits; it broke
   sbatch. Check a job script's first line (`head -c 12 | od -c`) before submitting.
+
+## Blueprints frozen as v1.0; evaluation protocol (dev/test split)
+- Why: the tools and blueprints were built, calibrated and fixed on the same 895 runs; numbers on them are
+  in-sample. A reviewer would call reporting them as results "testing on the training data".
+- `Blueprint/EVALUATION-PROTOCOL.md`: all 895 catalog runs = development set (reported as in-sample, each kind
+  named); only runs collected AFTER tag `blueprints-v1.0` = test set; collection list written before collecting;
+  ground truth sealed until outputs are committed; one pass, no changes; a fix = a new version with a new test set.
+- Frozen: 65 blueprints (yaml, BLUEPRINT.md, RESULTS.md, tools), selectors, agent and eval code, dataset catalog -
+  802 files, sha256 in `Blueprint/FROZEN-v1.0.sha256`.
+- Already fair today: blueprints 33-56 on v4 (built before v4 existed, unchanged): 8 of 9 carried over.
