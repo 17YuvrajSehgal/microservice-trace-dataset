@@ -199,14 +199,19 @@ print(f"Senders whose own queue dropped segments: {len(droppers)} of {len(by_sen
 if total_drop < MIN_TOTAL_DROP:
     print(f"  no queue drops packets here ({total_drop} dropped in all). The {total_twice} segments "
           "sent twice are not loss on the way out; a healthy system has them too")
+    verdict = f"VERDICT: NO QUEUE DROPS PACKETS ({total_drop} dropped in {total_segs} segments)"
 else:
     top = droppers[0][0] / total_drop
     if top >= ONE_PATH_SHARE:
         print(f"  -> the ONE-PATH shape: {top:.0%} of all drops are at the queue of "
               f"{droppers[0][1]} (net_ns {droppers[0][2]}). That container's path is degraded")
+        verdict = (f"VERDICT: ONE SERVICE'S PATH DROPS PACKETS: {top:.0%} of {total_drop} drops are at the queue of "
+                   f"{droppers[0][1]} (net_ns {droppers[0][2]})")
     else:
         print(f"  -> the HOST-WIDE shape: {len(droppers)} senders drop at their own queues, the largest "
               f"holds {top:.0%} of the drops. Not one service's path")
+        verdict = (f"VERDICT: NO ONE-PATH LOSS - HOST-WIDE DROPS ({len(droppers)} senders drop, the largest holds "
+                   f"{top:.0%} of {total_drop})")
     if total_drop < FEW_DROPS:
         print(f"     (only {total_drop} drops in {total_segs} segments - too few to trust the shares. "
               "Cut a 30 s slice and run this again; compare the segment count with the baseline, "
@@ -234,3 +239,5 @@ print("  lossy - a slow dependency or a pure-delay path. Drops prove loss; their
 print("  cannot rule out added delay. 'Sent twice' far above the baseline slice hints at delay.")
 print("- Drops are placed by comparing two devices on the way; a flow seen at one device only")
 print("  (traffic leaving the host) cannot be placed and is listed apart.")
+print()
+print(verdict)   # one line for blueprint 5's decision (added 01-12-2026; the rule is the -> line above)

@@ -36,3 +36,16 @@
 - Frozen: 65 blueprints (yaml, BLUEPRINT.md, RESULTS.md, tools), selectors, agent and eval code, dataset catalog -
   802 files, sha256 in `Blueprint/FROZEN-v1.0.sha256`.
 - Already fair today: blueprints 33-56 on v4 (built before v4 existed, unchanged): 8 of 9 carried over.
+
+## Verdict tools for blueprints 1, 3, 5 (blueprints v1.1 work)
+- Why: 1, 3, 5, 7 were the first blueprints; their rule lived only in the yaml text and the agent read
+  tables, so no tool-only score was possible. From 12 on the rule lives in the tool as a VERDICT line.
+- 1: `cap_check.py` runs sched_budget/cpu_hogs/cpu_ceiling and applies the yaml rule (one victim with 20+
+  waits >=50 ms, baseline <= 1/5; CPUs idle >= 40% of its waits; ceiling >= 30% below the period).
+  3: `dep_lag.py` on sock_lag tables (p50 gap >= 3x and +10 ms, answers >= 20% of baseline, < 20 long CPU
+  waits). 5: `net_loss.py` gets a VERDICT line for its existing ONE-PATH rule (bars measured 17-11).
+- Bars for 1 and 3 are set from the yaml's words BEFORE the sweep; tools print METRICS so they can be
+  re-set from the 895-run sweep without re-running. Any bar set that way is in-sample (say so).
+- 7 skipped: packet drops on switch traces, no such problem in our catalog.
+- Separate bare-metal blueprints (0, 8-11) are history, not design: to merge into one blueprint per
+  problem after the Montreal talk (needs a "scan every thread" mode and a check of event coverage).

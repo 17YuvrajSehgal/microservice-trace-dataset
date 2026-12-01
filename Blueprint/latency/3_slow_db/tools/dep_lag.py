@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""dep_lag.py - blueprint 3's decision in one tool: does ONE process wait longer for its answers (a slow
+dependency), while answers keep coming and its own CPU waits do not explain it?
+
+Usage:
+    python3 dep_lag.py <baseline_sock_lag.out> <fault_sock_lag.out> [fault_sched_budget.out]
+    python3 dep_lag.py --selftest
+
+The inputs are the outputs of the blueprint's own tools on a baseline and a fault slice:
+`sock_lag.py <slice> <secs> all 100000` (every process) and, optionally, `sched_budget.py <slice> <secs>`.
+The rule of blueprint.yaml (steps find_victim, rule_out):
+  1. JUMP    one process's request-to-answer gap p50 rises at least RATIO times against its own baseline
+             and by at least MIN_ADD_MS (the dependency's added delay); both slices have MIN_ANS+ answers
+  2. FLOWING its answers in the fault slice are at least FLOW of the baseline's ("gaps jumped but answers
+             fell to nearly zero" is a different case: the requester slowed or the dependency is gone)
+  3. NOT CPU the victim has fewer than MAX_CPU_LONG CPU waits of 50 ms or more in the fault slice ("the
+             victim's wait for the CPU is high: the gaps grow only as a consequence")
+All three: VERDICT: SLOW DEPENDENCY. Otherwise VERDICT: NO SLOW DEPENDENCY with the first check that failed.
+The METRICS line holds the numbers, so the bars can be re-set from a sweep without re-running.
+
+Bars (01-12-2026): set from the yaml's words before any sweep; to be checked on the 895-run sweep.
+"""
+import sys
+
+RATIO = 3.0          # "far above the p50 of every connection in the baseline slice"
+MIN_ADD_MS = 10.0    # an added delay smaller than this is noise in a 10 s slice
+MIN_ANS = 20         # fewer answers: the p50 is not stable
+FLOW = 0.2           # answers still flowing
+MAX_CPU_LONG = 20    # the same bar as cap_check.py's victim (blueprint 1)
+
+
+def lag_rows(text):
+    """sock_lag.py 'all' table -> {pid: (name, answers, p50_ms)}"""
+    rows = {}
+    for line in text.splitlines():
+        f = line.split()
+        if len(f) >= 6 and f[0].isdigit():
+            try:
+                rows[f[0]] = (" ".join(f[1:-4]), int(f[-4]), float(f[-3]))
+            except ValueError:
+                continue
+    return rows
+
+
+def cpu_long(text, pid):
+    for line in text.splitlines():
+        f = line.split()
+        if len(f) >= 11 and f[0] == pid:
+            try:
+                return int(f[-2])
+            except ValueError:
+                return 0
+    return 0
+
+
+def decide(base_text, fault_text, budget_text=""):
+    base, fault = lag_rows(base_text), lag_rows(fault_text)
+    both = [p for p in fault if p in base and fault[p][1] >= MIN_ANS and base[p][1] >= MIN_ANS]
+    if not both:
+        return "VERDICT: NO SLOW DEPENDENCY (no process has request-to-answer pairs in both slices)", {}
+    jump = lambda p: fault[p][2] / max(base[p][2], 0.1)
+    pid = max(both, key=lambda p: (fault[p][2] - base[p][2] >= MIN_ADD_MS, jump(p)))
+    name, ans_f, p50_f = fault[pid]
+    ans_b, p50_b = base[pid][1], base[pid][2]
+    cl = cpu_long(budget_text, pid)
+    m = {"victim": f"{name} (pid {pid})", "p50_base_ms": p50_b, "p50_fault_ms": p50_f,
+         "jump": round(jump(pid), 2), "answers_base": ans_b, "answers_fault": ans_f, "cpu_ge50": cl,
+         "processes_compared": len(both)}
+    if jump(pid) < RATIO or p50_f - p50_b < MIN_ADD_MS:
+        why = (f"no process's answer gap jumped (largest: {name}, p50 {p50_b:.1f} -> {p50_f:.1f} ms, "
+               f"{jump(pid):.1f}x)")
+    elif ans_f < FLOW * ans_b:
+        why = f"{name}'s answers fell from {ans_b} to {ans_f}: it slowed or lost its peer, not a slow answer"
+    elif cl >= MAX_CPU_LONG:
+        why = f"{name} waits for the CPU ({cl} waits of 50 ms or more): the gaps grow as a consequence"
+    else:
+        return (f"VERDICT: SLOW DEPENDENCY: {name} (pid {pid}) waits {p50_f:.1f} ms for an answer (p50), "
+                f"{jump(pid):.1f}x its baseline {p50_b:.1f} ms, with answers still flowing ({ans_b} -> {ans_f}) "
+                f"and {cl} long CPU waits"), m
+    return f"VERDICT: NO SLOW DEPENDENCY ({why})", m
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--selftest":
+        return selftest()
+    if len(sys.argv) < 3:
+        raise SystemExit(__doc__)
+    read = lambda p: open(p, errors="replace").read()
+    v, m = decide(read(sys.argv[1]), read(sys.argv[2]), read(sys.argv[3]) if len(sys.argv) > 3 else "")
+    print("METRICS:", " ".join(f"{k}={x}" for k, x in m.items()))
+    print(v)
+
+
+def selftest():
+    hdr = f"{'pid':>8} {'name':<16}{'answers':>9}{'p50_ms':>9}{'p90_ms':>9}{'max_ms':>9}\n"
+    row = lambda pid, nm, n, p50: f"{pid:>8} {nm:<16}{n:>9}{p50:>9.1f}{p50 * 2:>9.1f}{p50 * 3:>9.1f}\n"
+    base = hdr + row("10", "catalogue", 400, 2.0) + row("11", "front-end", 300, 5.0)
+    fault = hdr + row("10", "catalogue", 300, 152.0) + row("11", "front-end", 250, 160.0)
+    v, m = decide(base, fault)
+    assert v.startswith("VERDICT: SLOW DEPENDENCY: catalogue (pid 10) waits 152.0 ms"), v
+    v, _ = decide(base, hdr + row("10", "catalogue", 400, 2.5) + row("11", "front-end", 300, 5.1))
+    assert v.startswith("VERDICT: NO SLOW DEPENDENCY (no process's answer gap jumped"), v
+    v, _ = decide(base, hdr + row("10", "catalogue", 30, 152.0))
+    assert "answers fell" in v, v
+    budget = f"{'pid':>8} {'name':<16}{'run':>7}\n{'10':>8} {'catalogue':<16}{0.2:>7.2f}{0.5:>7.2f}{0.4:>8.2f}{3.0:>8.1f}{0.0:>7.2f}{900:>8}{300:>8}{150:>8}{80.0:>9.1f}\n"
+    v, _ = decide(base, fault, budget)
+    assert "waits for the CPU (150" in v, v
+    print("dep_lag selftest OK")
+
+
+if __name__ == "__main__":
+    main()

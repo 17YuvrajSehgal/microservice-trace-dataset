@@ -5,9 +5,11 @@
 #SBATCH --nodes=1
 #SBATCH --time=01:00:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools1-32-sweep-%j.out
-# Sweep of the verdict tools of blueprints 2-32 on EVERY run of the dataset (895), found through
+# Sweep of the verdict tools of blueprints 1-32 on EVERY run of the dataset (895), found through
 # dataset/catalog/runs.csv - the same design as tools33_64_sweep.sbatch (01-12-2026, for the Montreal results).
-# Not here: 1, 3, 5, 7 (no tool prints a verdict; the agent reads their tables) and 0, 8-10 (bare-metal hosts).
+# Not here: 7 (packet drops on switch traces; no such problem in our data) and 0, 8-10 (bare-metal hosts).
+# 1, 3, 5 use the verdict tools added 01-12-2026 (cap_check.py, dep_lag.py, net_loss.py's VERDICT line).
+# Blueprint 3 needs every read/write call: they are streamed from babeltrace into sock_lag.py, never written.
 #
 # Each blueprint gets ONE result file NN_<tool> whose last line is "VERDICT: FIRED: <line>" when the tool printed
 # the line its blueprint.yaml names for "confirmed", else "VERDICT: NO (...)". Several blueprints share a tool
@@ -32,7 +34,8 @@ export TMPDIR="${SLURM_TMPDIR:-/tmp}/bt"; mkdir -p "$TMPDIR" "$W/out" "$W/k" "$W
 module load python/3.11 >/dev/null 2>&1 || true
 X=$L/47_code_fd_leak/tools/extract_slice.sh
 SCH='sched_switch|sched_waking|sched_wakeup'
-EA="$SCH|sched_process_|syscall_entry_|mm_vmscan_|block_rq_|net_dev_queue|lttng_statedump_process_state"
+EA="$SCH|sched_process_|syscall_entry_|mm_vmscan_|block_rq_|net_dev_queue|skb_kfree|lttng_statedump_process_state"
+ELAG='syscall_(entry|exit)_(read|readv|recv|recvfrom|recvmsg|write|writev|send|sendto|sendmsg):'
 EERR='syscall_exit_(connect|write|pwrite64|writev|pwritev|fallocate|fsync|fdatasync|ftruncate|openat|socket|accept4|accept|clone|clone3|fork|vfork|mmap|bind|sendto|sendmsg)'
 EB="$SCH|net_dev_queue|$EERR"
 EDNS='syscall_entry_sendto|syscall_entry_poll|syscall_exit_poll|syscall_entry_close|sched_process_exec'
@@ -65,6 +68,13 @@ one() {
     bash $X "$CTF" $(at $ts) $lb $T/$sl "${!ev}" >> $T/x.log 2>&1
     [ -s $T/$sl ] || full_cut "$(at $ts)" $lb $T/$sl "${!ev}" >> $T/x.log 2>&1
   done
+  # blueprint 3: every process's request-to-answer gaps, from a stream (a busy run's read/write calls are GBs)
+  local ts2 end2 sl2; for s in lagb:-40 lagf:+30; do IFS=: read sl2 ts2 <<< "$s"
+    end2=$(date -u -d "$(at $ts2) UTC + 10 seconds" "+%Y-%m-%d %H:%M:%S")
+    python3 $(dirname $X)/idx_slice.py "$CTF" "$(at $ts2)" "$end2" $T/$sl2.mini > /dev/null 2>&1 || cp -as "$(cd "$CTF"; pwd)" $T/$sl2.mini
+    $BT2 --clock-gmt --begin "$(at $ts2)" --end "$end2" $T/$sl2.mini 2>/dev/null | { grep -E "$ELAG" || true; }       | python3 $L/3_slow_db/tools/sock_lag.py /dev/stdin 10 all 100000 > $T/$sl2.out 2>&1
+    rm -rf $T/$sl2.mini
+  done
   [ -n "$tmpk" ] && rm -rf $tmpk
   for s in b10 f10 b20 f20 f60; do [ -s $T/$s ] || { echo "SLICE FAILED $s ($(tail -1 $T/x.log))" > $O/FAILED; rm -rf $T; touch $O/.done; return; }; done
   g() { grep -E "$2" $T/$1 > $T/$1.$3; }
@@ -75,6 +85,7 @@ one() {
   g b10 "block_rq_issue|block_rq_complete|$SCH" bev; g f10 "block_rq_issue|block_rq_complete|$SCH" bev
   g b10 'sched_switch|syscall_entry_' lev; g f10 'sched_switch|syscall_entry_' lev
   g f10 'net_dev_queue' net
+  g f10 "$SCH|net_dev_queue|skb_kfree" nl
   g b20 'net_dev_queue' net; g f20 'net_dev_queue' net
   g b20 "net_dev_queue|$SCH" ev; g f20 "net_dev_queue|$SCH" ev
   g b20 "$SCH" sch; g f20 "$SCH" sch
@@ -92,6 +103,10 @@ one() {
       else l=$(grep -E "$re" $T/$raw.out | head -1)
         if [ -n "$l" ]; then echo "VERDICT: FIRED: ${l#VERDICT: }"; else echo "VERDICT: NO (no line matches: $re)"; fi; fi
     } > $O/$name; }
+  run cap       $L/1_svc_cpu_cap/tools/cap_check.py $w/b10.sch $w/f10.sch 10
+  run budget    $L/1_svc_cpu_cap/tools/sched_budget.py $w/f10.sch 10
+  run dl        $L/3_slow_db/tools/dep_lag.py $T/lagb.out $T/lagf.out $T/budget.out
+  run netloss   $L/5_svc_net/tools/net_loss.py $w/f10.nl 10
   run newcomer  $L/2_noisy_neighbor/tools/cpu_newcomer.py $w/b10.sch $w/f10.sch 10
   run mem       $L/4_svc_mem_cap/tools/mem_pressure.py $w/f10.mem 10
   run tcp       $L/6_conn_pool_exhaustion/tools/tcp_conns.py $w/f20.net 20 $w/b20.net
@@ -115,6 +130,9 @@ one() {
   run wc        $L/25_code_lock_contended/tools/wait_cause.py $T/iw.out $T/dd.out $T/un.out
   run confine   $L/26_svc_cpuset/tools/cpu_confine.py $w/b20.sch $w/f20.sch 20
   run errs      $L/27_disk_full/tools/new_errors.py $w/b20.err $w/f20.err 20
+  pk 01_cap_check      cap      'VERDICT: CPU CAP ON ONE SERVICE'
+  pk 03_dep_lag        dl       'VERDICT: SLOW DEPENDENCY'
+  pk 05_net_loss       netloss  "VERDICT: ONE SERVICE'S PATH DROPS PACKETS"
   pk 02_cpu_newcomer   newcomer 'VERDICT: NEW CPU USER FILLS THE MACHINE'
   pk 04_mem_pressure   mem      'VICTIM CONTAINER'
   pk 06_tcp_conns      tcp      'VERDICT: NEW CLIENT HOLDS CONNECTIONS OPEN AND IDLE'
@@ -143,7 +161,7 @@ one() {
   rm -rf $T; touch $O/.done
   echo "done $id $(date +%H:%M:%S)"
 }
-export -f one full_cut; export W L X SCH EA EB EC ED EERR EDNS BT2 TMPDIR
+export -f one full_cut; export W L X SCH EA EB EC ED EERR EDNS ELAG BT2 TMPDIR
 
 python3 - "$REPO/dataset/catalog/runs.csv" "$W" <<'PY'
 import csv, sys
