@@ -25,6 +25,10 @@ from collections import defaultdict
 MIN_NET = 30           # file descriptors (not sockets) that stayed open, in the slice
 MIN_SHARE = 0.2        # ... and at least this share of the FILES the process opened
 MAX_BASE = 0.2         # ... and the baseline's net growth is at most this share of it
+# CHANGED AFTER THE SWEEP OF ALL 895 RUNS (30-11-2026): pipes are counted apart, and only the pipes beyond the
+# process's own socket growth count as files. docker-proxy opens one pipe pair per forwarded connection (504
+# pipe descriptors beside 510 sockets in 20 s); when a fault slows the services its connections stay open, and
+# it fired on 27 runs of 6 other problems. A leak opens files (openat), as in all 20 labelled runs.
 # CHANGED AFTER RUN 1 (27-11-2026), four things. Runs 2-5 were tested with this version.
 # 1. The first version asked that the net growth be 20% of the process's opens. The leaking service
 #    had net +72 against +1 in the baseline and was missed: it opens about 150 sockets per second in
@@ -50,7 +54,7 @@ re_pipe = re.compile(r'fildes = \[ \[0\] = (\d+), \[1\] = (\d+) \]')
 
 def read(lines):
     """Per process: {kind: [opened, closed]} for kind in file, socket; and what opened the files."""
-    cnt = defaultdict(lambda: {"file": [0, 0], "socket": [0, 0]})
+    cnt = defaultdict(lambda: {"file": [0, 0], "socket": [0, 0], "pipe": [0, 0]})
     kind = defaultdict(dict)                     # pid -> {descriptor number: kind}, for descriptors opened in the slice
     how = defaultdict(lambda: defaultdict(int))
     name, ns = {}, {}
@@ -78,11 +82,11 @@ def read(lines):
             fds = [r.group(1)] if r and int(r.group(1)) >= 0 else []
         else:
             continue
-        k = "socket" if sc in SOCKETS else "file"
+        k = "socket" if sc in SOCKETS else ("pipe" if sc in ("pipe", "pipe2") else "file")
         for fd in fds:
             kind[pid][fd] = k
             cnt[pid][k][0] += 1
-            if k == "file":
+            if k != "socket":
                 how[pid][sc] += 1
         name.setdefault(pid, m.group(3))
         ns.setdefault(pid, m.group(4))
@@ -91,7 +95,16 @@ def read(lines):
 
 def net(cnt, p, k):
     c = cnt.get(p)
-    return c[k][0] - c[k][1] if c else 0
+    if not c:
+        return 0
+    if k == "file":                              # files, plus the pipes beyond the process's socket growth
+        return c["file"][0] - c["file"][1] + max(0, (c["pipe"][0] - c["pipe"][1]) - (c["socket"][0] - c["socket"][1]))
+    return c[k][0] - c[k][1]
+
+
+def opened(cnt, p, i=0):
+    """files and pipes opened (i=0) or closed (i=1)"""
+    return cnt[p]["file"][i] + cnt[p]["pipe"][i]
 
 
 def report(base, fault, secs):
@@ -104,17 +117,17 @@ def report(base, fault, secs):
     for p in rows[:10]:
         c = cnt[p]
         calls = ", ".join(f"{k} {v}" for k, v in sorted(how[p].items(), key=lambda kv: -kv[1])[:3])
-        out.append(f"  {p:>8} {name.get(p, '?'):<16} {ns.get(p, '?'):>12} {c['file'][0]:>13} {c['file'][1]:>7} {net(cnt, p, 'file'):>5} "
+        out.append(f"  {p:>8} {name.get(p, '?'):<16} {ns.get(p, '?'):>12} {opened(cnt, p):>13} {opened(cnt, p, 1):>7} {net(cnt, p, 'file'):>5} "
                    f"{net(bcnt, p, 'file'):>11} {c['socket'][0]:>15} {net(cnt, p, 'socket'):>5} {net(bcnt, p, 'socket'):>11}  {calls}")
     out.append("  net = opened in the slice and not closed in it; before = the same in the baseline slice")
     hits = 0
     for p in rows:
         n, b = net(cnt, p, "file"), net(bcnt, p, "file")
-        if n < MIN_NET or n < MIN_SHARE * cnt[p]['file'][0] or b > MAX_BASE * n:
+        if n < MIN_NET or n < MIN_SHARE * opened(cnt, p) or b > MAX_BASE * n:
             continue
         top = max(how[p], key=how[p].get)
         out.append(f"VERDICT: FILES ARE OPENED AND NOT CLOSED: {name.get(p, '?')} (pid {p}, pid_ns {ns.get(p, '?')}) opened "
-                   f"{cnt[p]['file'][0]} file descriptors in {secs:.0f} s and closed {cnt[p]['file'][1]} of them; {n} stayed open "
+                   f"{opened(cnt, p)} file descriptors in {secs:.0f} s and closed {opened(cnt, p, 1)} of them; {n} stayed open "
                    f"({n / secs:.1f} per second), {b} in the baseline; most were opened by {top} ({how[p][top]}) - "
                    f"its descriptor count only grows")
         hits += 1
@@ -126,7 +139,7 @@ def report(base, fault, secs):
                        f"service falls behind, so this alone is not a leak")
     if not hits:
         t = rows[0] if rows else None
-        why = (f"largest: {name.get(t, '?')} (pid {t}) {net(cnt, t, 'file')} files stayed open of {cnt[t]['file'][0]} opened" if t
+        why = (f"largest: {name.get(t, '?')} (pid {t}) {net(cnt, t, 'file')} files stayed open of {opened(cnt, t)} opened" if t
                else "no descriptor was opened")
         out.append(f"VERDICT: NO FILE DESCRIPTOR GROWTH ({why}; the bars are {MIN_NET} files that stay open, {MIN_SHARE:.0%} of the files opened, "
                    f"baseline at most {MAX_BASE:.0%} of it)")
@@ -155,7 +168,13 @@ def selftest():
     pile += [ev(5, "exit", "pipe2", 300, "ret = 0, fildes = [ [0] = 3, [1] = 4 ]", "node", 5), ev(5.1, "entry", "close", 300, "fd = 3", "node", 5)]
     out = "\n".join(report(read(busy), read(pile), 20))
     assert "OTHER GROWTH (sockets, no verdict): node (pid 300, pid_ns 5) opened 300 sockets and 300 stayed open, 0 in the baseline" in out, out
-    assert "VERDICT: NO FILE DESCRIPTOR GROWTH (largest: node (pid 300) 1 files stayed open of 2 opened" in out and out.count("VERDICT") == 1, out
+    # the pipe pair is covered by the socket growth (a proxy's pipe per connection), so 0 files stay open
+    assert "VERDICT: NO FILE DESCRIPTOR GROWTH" in out and out.count("VERDICT") == 1, out
+    proxy = busy + [ev(1 + i * 0.01, "exit", "accept", 400, f"ret = {500 + i}", "docker-proxy", 1) for i in range(200)]
+    proxy += [ev(1.005 + i * 0.01, "exit", "pipe2", 400, f"ret = 0, fildes = [ [0] = {800 + 2 * i}, [1] = {801 + 2 * i} ]",
+                 "docker-proxy", 1) for i in range(100)]
+    out = "\n".join(report(read(busy), read(sorted(proxy)), 20))
+    assert "NO FILE DESCRIPTOR GROWTH" in out, out              # 200 pipe fds beside 200 sockets: connections, not a leak
     print("selftest OK")
 
 
