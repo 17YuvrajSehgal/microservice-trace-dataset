@@ -24,3 +24,21 @@
   1 min 21 s on one node; 0 .gz left; babeltrace reads them. Scratch 19 of 25 TiB.
 - Note: the per-run SHA256SUMS still list the .gz names for these runs (as for v4): verify against the archives.
 - Every run in the agent test lists can now be read and sliced by the agent's tools.
+
+## Agent pilot: 4 runs, gpt-6-luna on the OpenAI API, Trillium login node (correct blueprint given)
+- Setup: Blueprint/eval/run_cell_openai.sh (November settings: 20 worker steps, 150k tokens/thread, reasoning none;
+  key from ~/.rca_openai.env; only catalog runs can reach the API). Results bp_eval/openai/montreal-v1/pilot/.
+- v4 GC pause: detected, right process, window IoU 0.98 (74 s, 0.59 M tokens in). Its healthy twin: "normal",
+  correct (48 s, 0.41 M).
+- Sock Shop CPU cap: answered "normal" with the RIGHT window (IoU 0.98) and the victim java's CPU waits in its own
+  text; "the required CPU-cap signature was not verified". It never ran cap_check.py / cpu_ceiling.py /
+  cpu_hogs.py (cap_check confirms this run in the no-model smoke test). 222 s, 1.08 M.
+- Train Ticket slow DB: answered "normal" while describing the slow-DB signature (mysqld's answer gap up, answers
+  still flowing). Never ran dep_lag.py (which confirms this run). 945 s, 1.55 M. Also used a wrong date once.
+- So both misses are "found it, then abstained to normal", and both skipped the blueprint's decisive tool.
+- Leak audit: what the model SAW had no path or run id (Guard.hide works). Remaining hard hits: (a) blueprint text
+  itself names services (mysql, front-end, toxiproxy) - static, given by design in test 2, but blueprint 3 naming
+  mysql is an in-sample hint; (b) tool tracebacks printed the blueprint tools folder -> now hidden as $TOOLS.
+  The audit also reads result.json as a transcript (soft "mask_names absent" warnings): harmless, to tidy.
+- Scorer note: TT slow_db target "mysql" vs an answer "mysqld ..." scores where=wrong; decide whether a process
+  name that starts with the service name counts.
