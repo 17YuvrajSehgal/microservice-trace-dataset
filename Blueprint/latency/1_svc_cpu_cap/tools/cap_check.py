@@ -16,17 +16,23 @@ applies the rule of blueprint.yaml (steps find_victim, compare_budget, ceiling, 
 All three: VERDICT: CPU CAP ON ONE SERVICE. Otherwise VERDICT: NO CPU CAP, with the first check that
 failed. The METRICS line holds every number, so the bars can be re-set from a sweep without re-running.
 
-Bars (01-12-2026): set from the yaml's words before any sweep; to be checked on the 895-run sweep.
+Bars: first set from the yaml's words (MIN_LONG 20, MIN_HEADROOM 0.3). CHANGED AFTER THE SWEEP OF ALL 895 RUNS
+(01-12-2026, IN-SAMPLE): MIN_LONG 20 -> 3 (the yaml: a mild cap "throttles only a few dozen times, so the ceiling
+check must decide"; Train Ticket caps had 5-24 long waits) and MIN_HEADROOM 0.3 -> 0.5 (0.3 let 8 noisy_neighbor
+runs through). Result: own runs 22 -> 25 of 31, other runs firing 17 -> 14 (all rt_hog: a real-time hog starves
+the victim on one CPU while the others sit idle, which looks like a quota from the victim's side). Still missed:
+the 3 Sock Shop 'subtle' caps (CPUs busy, idle 0.3) and the 3 Train Ticket 'subtle' caps (above one core: the
+per-pid ceiling is over the period).
 """
 import os
 import re
 import subprocess
 import sys
 
-MIN_LONG = 20        # yaml: "a mild cap throttles only a few dozen times"; a clear one "hundreds per 10 s"
+MIN_LONG = 3         # yaml: "a mild cap throttles only a few dozen times"; set from the sweep (see above)
 BASE_RATIO = 5       # the baseline has at most 1/5 of the fault slice's long waits
 MIN_IDLE = 0.40      # cpu_hogs: "CAP: idle is a large share"
-MIN_HEADROOM = 0.30  # cpu_ceiling: "the ceiling sits well BELOW the period"
+MIN_HEADROOM = 0.50  # cpu_ceiling: "the ceiling sits well BELOW the period"; set from the sweep (see above)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -113,8 +119,8 @@ def selftest():
     assert "no quota ceiling" in v, v
     v, _ = decide(hdr + row("42", "java", 100), fault, idle(80), ceil(80))
     assert "in the baseline too" in v, v
-    v, _ = decide(base, hdr + row("42", "java", 3), idle(80), ceil(80))
-    assert v.startswith("VERDICT: NO CPU CAP (no process has 20+"), v
+    v, _ = decide(base, hdr + row("42", "java", 2), idle(80), ceil(80))
+    assert v.startswith("VERDICT: NO CPU CAP (no process has 3+"), v
     print("cap_check selftest OK")
 
 

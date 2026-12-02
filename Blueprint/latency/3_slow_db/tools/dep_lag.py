@@ -20,14 +20,19 @@ The rule of blueprint.yaml (steps find_victim, rule_out):
 All three: VERDICT: SLOW DEPENDENCY. Otherwise VERDICT: NO SLOW DEPENDENCY with the first check that failed.
 The METRICS line holds the numbers, so the bars can be re-set from a sweep without re-running.
 
-Bars (01-12-2026): set from the yaml's words before any sweep; to be checked on the 895-run sweep.
+Bars: first set from the yaml's words (RATIO 3, MIN_ADD_MS 10). CHANGED AFTER THE SWEEP OF ALL 895 RUNS
+(01-12-2026, IN-SAMPLE): RATIO 3 -> 10 and MIN_ADD_MS 10 -> 50. Own runs add 60-500 ms on a 0.2-0.4 ms floor
+(150-2,400x); the 3x/10 ms rule also fired on 57 runs of other problems (network delay and loss, retries), the
+new one on 24, with the same 13 of 22 own runs. FLOW stays 0.2: lowering it to 0.02 adds 2 own runs and 30-40 other
+runs. Still missed: Train Ticket runs whose baseline is a 5 s long-poll (p50 5,000 ms both slices) - I'm not sure
+yet where their database calls are.
 """
 import os
 import subprocess
 import sys
 
-RATIO = 3.0          # "far above the p50 of every connection in the baseline slice"
-MIN_ADD_MS = 10.0    # an added delay smaller than this is noise in a 10 s slice
+RATIO = 10.0         # "far above the p50 of every connection in the baseline slice"; set from the sweep
+MIN_ADD_MS = 50.0    # set from the sweep: own runs add 60-500 ms
 MIN_ANS = 20         # fewer answers: the p50 is not stable
 FLOW = 0.2           # answers still flowing
 MAX_CPU_LONG = 20    # the same bar as cap_check.py's victim (blueprint 1)

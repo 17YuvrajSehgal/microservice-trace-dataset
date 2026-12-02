@@ -23,6 +23,10 @@
 #   D90 90 s  from injection-30: the descriptor-creating exits of 12                         (fault)
 #   E20 20 s  FROM the injection: the syscall exits of 27-29 (fault). Their RESULTS.md measured the first 20 s;
 #             +30 s falls between two crashes (disk_full, 01-12-2026 pilot: quiet)
+#   M30 30 s  FROM the injection: blueprint 4's memory events (its yaml's m_start slice; one 10 s slice missed
+#             the Train Ticket reclaim, 01-12-2026 sweep)
+#   H60 60 s  from injection-5: blueprint 14's futex events. Its tool counts threads BORN in the slice; v4
+#             deadlocks form at the injection, so a slice from +20 never saw them (0/15, 01-12-2026 sweep)
 # Tool only, no API. Resumable: a run whose .done marker exists is skipped.
 #
 #   PILOT=<run_id> bash tools1_32_sweep.sbatch     # one run, on the login node, as a test
@@ -41,6 +45,8 @@ EA="$SCH|sched_process_|syscall_entry_|mm_vmscan_|block_rq_|net_dev_queue|skb_kf
 ELAG='syscall_(entry|exit)_(read|readv|recv|recvfrom|recvmsg|write|writev|send|sendto|sendmsg):'
 EERR='syscall_exit_(connect|write|pwrite64|writev|pwritev|fallocate|fsync|fdatasync|ftruncate|openat|socket|accept4|accept|clone|clone3|fork|vfork|mmap|bind|sendto|sendmsg)'
 EB="$SCH|net_dev_queue|$EERR"
+EM="$SCH|mm_vmscan_|block_rq_|sched_process_|syscall_entry_mmap"
+EH='syscall_entry_futex|syscall_exit_futex|sched_process_fork|sched_process_exit'
 EDNS='syscall_entry_sendto|syscall_entry_poll|syscall_exit_poll|syscall_entry_close|sched_process_exec'
 EC="$SCH|sched_process_fork|sched_process_exit|lttng_statedump_process_state|syscall_entry_futex|syscall_exit_futex|syscall_entry_connect|$EDNS|syscall_exit_brk|syscall_entry_mmap|syscall_entry_munmap"
 ED='sched_process_exec|sched_process_exit|syscall_exit_(accept4|accept|socket|socketpair|openat|open|creat|dup|dup2|dup3|pipe2|pipe|epoll_create1|epoll_create|eventfd2|memfd_create|timerfd_create|signalfd4|inotify_init1|connect)'
@@ -66,7 +72,7 @@ one() {
   local T=$W/tmp/$id; mkdir -p $T
   at() { local n=$1; if [ "${n#-}" != "$n" ]; then date -u -d "$A - ${n#-} seconds" "+%Y-%m-%d %H:%M:%S"; else date -u -d "$A + ${n#+} seconds" "+%Y-%m-%d %H:%M:%S"; fi; }
   local s sl lb ts ev
-  for s in b10:10:-40:EA f10:10:+30:EA b20:20:-40:EB f20:20:+30:EB f60:60:+20:EC f90:90:-30:ED f20z:20:+0:EERR; do
+  for s in b10:10:-40:EA f10:10:+30:EA b20:20:-40:EB f20:20:+30:EB f60:60:+20:EC f90:90:-30:ED f20z:20:+0:EERR m30:30:+0:EM h60:60:-5:EH; do
     IFS=: read sl lb ts ev <<< "$s"
     bash $X "$CTF" $(at $ts) $lb $T/$sl "${!ev}" >> $T/x.log 2>&1
     [ -s $T/$sl ] || full_cut "$(at $ts)" $lb $T/$sl "${!ev}" >> $T/x.log 2>&1
@@ -112,13 +118,15 @@ one() {
   run dl        $L/3_slow_db/tools/dep_lag.py $T/lagb.out $T/lagf.out $T/budget.out $T/bbudget.out
   run netloss   $L/5_svc_net/tools/net_loss.py $w/f10.nl 10
   run newcomer  $L/2_noisy_neighbor/tools/cpu_newcomer.py $w/b10.sch $w/f10.sch 10
-  run mem       $L/4_svc_mem_cap/tools/mem_pressure.py $w/f10.mem 10
+  run mem10     $L/4_svc_mem_cap/tools/mem_pressure.py $w/f10.mem 10
+  run mem30     $L/4_svc_mem_cap/tools/mem_pressure.py $w/m30 30
+  cat $T/mem10.out $T/mem30.out > $T/mem.out; cat $T/mem10.rc $T/mem30.rc | sort -rn | head -1 > $T/mem.rc   # either slice
   run tcp       $L/6_conn_pool_exhaustion/tools/tcp_conns.py $w/f20.net 20 $w/b20.net
   run futex     $L/11_priority_inversion/tools/futex_wait.py $w/f60.lock 60 --top 10
   if [ -s $T/f90 ]; then run fd $L/12_fd_exhaustion/tools/fd_pressure.py $w/f90 90 --top 10
   else echo "VERDICT: NO (no descriptor events in 90 s)" > $T/fd.out; echo 0 > $T/fd.rc; fi
   run spawn     $L/13_fork_storm/tools/proc_spawn.py $w/f10.pev 10 --baseline $w/b10.pev 10
-  run hang      $L/14_deadlock/tools/futex_hang.py $w/f60.fev 60
+  run hang      $L/14_deadlock/tools/futex_hang.py $w/h60 60
   run silence   $L/15_dependency_outage/tools/ns_silence.py $w/b10.sev 10 $w/f10.sev 10
   run blk       $L/16_anomaly_disk/tools/blk_pressure.py $w/f10.bev 10 --baseline $w/b10.bev 10
   run loop      $L/17_event_loop_block/tools/loop_block.py $w/f10.lev 10 --baseline $w/b10.lev 10
@@ -166,7 +174,7 @@ one() {
   rm -rf $T; touch $O/.done
   echo "done $id $(date +%H:%M:%S)"
 }
-export -f one full_cut; export W L X SCH EA EB EC ED EERR EDNS ELAG BT2 TMPDIR
+export -f one full_cut; export W L X SCH EA EB EC ED EERR EDNS ELAG EM EH BT2 TMPDIR
 
 python3 - "$REPO/dataset/catalog/runs.csv" "$W" <<'PY'
 import csv, sys

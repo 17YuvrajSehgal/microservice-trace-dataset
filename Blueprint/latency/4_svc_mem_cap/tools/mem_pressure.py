@@ -80,7 +80,9 @@ with open(path, errors="replace") as f:
         pid, tid, pname = c.groups()
         names[pid] = pname
         pn = re_pidns.search(line)        # the reclaiming pid's container id, straight off the event
-        if pn:
+        # 0 means "could not be read for this event" (seen on the reclaim events of v2 Sock Shop java,
+        # 01-12-2026 sweep). It must not overwrite a namespace another event of the same pid gave.
+        if pn and (pn.group(1) != '0' or pid not in pidns):
             pidns[pid] = pn.group(1)
         if 'kswapd' in pname:
             kswapd_seen += 1
