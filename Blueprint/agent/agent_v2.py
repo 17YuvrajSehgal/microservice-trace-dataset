@@ -1052,6 +1052,35 @@ _CODE_NOTE = (
     "Put the location in culprit_code as 'path:line function'.")
 
 
+def _hide_paths(guard, run_dir, run_id, shown, runner=None):
+    """Register the strings the model must never see (leakguard.Guard.hide): the run folder, the trace and
+    work folders of the blueprint runner, and the run id. Every spelling a tool can print: native, forward
+    slashes, the WSL form, and a remote run's own path. Added 02-12-2026: blueprint tool results echo their
+    expanded command, so these paths - which name the run and, since the 30-11 layout, the problem - reached
+    the model in every blueprint call."""
+    def variants(p):
+        if not p:
+            return []
+        p = p.split(":", 1)[1] if (":" in p and len(p.split(":", 1)[0]) > 1) else p   # "<host>:/path"
+        out = {p, p.rstrip("/\\"), p.replace("\\", "/").rstrip("/")}
+        try:
+            out.add(os.path.abspath(p))
+            out.add(blueprints._wsl_path(os.path.abspath(p)))
+        except Exception:                                                     # noqa: BLE001
+            pass
+        return [x for x in out if x]
+    if runner is not None:
+        for p in variants(runner.trace_dir):
+            guard.hide(p, "$TRACE")
+        for p in variants(runner.workdir):
+            guard.hide(p, "$WORK")
+        for p in variants(runner.run_dir):
+            guard.hide(p, "$RUN")
+    for p in variants(run_dir):
+        guard.hide(p, "$RUN")
+    guard.hide(run_id, shown)
+
+
 def diagnose(run_dir, blueprint=None, blueprint_only=False, transcript_path=None,
              condition=None, meta=None, skills=None, skill_given=False, problem_hint=None,
              index_root=None, logs=None, code_root=None, **_ignored) -> dict:
@@ -1121,6 +1150,7 @@ def diagnose(run_dir, blueprint=None, blueprint_only=False, transcript_path=None
                      scripts=blueprints.list_scripts(bp_tools),
                      trace_dir=CTX.bp.trace_dir, dump=bool(CTX.bp.dump_path()))
         tr.meta["blueprint"] = os.path.abspath(blueprint)
+    _hide_paths(guard, run_dir, run_id, shown, CTX.bp)
 
     if blueprint_only:
         if CTX.bp_def is None:

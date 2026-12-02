@@ -74,6 +74,17 @@ class Guard:
         self.enabled = enabled
         self._fwd: dict[str, str] = {}
         self._rev: dict[str, str] = {}
+        self._hide: list[tuple[str, str]] = []
+
+    def hide(self, real: str, shown: str):
+        """A string the model must never see, replaced everywhere (also inside paths and prose) by `shown`.
+        Added 02-12-2026: blueprint tool results echo their expanded command, so the run folder, the trace
+        folder and the work folder - all of which hold the run id, and since the 30-11 layout the problem
+        name - reached the model in every call. Registered by agent_v2 for each run: $RUN, $TRACE, $WORK and
+        the run id -> its incident alias. Applied even when name masking is off: a path is never evidence."""
+        if real and len(real) >= 4 and (real, shown) not in self._hide:
+            self._hide.append((real, shown))
+            self._hide.sort(key=lambda kv: -len(kv[0]))          # the longest first: a path before its run id
 
     @staticmethod
     def _canon(name: str) -> str:
@@ -108,8 +119,22 @@ class Guard:
         s = _V4_FIELD.sub(lambda m: '%s = "%s"' % (m.group(1), self._alias(m.group(2))), s)
         return _KNOWN_SUB.sub(lambda m: self._alias(m.group(0).lower()), s)
 
+    def _unhide(self, o):
+        if isinstance(o, str):
+            for real, shown in self._hide:
+                if real in o:
+                    o = o.replace(real, shown)
+            return o
+        if isinstance(o, dict):
+            return {self._unhide(k): self._unhide(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [self._unhide(x) for x in o]
+        return o
+
     def mask_obj(self, o):
         """Recursively pseudonymize identifiers in a tool result (dict keys + string values)."""
+        if self._hide:
+            o = self._unhide(o)
         if not self.enabled:
             return o
         if isinstance(o, str):
@@ -157,4 +182,16 @@ if __name__ == "__main__":
     a = g.mask_obj("deadlock_c")
     assert a == g.mask_obj("deadlock_c") != g.mask_obj("crashloop_go"), a     # stable, one alias per name
     assert g.unmask(a) == "deadlock_c" and g.unmask_text("culprit %s (pid 7)" % a) == "culprit deadlock_c (pid 7)"
+    h = Guard()
+    run = "/scratch/x/dataset/runs/F_code/deadlock/controlled/deadlock__controlled-c__default__fault__r1"
+    h.hide(run + "/kernel/kernel", "$TRACE"); h.hide(run, "$RUN")
+    h.hide("/scratch/x/bp_eval/work/deadlock__controlled-c__default__fault__r1", "$WORK")
+    h.hide("deadlock__controlled-c__default__fault__r1", alias_run("deadlock__controlled-c__default__fault__r1"))
+    res = h.mask_obj({"cmd": ["extract_slice.sh", run + "/kernel/kernel", "2026-11-28", "10",
+                              "/scratch/x/bp_eval/work/deadlock__controlled-c__default__fault__r1/s.txt"],
+                      "stdout": "wrote /scratch/x/bp_eval/work/deadlock__controlled-c__default__fault__r1/s.txt from " + run})
+    flat = str(res)
+    assert "deadlock" not in flat and "dataset/runs" not in flat and "$TRACE" in flat and "$WORK/s.txt" in flat, flat
+    off = Guard(enabled=False); off.hide(run, "$RUN")
+    assert off.mask_obj("at " + run) == "at $RUN"                   # paths are hidden even with masking off
     print("leakguard self-check OK")
