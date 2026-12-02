@@ -3,7 +3,7 @@
 #SBATCH --job-name=tools4-14-sweep
 #SBATCH --partition=compute
 #SBATCH --nodes=1
-#SBATCH --time=01:30:00
+#SBATCH --time=01:00:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/tools4-14-sweep-%j.out
 # Re-run of blueprints 4 and 14 only, on all 895 runs, after the 01-12-2026 sweep of 1-32 found window problems:
 #   4  (mem_pressure.py, pid_ns fix): the 10 s slice at +30 s AND its yaml's 30 s slice from the window start
