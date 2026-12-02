@@ -1,0 +1,5 @@
+test,run_id,path,problem,environment,mode,blueprint,needs_unpack
+pilot,svc_cpu_cap__sockshop__aggressive-steady__fault__r1,runs/A_cpu_sched/svc_cpu_cap/sockshop/svc_cpu_cap__sockshop__aggressive-steady__fault__r1,svc_cpu_cap,sockshop,fault,1_svc_cpu_cap,0
+pilot,slow_db__trainticket__aggressive-steady__fault__r1,runs/E_dependency/slow_db/trainticket/slow_db__trainticket__aggressive-steady__fault__r1,slow_db,trainticket,fault,3_slow_db,0
+pilot,gc_pause__controlled-java__default__fault__r1,runs/B_memory/gc_pause/controlled/gc_pause__controlled-java__default__fault__r1,gc_pause,controlled-java,fault,62_gc_pause,0
+pilot,gc_pause__controlled-java__default__healthy__r1,runs/B_memory/gc_pause/controlled/gc_pause__controlled-java__default__healthy__r1,gc_pause,controlled-java,healthy,62_gc_pause,0
