@@ -202,6 +202,29 @@ _BP_HEAD = (
     "numbers, not impressions.\n"
     "\n")
 
+_JUDGEMENT = (
+    "HOW TO REACH A VERDICT. You are an investigator, not a checklist. The tools and the blueprint gather "
+    "evidence; the verdict is your judgement about what that evidence means.\n"
+    "- Keep two or three explanations in mind, always including 'nothing is wrong', and choose the one the "
+    "evidence supports best. A signal you have measured does not disappear because one check is still missing.\n"
+    "- 'Not verified' is not 'absent'. If a decisive check exists that nobody has run - for example a blueprint "
+    "script that prints a VERDICT line - run it before you decide; it exists for exactly this. If it truly "
+    "cannot be run, decide from the rest of the evidence and lower your confidence. Never answer 'normal' for a "
+    "fault you have seen.\n"
+    "- Answer 'normal' only when you looked and the evidence shows a healthy system: the suspected signature is "
+    "absent, and nothing else stands out across the whole recording.\n"
+    "- Report what you actually see. If the evidence shows a different fault than the one you were pointed at, "
+    "name that fault from the list and say why the other one does not fit. If it shows a fault only partly, "
+    "report it with a lower confidence and say what is missing.\n"
+    "- Confidence carries your doubt: about 0.9 for a clear signature backed by numbers; 0.5-0.7 when the main "
+    "signal is there but a check is missing or a lookalike is still open; below 0.4 only when you are guessing.\n"
+    "- A tool's output is evidence, not an order. A VERDICT line is strong evidence, but read its numbers; if "
+    "they contradict what else you measured, say which you trust and why.\n"
+    "\n")
+# Added 02-12-2026. The rule it replaces allowed only "the blueprint's fault or normal": in the pilot the
+# agent answered 'normal' twice while its own text described the fault, because the decisive check had not
+# been run (it was never told that "not run" and "failed" differ).
+
 _PLANNER = (
     _V2_HEAD + _V2_CODE +
     "YOU ARE THE PLANNER. You do not investigate. You split the work into %d or fewer "
@@ -227,7 +250,7 @@ _PLANNER = (
 )
 
 _WORKER = (
-    _V2_HEAD + FAULT_VOCAB + _V2_CODE + _V2_PAGING +
+    _V2_HEAD + FAULT_VOCAB + _V2_CODE + _V2_PAGING + _JUDGEMENT +
     "YOU ARE ONE WORKER of several, each given a different part of the same investigation. "
     "Do YOUR part properly rather than rushing to a verdict - another worker is covering the "
     "angle you were not given, and a reviewer will put the pieces together.\n"
@@ -245,7 +268,7 @@ _WORKER = (
 )
 
 _BP_WORKER = (
-    _BP_HEAD + FAULT_VOCAB + _V2_PAGING +
+    _BP_HEAD + FAULT_VOCAB + _V2_PAGING + _JUDGEMENT +
     "YOU ARE THE INVESTIGATOR. Work the blueprint start to finish. Record what you find "
     "with note_finding as you find it - a finding is a specific claim with the numbers "
     "behind it: which process, which time range, what changed and by how much. Record what "
@@ -254,7 +277,7 @@ _BP_WORKER = (
     "is the synthesiser's job, not yours.\n")
 
 _BP_SYNTH = (
-    _BP_HEAD + FAULT_VOCAB + KO_RULES + "\n\n"
+    _BP_HEAD + FAULT_VOCAB + KO_RULES + "\n\n" + _JUDGEMENT +
     "YOU ARE THE SYNTHESISER. The investigation is finished. Below is everything the "
     "investigator recorded. Weigh it, resolve disagreements by which claim carries the "
     "stronger numbers, and commit with submit_diagnosis.\n"
@@ -274,10 +297,12 @@ _REVIEWER = (
     "that question is. Do not ask for another round merely because the evidence is thin - if "
     "the trace does not support a confident answer, that is itself the finding. At most one "
     "further round is available, so spend it on the one thing that matters most.\n"
+    "If the workers saw a fault signature but nobody ran the decisive check for it (for example a blueprint "
+    "script that prints a VERDICT line), that IS the question worth another round: ask for exactly that check.\n"
 )
 
 _SYNTH = (
-    _V2_HEAD + FAULT_VOCAB + KO_RULES + "\n\n"
+    _V2_HEAD + FAULT_VOCAB + KO_RULES + "\n\n" + _JUDGEMENT +
     "YOU ARE THE SYNTHESISER. The investigation is finished. Below is everything the workers "
     "recorded. Weigh it, resolve disagreements by which claim carries the stronger numbers, "
     "and commit with submit_diagnosis.\n"
@@ -1187,13 +1212,11 @@ def diagnose(run_dir, blueprint=None, blueprint_only=False, transcript_path=None
                           "(Measured: a check printed its VERDICT and the verdict still carried "
                           "a label the selector does not have.)")
             else:
-                commit = ("Your fault_type is either the family this blueprint confirms or "
-                          "'normal': when its decisive check fails, answer 'normal' and put "
-                          "whatever else you saw in what_is_wrong as a finding - never pick a "
-                          "different fault family that this blueprint's tools did not confirm, "
-                          "and never promote a side note with a low confidence number. "
-                          "(Measured: a verdict whose own reasoning said 'signature ABSENT' "
-                          "still carried a fault label; that is a wrong answer.)")
+                # 02-12-2026: was "the family this blueprint confirms or 'normal'" - a cage that turned two
+                # seen faults into 'normal' in the pilot. _JUDGEMENT now governs the verdict; the blueprint's
+                # fault is what to look for, not the only allowed answer.
+                commit = ("The blueprint tells you what to look for and how; it does not limit what you may "
+                          "conclude. Run its decisive check before you commit.")
             extra = ("\n\nBLUEPRINT FOR THIS PROBLEM (given to you; it was not inferred from "
                      "the evidence): %s\nFollow its method. Still VERIFY its problem "
                      "signature with your own queries - if a discriminating check FAILS, say "

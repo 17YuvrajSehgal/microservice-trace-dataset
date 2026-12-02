@@ -42,3 +42,15 @@
   The audit also reads result.json as a transcript (soft "mask_names absent" warnings): harmless, to tidy.
 - Scorer note: TT slow_db target "mysql" vs an answer "mysqld ..." scores where=wrong; decide whether a process
   name that starts with the service name counts.
+
+## Agent prompt: judgement instead of the "blueprint's fault or normal" rule
+- Cause of both pilot misses: agent_v2 told a blueprint-given agent "Your fault_type is either the family this
+  blueprint confirms or 'normal': when its decisive check fails, answer 'normal'". It did not separate "check
+  failed" from "check not run", so agents that SAW the fault but had not run cap_check / dep_lag answered normal.
+- Replaced by _JUDGEMENT (in every worker and synthesiser prompt, both modes): weigh 2-3 explanations including
+  "nothing is wrong"; "not verified" is not "absent" - run the decisive check (a VERDICT script) before deciding,
+  or decide from the rest with lower confidence; "normal" only when the evidence shows a healthy system; report
+  the fault you actually see (also one other than the blueprint's) and say why; a calibrated confidence scale;
+  a tool's VERDICT is strong evidence, not an order. The reviewer asks for another round when a signature was
+  seen but its decisive check was not run. The selector keeps its own commit rule.
+- This changes the agent: pilot results before and after are not comparable; re-run the 4 pilot runs on it.
