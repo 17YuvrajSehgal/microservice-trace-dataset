@@ -108,6 +108,8 @@ def _code_loc(dx: dict, family: str) -> str:
     if not (family or "").startswith("code_"):
         return "n/a"
     from make_code_root import BUGS
+    if family[len("code_"):] not in BUGS:     # the v3/v4 code_* problems have no known source location
+        return "n/a"
     _svc, _c, rel, func, _e = BUGS[family[len("code_"):]]
     said = ((dx.get("culprit_code") or "") + " " + (dx.get("what_is_wrong") or "")).lower()
     if rel.rsplit("/", 1)[-1].lower() not in said:
