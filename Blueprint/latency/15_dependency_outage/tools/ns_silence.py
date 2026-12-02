@@ -29,7 +29,10 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-RATE_MIN = 20.0
+RATE_MIN = 100.0     # CHANGED AFTER THE SWEEP OF ALL 895 RUNS (01-12-2026, IN-SAMPLE): 20 -> 100 events/s.
+# Own runs froze from 175-543/s; at 20 the tool also fired on 87 runs of other problems, 45 of them Train
+# Ticket's openresty idling at 48-57/s. At 100: own 15 of 15, other 42 (toxiproxy, the load generator,
+# crashing mongod threads: processes that really do go silent in those faults - lookalikes, not noise).
 SILENT_SHARE = 0.01
 re_ev = re.compile(r'\] \(\+[^)]*\) \S+ (\w+):')
 re_ns = re.compile(r'\bpid_ns = (\d+)')

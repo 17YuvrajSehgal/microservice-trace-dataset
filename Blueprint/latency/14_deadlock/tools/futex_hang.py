@@ -25,8 +25,12 @@ Verdict:
              L distinct locks, longest X s; hung threads keep appearing (a/b/c per third) ...
         - K >= 2 threads that were CREATED inside the slice and hung within 1 s of birth,
           L >= 2 (a deadlock needs two locks), longest >= --min-s
-        Threads that already existed and sit parked with no timeout are idle pool threads
-        (every JVM and Go service has them) and only appear as NOTE lines.
+        - or (added 01-12-2026) a LOCKUP of existing threads: >= LOCKUP_MIN threads of one process
+          whose untimed waits all start within LOCKUP_SPREAD_S of each other, on >= 2 locks, and stay
+          hung at least LOCKUP_HOLD of the slice. A pool of workers that deadlocks at once (the v4
+          programs: 8 `dl_worker` threads, created at start, all hung from the same moment for 54 s)
+        Threads that already existed and sit parked with no timeout at scattered times are idle pool
+        threads (every JVM and Go service has them) and only appear as NOTE lines.
     NOTE: HUNG ON ONE LOCK: ... - threads stuck on a single address (a lost wake-up or a holder
           that died); a finding, not a deadlock
     NO HUNG LOCK WAITS (...)
@@ -52,6 +56,11 @@ re_ctid = re.compile(r'child_tid = (\d+)')
 FUTEX_WAIT_OPS = {0, 9}       # FUTEX_WAIT, FUTEX_WAIT_BITSET (low bits of op, after PRIVATE/CLOCK flags)
 FRESH_S = 1.0                 # born and hung within this many seconds = a new thread that blocked at once
 BURST_GAP_S = 1.0             # births further apart than this are separate bursts
+# The lockup rule (01-12-2026, set on the v4 deadlock runs - IN-SAMPLE; the 895-run sweep checks it): the v2
+# deadlocks spawn new threads (the rule above); the v4 ones lock existing pool threads all at once.
+LOCKUP_MIN = 4                # threads of one process
+LOCKUP_SPREAD_S = 2.0         # their waits start within this many seconds of the first
+LOCKUP_HOLD = 0.5             # and every one of them is still hung after this share of the slice
 
 
 def ts(line):
@@ -98,6 +107,30 @@ def analyse(path):
     return open_wait, born, first, last
 
 
+def lockup(hung, last, span):
+    """existing threads of ONE process (any thread names) that locked up together, or None"""
+    bypid = defaultdict(list)
+    for tid, w in hung.items():
+        bypid[(w[2], w[4])].append(w)
+    best = None
+    for (pid, ns), ws in bypid.items():
+        ws.sort()
+        for i, w0 in enumerate(ws):                       # the largest group that starts together
+            grp = [w for w in ws[i:] if w[0] - w0[0] <= LOCKUP_SPREAD_S and last - w[0] >= LOCKUP_HOLD * span]
+            if len(grp) >= LOCKUP_MIN and len({w[1] for w in grp}) >= 2 and (best is None or len(grp) > len(best[2])):
+                best = (pid, ns, grp)
+    if not best:
+        return None
+    pid, ns, grp = best
+    t0 = grp[0][0]
+    names = Counter(w[3] for w in grp)
+    return ("%s (pid %s, ns %s): %d existing threads locked up together - their untimed futex waits all started "
+            "within %.1f s at %02d:%02d:%06.3f, on %d distinct locks, and none returned for %.1f s or more; "
+            "the process is alive but those threads do no work"
+            % ("/".join(n for n, _ in names.most_common(3)), pid, ns, len(grp), grp[-1][0] - t0,
+               int(t0 // 3600) % 24, int(t0 // 60) % 60, t0 % 60, len({w[1] for w in grp}), last - grp[-1][0]))
+
+
 def main():
     a = sys.argv[1:]
     if len(a) < 2:
@@ -138,6 +171,10 @@ def main():
     rows.sort(key=lambda kv: (-len(fresh(kv[1])), -len(kv[1])))
     (pid, comm, ns), lst = rows[0]
     if len(fresh(lst)) < 2:
+        lock = lockup(hung, last, span)
+        if lock:
+            print("VERDICT: DEADLOCK: %s" % lock)
+            return
         parked = ", ".join("%s (pid %s) %d" % (c, p, len(l)) for (p, c, n), l in rows[:4])
         print("NO HUNG LOCK WAITS AMONG NEW THREADS (threads parked with no timeout that already existed when "
               "the slice began are idle pool threads, not a deadlock: %s)" % parked)
@@ -222,6 +259,22 @@ def _selftest():
             f.write("\n".join(sorted(go)) + "\n")
         v = verdict(p)
         assert "VERDICT" not in v and "ONE BURST" in v, v
+        # a lockup of EXISTING workers (no births in the slice): 6 threads hang within 0.5 s on 3 locks
+        lk = [ln for ln in L if '"java"' in ln]
+        for k in range(6):
+            lk.append('%s syscall_entry_futex: %s, { uaddr = %d, op = 128, val = 0, utime = 0 }' % (at(1.0 + 0.1 * k), ctx % (80, 400 + k, "dl_worker"), 700 + k % 3))
+        with open(p, "w") as f:
+            f.write("\n".join(sorted(lk)) + "\n")
+        v = verdict(p)
+        assert "VERDICT: DEADLOCK: dl_worker (pid 80, ns 77): 6 existing threads locked up together" in v, v
+        # idle pool threads parking at scattered times: no verdict
+        sc = [ln for ln in L if '"java"' in ln]
+        for k in range(6):
+            sc.append('%s syscall_entry_futex: %s, { uaddr = %d, op = 128, val = 0, utime = 0 }' % (at(1.0 + 3 * k), ctx % (80, 400 + k, "pool"), 700 + k))
+        with open(p, "w") as f:
+            f.write("\n".join(sorted(sc)) + "\n")
+        v = verdict(p)
+        assert "VERDICT" not in v, v
     finally:
         os.unlink(p)
     print("futex_hang selftest OK")
