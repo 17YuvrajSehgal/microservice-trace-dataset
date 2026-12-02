@@ -1076,6 +1076,9 @@ def _hide_paths(guard, run_dir, run_id, shown, runner=None):
             guard.hide(p, "$WORK")
         for p in variants(runner.run_dir):
             guard.hide(p, "$RUN")
+        # a tool's traceback prints its own path, which names the blueprint folder (pilot 02-12-2026)
+        for p in variants(runner.tools_dir):
+            guard.hide(p, "$TOOLS")
     for p in variants(run_dir):
         guard.hide(p, "$RUN")
     guard.hide(run_id, shown)
