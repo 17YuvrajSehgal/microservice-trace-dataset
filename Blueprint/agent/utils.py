@@ -306,6 +306,20 @@ FAULT_TYPES = [
     # not have been right: the nearest labels were lock_contention and fd_exhaustion.
     "lock_held_across_io", "n_plus_one_query", "event_loop_block", "unbounded_memory_growth",
     "serial_work",
+    # Added 01-12-2026: every blueprint's own fault_type (blueprint.yaml) that the agent could not say.
+    # 54 of the 69 catalog problems had no label here, so the right answer was not in the list.
+    "svc_cpu_cap", "svc_mem_cap", "svc_net", "packet_drop", "resource_abuse", "data_exfiltration",
+    "nagle_delayed_ack", "dns_delay", "code_n_plus_one", "code_unbounded_cache",
+    "code_lock_contended", "svc_cpuset", "disk_full", "port_exhaustion", "pid_limit",
+    "db_table_lock", "slow_client", "net_bandwidth", "cpu_weight", "port_scan", "code_thread_leak",
+    "code_spin_loop", "code_large_payload", "code_regex_backtrack", "rt_hog", "mtu_blackhole",
+    "login_bruteforce", "unexpected_exec", "code_ctxswitch_storm", "slow_reader", "code_conn_churn",
+    "net_reorder", "code_fd_leak", "code_zombie_procs", "code_blocking_wait", "code_chatty_calls",
+    "net_latency", "dns_delay_jvm", "slow_query", "code_rate_limit", "code_unbounded_queue",
+    "syn_flood", "fsync_storm", "io_stall", "listen_overflow", "crash_loop", "retry_storm",
+    "gc_pause", "db_deadlock", "slow_consumer",
+    # Added 01-12-2026: every catalog problem name and every outcome-level fault_type in the yamls.
+    "anomaly_cpu", "anomaly_mem", "anomaly_net", "code_event_loop_block", "code_lock_across_io", "code_serial_awaits", "mem_cap", "slow_db",
 ]
 
 FAULT_VOCAB = (
@@ -378,6 +392,64 @@ FAULT_VOCAB = (
     "- unbounded_memory_growth: ONE process keeps memory it never frees (a cache or list with "
     "no eviction): its memory grows with every request - steady page faults / mmap / brk, GC "
     "work rising - with no limit change on the container.\n"
+    "- svc_cpu_cap: a CPU cap on one service (svc_cpu_cap) (blueprint 1).\n"
+    "- svc_mem_cap: a memory cap on one service (svc_mem_cap), or one process that takes the host's memory (anomaly_mem) (blueprint 4).\n"
+    "- svc_net: a degraded network path of one service (svc_net), or queues that drop on many senders (host-wide) (blueprint 5).\n"
+    "- packet_drop: packet drops on a host (blueprint 7).\n"
+    "- resource_abuse: someone else's compute on our machine (resource abuse) (blueprint 18).\n"
+    "- data_exfiltration: one process pushes a lot of data out, one way (bulk transfer) (blueprint 19).\n"
+    "- nagle_delayed_ack: requests are slow by one fixed timer and nothing is busy (Nagle + delayed ACK) (blueprint 20).\n"
+    "- dns_delay: name lookups time out and are sent again (unreliable resolver) (blueprint 21).\n"
+    "- code_n_plus_one: a service makes more calls to a healthy dependency per request (N+1 queries) (blueprint 23).\n"
+    "- code_unbounded_cache: the memory of one process only grows (a leak, or a cache with no limit) (blueprint 24).\n"
+    "- code_lock_contended: requests wait inside one service, and nothing else explains it (a lock held too long) (blueprint 25).\n"
+    "- svc_cpuset: one container runs on far fewer CPUs than before (cpuset too small) (blueprint 26).\n"
+    "- disk_full: a container's disk is full (writes fail with no space) (blueprint 27).\n"
+    "- port_exhaustion: a container has no free local port (connects fail with EADDRNOTAVAIL) (blueprint 28).\n"
+    "- pid_limit: a container has reached its task limit (thread creation fails) (blueprint 29).\n"
+    "- db_table_lock: queries wait inside the database, and nothing else explains it (a table lock) (blueprint 30).\n"
+    "- slow_client: slow clients hold a service's worker threads (thread pool exhaustion) (blueprint 31).\n"
+    "- net_bandwidth: packets wait at one container's interface (a rate limit, or a fixed delay) (blueprint 32).\n"
+    "- cpu_weight: one container waits for CPU far more than the others (a low CPU weight on a busy host) (blueprint 33).\n"
+    "- port_scan: one address tries very many ports (a port scan from inside the stack) (blueprint 34).\n"
+    "- code_thread_leak: one process starts threads that never end (a thread leak) (blueprint 35).\n"
+    "- code_spin_loop: threads of one service stay on the CPU without system calls (a busy-wait) (blueprint 36).\n"
+    "- code_large_payload: one service's answers became much larger with the same number of calls (blueprint 37).\n"
+    "- code_regex_backtrack: one thread of a single-threaded service stalls on the CPU now and then (a backtracking regular expression) (blueprint 38).\n"
+    "- rt_hog: one CPU is held by a real-time task (blueprint 39).\n"
+    "- mtu_blackhole: large packets to one service are dropped and small ones pass (an MTU black hole) (blueprint 40).\n"
+    "- login_bruteforce: a new stream of error messages in one service's log (here: failed logins) (blueprint 41).\n"
+    "- unexpected_exec: programs never seen in a container start there (a shell in a service) (blueprint 42).\n"
+    "- code_ctxswitch_storm: one process has hundreds of threads that wake up all the time (blueprint 43).\n"
+    "- slow_reader: a peer reads so slowly that the sender must stop (blueprint 44).\n"
+    "- code_conn_churn: a client opens a new connection for every call (blueprint 45).\n"
+    "- net_reorder: packets of one sender leave out of order (blueprint 46).\n"
+    "- code_fd_leak: one process opens files and does not close them (blueprint 47).\n"
+    "- code_zombie_procs: a program never collects its child processes (blueprint 48).\n"
+    "- code_blocking_wait: a busy thread keeps stopping for one fixed time (blueprint 49).\n"
+    "- code_chatty_calls: a caller makes several calls where one would do, and slows the callee (blueprint 50).\n"
+    "- net_latency: every packet of one sender waits one fixed time (blueprint 51).\n"
+    "- dns_delay_jvm: a Java service's name lookups time out (blueprint 52).\n"
+    "- slow_query: one kind of query got expensive in a database (blueprint 53).\n"
+    "- code_rate_limit: a service's own rate limit trips its circuit breaker (blueprint 54).\n"
+    "- code_unbounded_queue: a client releases its calls from a timer (an in-process queue) (blueprint 55).\n"
+    "- syn_flood: a stream of connection attempts that are never completed (SYN flood) (blueprint 56).\n"
+    "- fsync_storm: a process that forces every small write to disk (fsync storm) (blueprint 57).\n"
+    "- io_stall: a disk writer whose writes stop for seconds at a time (I/O stall) (blueprint 58).\n"
+    "- listen_overflow: a server that accepts connections slower than clients connect (accept backlog) (blueprint 59).\n"
+    "- crash_loop: a program that is started again and again and fails each time (crash loop) (blueprint 60).\n"
+    "- retry_storm: a client that gives up on its calls after a fixed time and calls again (retry storm) (blueprint 61).\n"
+    "- gc_pause: a garbage-collected program that spends much more time collecting (GC pressure) (blueprint 62).\n"
+    "- db_deadlock: database clients whose waits end at whole multiples of one timeout (database deadlock) (blueprint 63).\n"
+    "- slow_consumer: a consumer that has fallen behind its producer (slow consumer) (blueprint 64).\n"
+    "- anomaly_cpu: host-wide CPU stress from an extra workload: every core busy, many services wait (same family as cpu_saturation).\n"
+    "- anomaly_mem: host-wide memory stress: one large consumer, host reclaim, many services slow (same family as memory_pressure).\n"
+    "- anomaly_net: host-wide network degradation: many unrelated senders drop or delay packets, not one service's path (same family as network_latency).\n"
+    "- code_event_loop_block: a code defect: long synchronous work blocks a single-threaded event loop (same as event_loop_block).\n"
+    "- code_lock_across_io: a code defect: a mutex held across a blocking call (same as lock_held_across_io).\n"
+    "- code_serial_awaits: a code defect: work done one item at a time that could run concurrently (same as serial_work).\n"
+    "- mem_cap: a memory cap on one program or container: reclaim inside its own cgroup (same as svc_mem_cap).\n"
+    "- slow_db: a database answers slowly while its callers wait (same as db_latency).\n"
     "- normal: no injected fault evident.\n"
     "\n"
 )

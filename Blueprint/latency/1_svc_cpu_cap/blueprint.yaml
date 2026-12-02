@@ -253,7 +253,6 @@ steps:
     outcomes:
       cpus_idle:
         when: cap_check.py reads CPU CAP ON ONE SERVICE for the victim (idle is a large share while it waits) and the other checks look like a cap
-        line: "VERDICT: CPU CAP ON ONE SERVICE"
         verdict: confirmed
         next: identify
       lookalike_open:

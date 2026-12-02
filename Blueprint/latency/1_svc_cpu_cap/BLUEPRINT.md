@@ -183,7 +183,7 @@ Write down: `idle_share` (share of the CPU time that was idle while the victim w
 
 | The step ends with | When | Verdict line | Then |
 |---|---|---|---|
-| `cpus_idle` | cap_check.py reads CPU CAP ON ONE SERVICE for the victim (idle is a large share while it waits) and the other checks look like a cap | `VERDICT: CPU CAP ON ONE SERVICE ...` | go to `identify` Root cause **confirmed**. |
+| `cpus_idle` | cap_check.py reads CPU CAP ON ONE SERVICE for the victim (idle is a large share while it waits) and the other checks look like a cap |  | go to `identify` Root cause **confirmed**. |
 | `lookalike_open` | idle is large but one of the other checks does not look like a cap. Say which one; the cap is unconfirmed |  | go to `identify` Root cause **unconfirmed**. |
 | `neighbor` | one name or one group takes most of the CPU and idle is small |  | **Stop.** A noisy neighbor, not a cap. Hand the case to the noisy-neighbor blueprint. Root cause **rejected**. |
 

@@ -13,13 +13,62 @@ shapes, deliberately handled apart because their notion of "where" differs:
                 question is whether the fault TYPE and PRESENCE were called correctly.
 
 A run can be a CONTROL (uncapped baseline). Detecting a control = saying "normal / no fault".
+
+Since 01-12-2026 a run that is in dataset/catalog/runs.csv is judged from the CATALOG: its problem, and whether it is a
+fault, a healthy twin (v4: the same program with nothing switched on) or a normal run. The fault type is right when
+the agent's fault_type is one of ACCEPT[problem]: the problem's own name, its blueprint's fault_type, and the older
+labels kept for it (LEGACY). Before, a word list covered 18 of the 69 problems and v4 healthy twins scored as faults.
+v4 runs name a target PROCESS and pid, not a service: either counts as "named".
 """
 from __future__ import annotations
 import json
 import os
 import re
 
+import csv
+import functools
+
 import nsmap
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+CATALOG = os.path.join(ROOT, "dataset", "catalog", "runs.csv")
+
+# older labels that also count for a problem (the agent's list kept them; the yaml labels came later)
+LEGACY = {
+    "svc_cpu_cap": {"cpu_throttling"}, "svc_mem_cap": {"memory_limit"}, "mem_cap": {"memory_limit", "svc_mem_cap"},
+    "svc_net": {"service_network"}, "slow_db": {"db_latency"}, "anomaly_cpu": {"cpu_saturation"},
+    "anomaly_mem": {"memory_pressure"}, "anomaly_net": {"network_latency"}, "anomaly_disk": {"disk_io"},
+    "queue_backlog": {"dependency_outage"}, "lock_contention": {"priority_inversion"},
+    "code_lock_across_io": {"lock_held_across_io", "lock_contention"}, "code_n_plus_one": {"n_plus_one_query"},
+    "code_event_loop_block": {"event_loop_block"}, "code_serial_awaits": {"serial_work", "event_loop_block"},
+    "code_unbounded_cache": {"unbounded_memory_growth"},
+}
+
+
+@functools.lru_cache(maxsize=1)
+def catalog() -> dict:
+    """run_id -> catalog row ({} when the catalog is not there, e.g. agentic runs elsewhere)"""
+    if not os.path.exists(CATALOG):
+        return {}
+    return {r["run_id"]: r for r in csv.DictReader(open(CATALOG, encoding="utf-8"))}
+
+
+@functools.lru_cache(maxsize=None)
+def accept(problem: str) -> frozenset:
+    """the fault_type labels that are right for a catalog problem"""
+    out = {problem} | LEGACY.get(problem, set())
+    try:
+        import datasets
+        md = datasets.blueprint_path(problem)
+        if md:
+            import yaml
+            spec = yaml.safe_load(open(os.path.join(os.path.dirname(md), "blueprint.yaml"), encoding="utf-8")) or {}
+            if spec.get("fault_type"):
+                out.add(spec["fault_type"])
+    except Exception:                                                     # noqa: BLE001
+        pass
+    return frozenset(x.lower() for x in out)
 
 # fault family -> the words an agent's fault_type may use for it. Matched case-insensitively as
 # substrings, so "cpu_cap", "CFS throttle", "cpu throttling" all count for svc_cpu_cap.
@@ -87,12 +136,30 @@ def load_truth(run_dir: str) -> dict:
     window:(begin,end)|None, raw}. `present` is False for an uncapped/baseline control."""
     ms = os.path.join(run_dir, "ground_truth.json")
     ag = os.path.join(run_dir, "meta", "ground_truth.json")
+    row = catalog().get(os.path.basename(run_dir.rstrip("/\\")))
+    if row:
+        return _truth_catalog(row, json.load(open(ms, encoding="utf-8")) if os.path.exists(ms) else {})
     if os.path.exists(ms):
         return _truth_microservice(json.load(open(ms, encoding="utf-8")))
     if os.path.exists(ag):
         return _truth_agentic(json.load(open(ag, encoding="utf-8")))
     return {"family": None, "present": None, "scope": "", "target": "", "container": "",
             "window": None, "raw": {}}
+
+
+def _truth_catalog(row: dict, gt: dict) -> dict:
+    """A catalog run: the problem and mode from the catalog, target and pid from its ground truth."""
+    f = gt.get("fault") or {}
+    mode = row["mode"]
+    w = lambda k: (row.get(k) or "").split("T")[-1].rstrip("Z") or None              # noqa: E731
+    b, e = w("injection_start_utc"), w("injection_end_utc")
+    return {"family": "normal" if mode == "normal" else row["problem"],
+            "present": None if mode == "normal" else mode == "fault",
+            "scope": (f.get("scope") or ("process" if f.get("target_process") else "")).lower(),
+            "target": (f.get("target_service") or f.get("target_process") or "").lower(),
+            "pid": str(f.get("pid") or ""),
+            "container": ((f.get("parameters") or {}).get("container") or ""),
+            "window": (b, e) if b and e and mode != "normal" else None, "raw": gt, "catalog": True}
 
 
 def _truth_microservice(gt: dict) -> dict:
@@ -142,7 +209,11 @@ def _truth_agentic(gt: dict) -> dict:
 # --------------------------------------------------------------------------------------
 # scoring
 # --------------------------------------------------------------------------------------
-def _fault_match(verdict_text: str, family: str) -> bool:
+def _fault_match(verdict_text: str, family: str, fault_type: str = "", exact: bool = False) -> bool:
+    """A catalog problem: the committed fault_type must be one of accept(problem). Anything else (the agentic
+    families io_cap and threads): the old word match on the conclusion."""
+    if exact:
+        return fault_type.strip().lower() in accept(family)
     words = FAULT_WORDS.get(family, ())
     return any(w in verdict_text for w in words)
 
@@ -165,6 +236,8 @@ def _where_microservice(dx: dict, truth: dict, run_dir: str, index_root=None) ->
     norm = lambda s: s.replace("-", "").replace("_", "")                    # noqa: E731
     toks = {norm(t) for t in re.split(r"[^a-z0-9_-]+", low) if t}
     if target and (target in toks or norm(target) in toks):
+        return "named"
+    if truth.get("pid") and re.search(r"\b%s\b" % re.escape(truth["pid"]), pred):   # v4: the target process's pid
         return "named"
     # a pid_ns id -> resolve it to a container and compare to the true one
     m = re.search(r"\b(40265\d{5}|\d{6,})\b", pred)
@@ -201,7 +274,8 @@ def score(dx: dict, run_dir: str, family: str, index_root=None) -> dict:
     ft = (dx.get("fault_type") or "").strip().lower()
     concl = _conclusion(dx)
     said_normal = (not ft) or _says_normal(ft)
-    fault_ok = (not said_normal) and _fault_match(ft or concl, fam)
+    exact = bool(truth.get("catalog")) and fam != "normal"
+    fault_ok = (not said_normal) and _fault_match(ft or concl, fam, ft, exact)
 
     if truth["present"] is None and fam == "normal":
         # a normal run ships no ground_truth.json at all; it used to fall through to the fault
@@ -293,4 +367,39 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as nd:
             assert score({"fault_type": "normal"}, nd, "normal")["detected"]
             assert not score({"fault_type": "deadlock"}, nd, "normal")["detected"]
+        # catalog runs (01-12-2026): a v4 fault named by process or pid, its healthy twin, an app fault by label
+        catalog.cache_clear()
+        rows = {"gc_pause__controlled-java__default__fault__r1": {"problem": "gc_pause", "mode": "fault",
+                    "injection_start_utc": "2026-11-30T01:42:40Z", "injection_end_utc": "2026-11-30T01:44:10Z"},
+                "gc_pause__controlled-java__default__healthy__r1": {"problem": "gc_pause", "mode": "healthy",
+                    "injection_start_utc": "2026-11-30T01:54:00Z", "injection_end_utc": "2026-11-30T01:55:30Z"},
+                "svc_cpu_cap__sockshop__aggressive-steady__fault__r1": {"problem": "svc_cpu_cap", "mode": "fault",
+                    "injection_start_utc": "2026-09-05T15:19:46Z", "injection_end_utc": "2026-09-05T15:21:46Z"}}
+        real = catalog
+        globals()["catalog"] = lambda: rows
+        try:
+            for rid, gt in (("gc_pause__controlled-java__default__fault__r1",
+                             {"fault": {"name": "gc_pause", "target_process": "java", "pid": 1327796, "mode": "fault"}}),
+                            ("gc_pause__controlled-java__default__healthy__r1",
+                             {"fault": {"name": "gc_pause", "target_process": "java", "pid": 1362877, "mode": "healthy"}}),
+                            ("svc_cpu_cap__sockshop__aggressive-steady__fault__r1",
+                             {"fault": {"name": "svc_cpu_cap_carts", "scope": "service", "target_service": "carts"}})):
+                d = os.path.join(td, rid); os.makedirs(d)
+                json.dump(gt, open(os.path.join(d, "ground_truth.json"), "w"))
+            v4 = os.path.join(td, "gc_pause__controlled-java__default__fault__r1")
+            r = score({"fault_type": "gc_pause", "root_cause_service": "java (pid 1327796)",
+                       "incident_window": "01:42:40 - 01:44:10"}, v4, "gc_pause")
+            assert r["detected"] and r["where"] == "named" and r["window_iou"] == 1.0, r
+            assert score({"fault_type": "gc_pause", "root_cause_service": "pid 1327796"}, v4, "gc_pause")["where"] == "named"
+            assert not score({"fault_type": "memory_pressure", "root_cause_service": "java"}, v4, "gc_pause")["detected"]
+            hz = os.path.join(td, "gc_pause__controlled-java__default__healthy__r1")
+            h = score({"fault_type": "normal"}, hz, "gc_pause")
+            assert h["control"] and h["detected"], h                   # a healthy twin: "normal" is right
+            assert not score({"fault_type": "gc_pause", "root_cause_service": "java"}, hz, "gc_pause")["detected"]
+            cc = os.path.join(td, "svc_cpu_cap__sockshop__aggressive-steady__fault__r1")
+            for label in ("svc_cpu_cap", "cpu_throttling"):              # its blueprint's label and the older one
+                assert score({"fault_type": label, "root_cause_service": "carts"}, cc, "svc_cpu_cap")["detected"], label
+            assert not score({"fault_type": "cpu_weight", "root_cause_service": "carts"}, cc, "svc_cpu_cap")["detected"]
+        finally:
+            globals()["catalog"] = real
         print("score.py self-check OK")

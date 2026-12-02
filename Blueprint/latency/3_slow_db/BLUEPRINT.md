@@ -157,7 +157,7 @@ Write down: `victim_pid` (pid of the deepest process whose gap p50 jumped).
 
 | The step ends with | When | Verdict line | Then |
 |---|---|---|---|
-| `gaps_jumped` | all three answers are yes (dep_lag.py reads SLOW DEPENDENCY). There is a slow dependency somewhere | `VERDICT: SLOW DEPENDENCY ...` | go to `pin_connection` |
+| `gaps_jumped` | all three answers are yes (dep_lag.py reads SLOW DEPENDENCY). There is a slow dependency somewhere |  | go to `pin_connection` |
 | `cpu_starved` | a process shows long CPU waits (many at 50 ms or more) in the fault slice that the baseline slice does not have |  | **Stop.** The CPU is the story, not a dependency. Everything that talks to a CPU-starved process gets slow answers from it. Hand the case to blueprint `1_svc_cpu_cap`. Root cause **rejected**. |
 | `no_answers` | the gaps jumped but answers fell to (nearly) zero |  | **Stop.** The dependency is not slow, it is GONE. Calls hang or fail. That is an outage, not this blueprint. Report "dependency produces no answers". Hand the case to blueprint `15_dependency_outage`. Root cause **rejected**. |
 | `no_jump` | no jump anywhere, against a baseline that is demonstrably quiet |  | **Stop.** Report "no slow-dependency signature found". Do not write "no fault". This blueprint does not look for CPU, memory, or lock problems. Root cause **rejected**. |

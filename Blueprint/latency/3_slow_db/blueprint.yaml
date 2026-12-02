@@ -187,7 +187,6 @@ steps:
     outcomes:
       gaps_jumped:
         when: all three answers are yes (dep_lag.py reads SLOW DEPENDENCY). There is a slow dependency somewhere
-        line: "VERDICT: SLOW DEPENDENCY"
         next: pin_connection
       cpu_starved:
         when: a process shows long CPU waits (many at 50 ms or more) in the fault slice that the baseline slice does not have
