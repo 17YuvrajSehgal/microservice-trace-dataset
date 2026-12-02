@@ -88,10 +88,58 @@ same problem in the five v4 languages for **8 of 9** shared problems (port scan,
 connection churn, fd leak, zombies, SYN flood); the spin loop (36) is the miss. Blueprint 4 (memory cap) also
 found v4's memory-cap runs unchanged.
 
-### 3.3 Blueprints 1-32
+### 3.3 The tools (test 1): blueprints 1-32 on all 895 runs
 
-Their tools were swept on the v2 runs when they were built; per-blueprint numbers are in each folder's
-`RESULTS.md`. They have not been run on the v3 and v4 runs yet (optional before Thursday; one CPU job).
+Sweep job 2994313 (01-12-2026, 2 h 15 min, all 895 runs, no failures), plus a re-run of blueprint 4 (job 2995686)
+and re-scoring of 1, 3 and 15 from the saved tool lines (`latency/sweeps/final_1_32.py`). Blueprints v1.1.
+Not here: 7 (packet drops on switch traces; no such problem in our data) and 0, 8-10 (bare-metal hosts).
+
+| # | blueprint | own runs found: Sock Shop / Train Ticket / v4 | other problems' runs that fired | note |
+|---|---|---|---|---|
+| 1 | svc_cpu_cap | 5/8 / 5/8 / 15/15 | 14 of 859 (1.6%) | in-sample bars. Misses: 3 Sock Shop 'subtle' caps (CPUs busy) and 3 Train Ticket 'subtle' caps (above one core). Alarms: rt_hog (a real-time hog leaves other CPUs idle) |
+| 2 | noisy_neighbor | 0/8 / 0/8 / - | 10 of 879 (1.1%) | **limit**: the tool's strict path only. Its 'new CPU user, machine not full' path finds all 16 but also fires on 111 other runs; needs the agent |
+| 3 | slow_db | 11/11 / 2/11 / - | 24 of 873 (2.7%) | in-sample bars. Train Ticket misses: the slow DB cuts answers by 95%+, or the baseline is a 5 s long-poll |
+| 4 | svc_mem_cap | 8/8 / 0/8 / 15/15 | 0 of 859 (0.0%) | Train Ticket 0/8 is a **data limit**: its traces have no reclaim events |
+| 5 | svc_net | 5/5 / 5/5 / - | 0 of 885 (0.0%) | one path drops (svc_net) |
+| 5 | svc_net (host-wide) | 8/8 / 8/8 / - | 0 of 879 (0.0%) | host-wide drops (anomaly_net) |
+| 6 | conn_pool_exhaustion | 5/5 / 5/5 / - | 6 of 885 (0.7%) |  |
+| 11 | priority_inversion | 10/10 / 10/10 / 11/24 | 27 of 843 (3.2%) | v4 11/24: not looked into yet |
+| 12 | fd_exhaustion | 5/5 / 5/5 / - | 14 of 885 (1.6%) |  |
+| 13 | fork_storm | 5/5 / 5/5 / - | 9 of 885 (1.0%) |  |
+| 14 | deadlock | 5/5 / 5/5 / 0/15 | 5 of 865 (0.6%) | v4 0/15 is a **limit**: the v4 deadlock locks existing pool threads, which idle Go/Java runtimes also do (a NOTE, not a verdict) |
+| 15 | dependency_outage | 10/10 / 5/5 / - | 42 of 880 (4.8%) | in-sample bar. Alarms: processes that really go silent in other faults (toxiproxy, the load generator, crashing mongod) |
+| 16 | anomaly_disk | 5/5 / 5/5 / - | 0 of 885 (0.0%) |  |
+| 17 | event_loop_block | 10/10 / - / - | 0 of 885 (0.0%) |  |
+| 18 | resource_abuse | 5/5 / 5/5 / - | 0 of 885 (0.0%) |  |
+| 19 | data_exfiltration | 5/5 / 5/5 / - | 0 of 885 (0.0%) |  |
+| 20 | nagle_delayed_ack | 5/5 / 5/5 / - | 0 of 885 (0.0%) |  |
+| 21 | dns_delay | 8/10 / - / - | 0 of 885 (0.0%) | dns_delay 5/5 + dns_delay_jvm 3/5 |
+| 22 | error_storm | 8/8 / 8/8 / - | 0 of 879 (0.0%) |  |
+| 23 | code_n_plus_one | 0/6 / - / - | 0 of 889 (0.0%) | **limit**: own runs rise 1.49-1.64x calls per request; 229 other runs rise 1.5x or more |
+| 24 | code_unbounded_cache | 5/5 / - / - | 0 of 890 (0.0%) |  |
+| 25 | code_lock_contended | 13/13 / - / - | 25 of 882 (2.8%) | same tool as 30; counts code_lock_contended and db_table_lock both as own |
+| 26 | svc_cpuset | 5/5 / - / - | 1 of 890 (0.1%) |  |
+| 27 | disk_full | 5/5 / - / - | 0 of 890 (0.0%) |  |
+| 28 | port_exhaustion | 5/5 / - / - | 0 of 890 (0.0%) |  |
+| 29 | pid_limit | 5/5 / - / - | 0 of 890 (0.0%) |  |
+| 30 | db_table_lock | 13/13 / - / - | 25 of 882 (2.8%) | same tool as 25 |
+| 31 | slow_client | 5/5 / - / - | 0 of 890 (0.0%) |  |
+| 32 | net_bandwidth | 5/8 / - / - | 3 of 887 (0.3%) |  |
+
+**All 30 results:** 308 of 386 own fault runs found (80%); 205 of 25,546 runs of other problems fired (0.8%).
+The first pass, before the fixes below, was 297 of 386 and 286.
+
+What changed after the first pass, and how to read it:
+- **In-sample** (bars set after seeing these runs): 1 (`cap_check.py`), 3 (`dep_lag.py`), 15 (`ns_silence.py`,
+  20 -> 100 events/s). Each tool's header holds the old and new bar and why.
+- **Fixes of mistakes, not of bars:** 4 (`mem_pressure.py` let a 0 overwrite a known container; Sock Shop 0/8 ->
+  8/8) and 27-29 (their yaml said to slice 30 s after the fault, but their own evidence was the first 20 s).
+- **Limits, reported as they are:** 2 (needs the agent's judgement), 4 on Train Ticket (no reclaim events in
+  those traces), 14 on v4 (looks like idle runtimes), 23 (no bar separates it).
+- 1 and 3 numbers come from re-scoring the saved METRICS lines; 15 from its saved verdict lines. A re-run of the new
+  tools can differ by a few runs (3 picks its victim with the old bar; 15 only sees the namespace it named).
+- Blueprint 23 now uses blueprint 50's `call_fanout.py` (one version of each tool everywhere, v1.1); that is why
+  it fell from its earlier sweep.
 
 ### 3.4 Pre-registered predictions
 

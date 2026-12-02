@@ -25,14 +25,17 @@ Verdict:
              L distinct locks, longest X s; hung threads keep appearing (a/b/c per third) ...
         - K >= 2 threads that were CREATED inside the slice and hung within 1 s of birth,
           L >= 2 (a deadlock needs two locks), longest >= --min-s
-        - or (added 01-12-2026) a LOCKUP of existing threads: >= LOCKUP_MIN threads of one process
-          whose untimed waits all start within LOCKUP_SPREAD_S of each other, on >= 2 locks, and stay
-          hung at least LOCKUP_HOLD of the slice. A pool of workers that deadlocks at once (the v4
-          programs: 8 `dl_worker` threads, created at start, all hung from the same moment for 54 s)
         Threads that already existed and sit parked with no timeout at scattered times are idle pool
         threads (every JVM and Go service has them) and only appear as NOTE lines.
     NOTE: HUNG ON ONE LOCK: ... - threads stuck on a single address (a lost wake-up or a holder
           that died); a finding, not a deadlock
+    NOTE: EXISTING THREADS LOCKED UP TOGETHER: ... - >= LOCKUP_MIN threads of one process whose untimed
+          waits start within LOCKUP_SPREAD_S, on >= 2 locks, hung >= LOCKUP_HOLD of the slice. The v4
+          deadlocks look like this (8-13 pool threads, created at start, all hung in the same millisecond),
+          but so do idle Go/Java runtimes parking together: on the 895-run sweep (01-12-2026) the rule
+          matched 14 of 15 v4 deadlocks AND 375 other runs (snapd, docker, containerd, the Google agents,
+          java), and no thread count or spread separated them. So it is a hint, never a verdict: check
+          whether that process stopped doing work.
     NO HUNG LOCK WAITS (...)
 
 Measured (Sock Shop v2, deadlock_aggressive_steady_r1): a new thread pair every 5 s; each thread
@@ -56,8 +59,8 @@ re_ctid = re.compile(r'child_tid = (\d+)')
 FUTEX_WAIT_OPS = {0, 9}       # FUTEX_WAIT, FUTEX_WAIT_BITSET (low bits of op, after PRIVATE/CLOCK flags)
 FRESH_S = 1.0                 # born and hung within this many seconds = a new thread that blocked at once
 BURST_GAP_S = 1.0             # births further apart than this are separate bursts
-# The lockup rule (01-12-2026, set on the v4 deadlock runs - IN-SAMPLE; the 895-run sweep checks it): the v2
-# deadlocks spawn new threads (the rule above); the v4 ones lock existing pool threads all at once.
+# The lockup NOTE (01-12-2026): the v2 deadlocks spawn new threads (the verdict rule); the v4 ones lock
+# existing pool threads all at once, which idle runtimes also do - see the docstring. A NOTE, not a verdict.
 LOCKUP_MIN = 4                # threads of one process
 LOCKUP_SPREAD_S = 2.0         # their waits start within this many seconds of the first
 LOCKUP_HOLD = 0.5             # and every one of them is still hung after this share of the slice
@@ -173,8 +176,9 @@ def main():
     if len(fresh(lst)) < 2:
         lock = lockup(hung, last, span)
         if lock:
-            print("VERDICT: DEADLOCK: %s" % lock)
-            return
+            print("NOTE: EXISTING THREADS LOCKED UP TOGETHER: %s. Idle Go and Java runtimes park like this "
+                  "too (matched 375 of 880 other runs in the sweep): check whether this process stopped "
+                  "doing work before calling it a deadlock" % lock)
         parked = ", ".join("%s (pid %s) %d" % (c, p, len(l)) for (p, c, n), l in rows[:4])
         print("NO HUNG LOCK WAITS AMONG NEW THREADS (threads parked with no timeout that already existed when "
               "the slice began are idle pool threads, not a deadlock: %s)" % parked)
@@ -266,7 +270,8 @@ def _selftest():
         with open(p, "w") as f:
             f.write("\n".join(sorted(lk)) + "\n")
         v = verdict(p)
-        assert "VERDICT: DEADLOCK: dl_worker (pid 80, ns 77): 6 existing threads locked up together" in v, v
+        assert "NOTE: EXISTING THREADS LOCKED UP TOGETHER: dl_worker (pid 80, ns 77): 6 existing" in v, v
+        assert "VERDICT" not in v and "NO HUNG LOCK WAITS AMONG NEW THREADS" in v, v
         # idle pool threads parking at scattered times: no verdict
         sc = [ln for ln in L if '"java"' in ln]
         for k in range(6):

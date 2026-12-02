@@ -57,6 +57,11 @@ def main():
             rows.append({"run_id": rid, "problem": r["problem"] or "normal", "environment": r["environment"],
                          "mode": r["mode"], "campaign": r["campaign"], "event_loss": r["event_loss"],
                          "tool": tool, "fired": "" if fired is None else int(fired), "verdict": line[:300]})
+    write(rows, prefix)
+
+
+def write(rows, prefix):
+    """the verdicts csv, the per-tool table and the false-alarm list of a list of result rows"""
     with open(prefix + "_verdicts.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader(); w.writerows(rows)

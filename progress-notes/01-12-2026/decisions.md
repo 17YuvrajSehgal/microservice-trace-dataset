@@ -59,3 +59,17 @@
   nothing until asked).
 - Pilot also showed 15 (ns_silence) firing on all three v2 runs (quiet or short-lived processes going to
   0 events/s): expect false alarms there in the sweep.
+
+## Blueprints 1-32 tool sweep: results and fixes (jobs 2994313, 2995686)
+- Final (Blueprint/MONTREAL-RESULTS.md 3.3, latency/sweeps/final_1_32.py): own fault runs 308/386 (80%),
+  other runs fired 205/25,546 (0.8%). First pass: 297/386 and 286.
+- In-sample bar changes (set after seeing the 895 runs, history in each tool header): 1 cap_check
+  (MIN_LONG 20->3, MIN_HEADROOM 0.3->0.5), 3 dep_lag (3x/10 ms -> 10x/50 ms), 15 ns_silence (RATE_MIN 20->100;
+  45 of 87 false alarms were Train Ticket's openresty idling at 50/s).
+- Mistake fixes: 4 mem_pressure let a pid_ns 0 overwrite a known namespace (Sock Shop 0/8 -> 8/8, 0 false
+  alarms); 27-29 window (earlier today).
+- Tried and rejected: a "lockup of existing threads" verdict for 14 (v4 deadlocks): it matched 14/15 v4
+  deadlocks AND 375 other runs (Go/Java runtimes park idle threads the same way); kept as a NOTE for the
+  agent. Its earlier window (-5 s) gave 17 false alarms vs 5, same hits: reverted to +20 s.
+- Limits, reported not fixed: 2 (strict path 0/16; the modest-share path fires on 111 other runs), 4 on Train
+  Ticket (no mm_vmscan events recorded), 14 on v4, 23 (own 1.49-1.64x, 229 other runs >= 1.5x).

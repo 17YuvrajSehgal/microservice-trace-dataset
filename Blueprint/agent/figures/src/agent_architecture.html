@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent architecture</title>
+  <!-- profile: research-paper (white page, Okabe-Ito accent, system fonts). Source: agent_v2.py -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #ffffff; color: #1f1f1f; font-family: 'Geist', system-ui, sans-serif; padding: 1rem; }
+    .frame { max-width: 1200px; width: 100%; margin: 0 auto; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 720px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 720 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-architecture-title agent-architecture-desc">
+        <title id="agent-architecture-title">Blueprint-guided kernel-trace RCA agent</title>
+        <desc id="agent-architecture-desc">A planner splits the investigation, parallel workers query the run with tools and record findings in a scratchpad, a reviewer may ask for one more round, and a synthesiser with no tools writes the diagnosis; a blueprint adds its method text to the prompts and its scripts as a tool.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a4f57"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c24e00"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0072b2"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <!-- zone: worker tools -->
+        <rect x="164" y="200" width="540" height="92" rx="8" fill="rgba(31,31,31,0.02)" stroke="rgba(31,31,31,0.30)" stroke-width="0.8"/>
+        <rect x="572" y="194" width="76" height="12" rx="2" fill="#ffffff"/>
+        <text x="610" y="204" fill="#555b66" font-size="9" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Worker tools</text>
+
+        <!-- arrows (before nodes) -->
+        <!-- pipeline -->
+        <line x1="272" y1="132" x2="312" y2="132" stroke="#4a4f57" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="440" y1="132" x2="480" y2="132" stroke="#4a4f57" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="584" y1="132" x2="608" y2="132" stroke="#4a4f57" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="656" y1="104" x2="656" y2="64" stroke="#4a4f57" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- review loop -->
+        <line x1="532" y1="104" x2="532" y2="64" stroke="#4a4f57" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,40 H 416 Q 408,40 408,48 V 104" fill="none" stroke="#4a4f57" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="414" y="20" width="62" height="12" rx="2" fill="#ffffff"/>
+        <text x="445" y="30" fill="#555b66" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">follow-ups</text>
+        <!-- workers call tools -->
+        <line x1="376" y1="160" x2="376" y2="200" stroke="#4a4f57" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="384" y="174" width="62" height="12" rx="2" fill="#ffffff"/>
+        <text x="415" y="184" fill="#555b66" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tool calls</text>
+        <!-- run_python output captured automatically -->
+        <line x1="532" y1="232" x2="532" y2="160" stroke="#4a4f57" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="540" y="174" width="80" height="12" rx="2" fill="#ffffff"/>
+        <text x="580" y="184" fill="#555b66" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">auto-captured</text>
+        <!-- tools read the run -->
+        <line x1="436" y1="292" x2="436" y2="324" stroke="#4a4f57" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="444" y="302" width="32" height="12" rx="2" fill="#ffffff"/>
+        <text x="460" y="312" fill="#555b66" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">read</text>
+        <!-- blueprint: method text into the prompts (accent) -->
+        <path d="M 76,104 V 48 Q 76,40 84,40 H 336 Q 344,40 344,48 V 104" fill="none" stroke="#c24e00" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+        <rect x="150" y="20" width="120" height="12" rx="2" fill="#ffffff"/>
+        <text x="210" y="30" fill="#c24e00" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">method text in prompt</text>
+        <!-- blueprint: scripts become a tool (accent) -->
+        <path d="M 76,160 V 248 Q 76,256 84,256 H 176" fill="none" stroke="#c24e00" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+        <rect x="96" y="236" width="48" height="12" rx="2" fill="#ffffff"/>
+        <text x="120" y="246" fill="#c24e00" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">scripts</text>
+
+        <!-- nodes -->
+        <!-- Blueprint (focal) -->
+        <rect x="16" y="104" width="120" height="56" rx="6" fill="#ffffff"/>
+        <rect x="16" y="104" width="120" height="56" rx="6" fill="rgba(194,78,0,0.08)" stroke="#c24e00" stroke-width="1.8"/>
+        <text x="76" y="124" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Blueprint</text>
+        <text x="76" y="138" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">method text +</text>
+        <text x="76" y="150" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tools/ scripts</text>
+
+        <!-- Planner -->
+        <rect x="176" y="104" width="96" height="56" rx="6" fill="#ffffff"/>
+        <rect x="176" y="104" width="96" height="56" rx="6" fill="#ffffff" stroke="#1f1f1f" stroke-width="1"/>
+        <text x="224" y="124" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Planner</text>
+        <text x="224" y="138" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">up to 4 subtasks</text>
+        <text x="224" y="150" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no tools</text>
+
+        <!-- Workers -->
+        <rect x="312" y="104" width="128" height="56" rx="6" fill="#ffffff"/>
+        <rect x="312" y="104" width="128" height="56" rx="6" fill="#ffffff" stroke="#1f1f1f" stroke-width="1"/>
+        <text x="376" y="124" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Workers</text>
+        <text x="376" y="138" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">parallel, own thread</text>
+        <text x="376" y="150" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">one runs the blueprint</text>
+
+        <!-- Scratchpad (store) -->
+        <rect x="480" y="104" width="104" height="56" rx="6" fill="#ffffff"/>
+        <rect x="480" y="104" width="104" height="56" rx="6" fill="rgba(31,31,31,0.05)" stroke="#4a4f57" stroke-width="1"/>
+        <text x="532" y="124" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Scratchpad</text>
+        <text x="532" y="138" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">findings +</text>
+        <text x="532" y="150" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">computed output</text>
+
+        <!-- Synthesiser -->
+        <rect x="608" y="104" width="96" height="56" rx="6" fill="#ffffff"/>
+        <rect x="608" y="104" width="96" height="56" rx="6" fill="#ffffff" stroke="#1f1f1f" stroke-width="1"/>
+        <text x="656" y="124" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Synthesiser</text>
+        <text x="656" y="138" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no tools, reads</text>
+        <text x="656" y="150" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">the scratchpad</text>
+
+        <!-- Reviewer -->
+        <rect x="480" y="16" width="104" height="48" rx="6" fill="#ffffff"/>
+        <rect x="480" y="16" width="104" height="48" rx="6" fill="#ffffff" stroke="#1f1f1f" stroke-width="1"/>
+        <text x="532" y="38" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Reviewer</text>
+        <text x="532" y="52" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 extra round max</text>
+
+        <!-- Diagnosis -->
+        <rect x="608" y="16" width="96" height="48" rx="6" fill="#ffffff"/>
+        <rect x="608" y="16" width="96" height="48" rx="6" fill="rgba(31,31,31,0.03)" stroke="rgba(31,31,31,0.45)" stroke-width="1"/>
+        <text x="656" y="38" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Diagnosis</text>
+        <text x="656" y="52" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">what, where, when</text>
+
+        <!-- blueprint_tool (focal) -->
+        <rect x="176" y="232" width="120" height="48" rx="6" fill="#ffffff"/>
+        <rect x="176" y="232" width="120" height="48" rx="6" fill="rgba(194,78,0,0.08)" stroke="#c24e00" stroke-width="1.8"/>
+        <text x="236" y="254" fill="#1f1f1f" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">blueprint_tool</text>
+        <text x="236" y="268" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">blueprint's scripts</text>
+
+        <!-- Trace tools -->
+        <rect x="308" y="232" width="120" height="48" rx="6" fill="#ffffff"/>
+        <rect x="308" y="232" width="120" height="48" rx="6" fill="#ffffff" stroke="#1f1f1f" stroke-width="1"/>
+        <text x="368" y="254" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Trace tools</text>
+        <text x="368" y="268" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">6 fixed queries</text>
+
+        <!-- run_python -->
+        <rect x="440" y="232" width="120" height="48" rx="6" fill="#ffffff"/>
+        <rect x="440" y="232" width="120" height="48" rx="6" fill="#ffffff" stroke="#1f1f1f" stroke-width="1"/>
+        <text x="500" y="254" fill="#1f1f1f" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">run_python</text>
+        <text x="500" y="268" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sandboxed code</text>
+
+        <!-- Log and code tools -->
+        <rect x="572" y="232" width="120" height="48" rx="6" fill="#ffffff"/>
+        <rect x="572" y="232" width="120" height="48" rx="6" fill="#ffffff" stroke="#1f1f1f" stroke-width="1"/>
+        <text x="632" y="254" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Log, code tools</text>
+        <text x="632" y="268" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">search, read source</text>
+
+        <!-- Run directory (store) -->
+        <rect x="164" y="324" width="540" height="48" rx="6" fill="#ffffff"/>
+        <rect x="164" y="324" width="540" height="48" rx="6" fill="rgba(31,31,31,0.05)" stroke="#4a4f57" stroke-width="1"/>
+        <text x="434" y="344" fill="#1f1f1f" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Run directory</text>
+        <text x="434" y="360" fill="#4a4f57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">kernel trace (LTTng) and its count index, container logs, application source</text>
+
+        <!-- legend -->
+        <line x1="16" y1="388" x2="704" y2="388" stroke="rgba(31,31,31,0.14)" stroke-width="0.8"/>
+        <rect x="16" y="398" width="20" height="12" rx="2" fill="rgba(194,78,0,0.08)" stroke="#c24e00" stroke-width="1.8"/>
+        <text x="44" y="408" fill="#4a4f57" font-size="9" font-family="'Geist', system-ui, sans-serif">added when a blueprint is given</text>
+        <rect x="216" y="398" width="20" height="12" rx="2" fill="#ffffff" stroke="#1f1f1f" stroke-width="1"/>
+        <text x="244" y="408" fill="#4a4f57" font-size="9" font-family="'Geist', system-ui, sans-serif">LLM stage or tool</text>
+        <rect x="352" y="398" width="20" height="12" rx="2" fill="rgba(31,31,31,0.05)" stroke="#4a4f57" stroke-width="1"/>
+        <text x="380" y="408" fill="#4a4f57" font-size="9" font-family="'Geist', system-ui, sans-serif">data</text>
+        <line x1="428" y1="404" x2="460" y2="404" stroke="#4a4f57" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="468" y="408" fill="#4a4f57" font-size="9" font-family="'Geist', system-ui, sans-serif">automatic, not a model decision</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
