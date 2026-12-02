@@ -73,3 +73,17 @@
   agent. Its earlier window (-5 s) gave 17 false alarms vs 5, same hits: reverted to +20 s.
 - Limits, reported not fixed: 2 (strict path 0/16; the modest-share path fires on 111 other runs), 4 on Train
   Ticket (no mm_vmscan events recorded), 14 on v4, 23 (own 1.49-1.64x, 229 other runs >= 1.5x).
+
+## Agent tests, step 1: the agent's labels and the scorer (before any agent run)
+- Found: the agent's fault_type list (agent/utils.py FAULT_TYPES) had 28 labels; 54 of the 69 catalog problems
+  had NO label the agent could say (even blueprint 1 reports svc_cpu_cap; the list had cpu_throttling). Every such
+  answer would have scored wrong. Now 86 labels: every blueprint's fault_type, every outcome-level fault_type,
+  every catalog problem name; old labels kept. Each has a one-line definition (from the blueprint title).
+- Scorer (eval/score.py): a catalog run is judged from the catalog (problem, fault/healthy/normal, window). Right
+  fault type = exact label in accept(problem) = the problem name + its blueprint's fault_type + LEGACY older
+  labels; was a substring word list covering 18 problems. v4 healthy twins used to score as faults; v4 "where" is
+  the target process or its pid. code_* problems without a known source location no longer crash it.
+- Checked on all 895 real ground truths: a perfect answer is detected on every fault run, "normal" is right on
+  exactly the 105 healthy twins and 20 normal runs. 0 failures.
+- Blueprints 1 and 3: removed the outcome `line:` added today, so the agent can still confirm by the blueprint's
+  judgement steps where the verdict tool misses (6 subtle caps); also restores bp_graph's self-test.
