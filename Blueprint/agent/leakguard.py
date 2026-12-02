@@ -16,6 +16,14 @@ What is deliberately NOT masked (documented realism boundary, not a leak):
     is legitimate SRE evidence (it reveals a synthetic workload, not which fault was injected);
   * the incident window — the standard "an alert fired at [t0,t1]" RCA assumption.
 
+A third channel (added 02-12-2026): the v4 test programs of batch 2 are NAMED after their fault
+(deadlock_c, crashloop_go, gcpause_go, ...) and some name their threads by role (dl_wrong_order,
+sc_consumer; high/low/mid1/mid2 in priority inversion). Found by listing every process/thread name in
+the 422 v4 indexes. Each such name gets its OWN stable alias "program-xxxxxx" (it is the victim or the
+culprit, so the agent must still be able to point at it); unmask() gives the real name back for
+scoring. "high" and "low" are ordinary words, so they are masked only where they are a process or
+thread name: an event field (comm = "low") or a result field named like one (procname, comm, ...).
+
 The agent answers in alias space; unmask() translates back before scoring, so scoring and
 the non-LLM baselines are untouched. Toggle: RCA_MASK_NAMES=0 (config.py) — keeping the
 unmasked condition runnable lets us QUANTIFY how many points the naming giveaway is worth.
@@ -38,6 +46,19 @@ _KNOWN_SUB = re.compile("|".join(re.escape(k) for k in sorted(KNOWN_BAD, key=len
                         re.IGNORECASE)
 
 _IDENT_MAX = 80          # identifiers are short; longer strings are prose → substring rule only
+
+# v4 program and thread names that state the fault (all 422 v4 indexes, 02-12-2026)
+V4_NAMES = [
+    "cpustarve_c", "cpustarve_go", "crashloop_c", "crashloop_go", "dbdeadlock_c", "deadlock_c", "deadlock_go",
+    "fsync_c", "fsync_go", "gcpause_go", "iostall_c", "iostall_go", "lockcont_c", "lockcont_go",
+    "prioinv_c", "prioinv_go", "slowcons_c", "slowcons_go",
+    "dl_worker", "dl_wrong_order", "sc_consumer", "mid1", "mid2",
+]
+V4_ROLE_WORDS = ["high", "low"]            # priority-inversion thread names; masked only as names
+_V4_WORD = re.compile(r"(?<![\w.-])(" + "|".join(re.escape(n) for n in sorted(V4_NAMES, key=len, reverse=True))
+                      + r")(?![\w.-])")
+_V4_FIELD = re.compile(r'\b((?:prev_|next_|parent_|child_)?comm|procname) = "(' + "|".join(V4_ROLE_WORDS) + r')"')
+_NAME_KEYS = {"procname", "comm", "prev_comm", "next_comm", "name", "process", "thread", "thread_name"}
 
 
 def alias_run(run_id: str) -> str:
@@ -65,6 +86,12 @@ class Guard:
         return "__proxy__" if "toxiproxy" in name.lower() else "__external_workload__"
 
     def _alias(self, name: str) -> str:
+        if name in V4_NAMES or name in V4_ROLE_WORDS:   # one alias per program/thread name, not merged
+            if name not in self._fwd:
+                a = "program-" + hashlib.sha1(name.encode()).hexdigest()[:6]
+                self._fwd[name] = a
+                self._rev.setdefault(a, name)
+            return self._fwd[name]
         if name not in self._fwd:
             canon = self._canon(name)
             a = "container-" + hashlib.sha1(canon.encode()).hexdigest()[:6]
@@ -72,9 +99,13 @@ class Guard:
             self._rev.setdefault(a, name)      # first-seen real name of the class, for unmask
         return self._fwd[name]
 
-    def _mask_str(self, s: str) -> str:
+    def _mask_str(self, s: str, key: str = "") -> str:
         if len(s) <= _IDENT_MAX and (_VOCAB.match(s) or s.lower() in KNOWN_BAD):
             return self._alias(s)
+        if s in V4_ROLE_WORDS and key.lower() in _NAME_KEYS:
+            return self._alias(s)
+        s = _V4_WORD.sub(lambda m: self._alias(m.group(1)), s)
+        s = _V4_FIELD.sub(lambda m: '%s = "%s"' % (m.group(1), self._alias(m.group(2))), s)
         return _KNOWN_SUB.sub(lambda m: self._alias(m.group(0).lower()), s)
 
     def mask_obj(self, o):
@@ -84,7 +115,8 @@ class Guard:
         if isinstance(o, str):
             return self._mask_str(o)
         if isinstance(o, dict):
-            return {(self._mask_str(k) if isinstance(k, str) else k): self.mask_obj(v)
+            return {(self._mask_str(k) if isinstance(k, str) else k):
+                    (self._mask_str(v, k if isinstance(k, str) else "") if isinstance(v, str) else self.mask_obj(v))
                     for k, v in o.items()}
         if isinstance(o, (list, tuple)):
             return [self.mask_obj(x) for x in o]
@@ -106,3 +138,23 @@ class Guard:
 
     def mapping(self) -> dict:
         return dict(self._fwd)
+
+
+if __name__ == "__main__":
+    g = Guard()
+    line = ('[10:00:00.1] (+0.0) h sched_switch: { cpu_id = 1 }, { pid = 7, tid = 9, procname = "deadlock_c" }, '
+            '{ prev_comm = "low", prev_tid = 9, next_comm = "dl_wrong_order", next_tid = 10 }')
+    out = g.mask_obj(line)
+    for leak in ("deadlock_c", "dl_wrong_order", '"low"'):
+        assert leak not in out, (leak, out)
+    assert "program-" in out and "sched_switch" in out and "cpu_id" in out, out
+    prose = "idle is low, load is high; deadlock_c (pid 7) waits; mid1 runs; a fsync_go-like name stays: fsync_gox"
+    m = g.mask_obj(prose)
+    assert "idle is low, load is high" in m and "deadlock_c" not in m and "mid1" not in m and "fsync_gox" in m, m
+    r = g.mask_obj({"procname": "high", "confidence": "high", "rows": [{"comm": "low"}], "note": "toxiproxy up"})
+    assert r["procname"].startswith("program-") and r["confidence"] == "high", r
+    assert r["rows"][0]["comm"].startswith("program-") and "toxiproxy" not in r["note"], r
+    a = g.mask_obj("deadlock_c")
+    assert a == g.mask_obj("deadlock_c") != g.mask_obj("crashloop_go"), a     # stable, one alias per name
+    assert g.unmask(a) == "deadlock_c" and g.unmask_text("culprit %s (pid 7)" % a) == "culprit deadlock_c (pid 7)"
+    print("leakguard self-check OK")

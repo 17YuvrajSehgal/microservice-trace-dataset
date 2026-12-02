@@ -34,6 +34,12 @@ FAMILIES = [
 ]
 CONTAINERS = ["anomaly-cpu-stress", "anomaly-mem-stress", "anomaly-disk-stress",
               "noisy-neighbor", "toxiproxy"]
+# v4 program/thread names that state the fault, and the dataset's folder path (02-12-2026). Taken from
+# leakguard itself, so the guard and the audit cannot disagree. "high"/"low" are left out: ordinary words.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Blueprint", "agent"))
+import leakguard  # noqa: E402
+CONTAINERS += [n for n in leakguard.V4_NAMES]
+GT_PATHS = ["dataset/runs/", "stratatrace/dataset/"]
 GT_VOCAB = ["ground_truth", "target_service", "expected_blast_radius", "expected_winning_modality",
             "injection_start_utc", "injection_end_utc", "blind_spot", "fault_family"]
 SOFT = ["aggressive", "subtle", "burst", "injection", "injected"]
@@ -55,7 +61,7 @@ def _compile(tokens):
 # run-specific vocabulary. Per-incident inputs (user message, tool results) get the full scan.
 # ("noisy-neighbor" the container is separator-identical to "noisy_neighbor" the taxonomy label,
 # so it must be exempted from the static scan; it stays fully scanned in per-incident inputs.)
-_HARD_FULL = _compile(FAMILIES + CONTAINERS + GT_VOCAB)
+_HARD_FULL = re.compile(_compile(FAMILIES + CONTAINERS + GT_VOCAB).pattern + "|" + "|".join(re.escape(x) for x in GT_PATHS), re.IGNORECASE)
 _HARD_STATIC = _compile([c for c in CONTAINERS if c != "noisy-neighbor"] + GT_VOCAB)
 _SOFT = re.compile(r"\b(" + "|".join(SOFT) + r")\b", re.IGNORECASE)
 
