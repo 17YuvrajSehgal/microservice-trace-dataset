@@ -17,3 +17,10 @@
   unpacked first (unpack_v3.txt, about 1 TB).
 - Smoke test (eval/smoke_pilot.py, no model, Trillium login node, agentv2venv): 20/20 calls ok, 0 leaks; the
   four pilot runs give the right tool verdicts (cap, slow dependency, busy GC, and quiet on the healthy twin).
+
+## The 32 sampled v3 runs unpacked in place (job 2996577)
+- Kernel traces of the v3 runs in Blueprint/eval/test_lists/montreal-v1/unpack_v3.txt (384 files, 96 GiB gzipped,
+  about 20-30 GB each unpacked) unpacked in the working copy, like v4 on 30-11; archives keep the gzipped form.
+  1 min 21 s on one node; 0 .gz left; babeltrace reads them. Scratch 19 of 25 TiB.
+- Note: the per-run SHA256SUMS still list the .gz names for these runs (as for v4): verify against the archives.
+- Every run in the agent test lists can now be read and sliced by the agent's tools.
