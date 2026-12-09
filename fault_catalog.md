@@ -437,3 +437,18 @@ connections would fail too; needs a design inside a network namespace).
     per second (`/proc/<pid>/io` read_bytes does not count swap-ins).
   - `v4_slow_device`, `v4_io_cap`, `v4_page_cache_stolen`, `v4_compound` confirmed in their pilot runs (C).
 
+
+### 2026-12-09: v4 batch 4, 5 families, registered BEFORE the first collection run
+
+On a second collection VM (`stratatrace-v4-b4`, same shape, kernel 7.0.0-1021-gcp, LTTng 2.15.1, babeltrace 2.1.2),
+full kernel profile v5.1. Four run on the shared svc (new words and settings, all 5 languages), one on the io_stall
+writer in a new buffered mode. C6 (blocking log writes) is NOT collected: by rule 1 it is slow_device (or
+fsync_storm) seen from the request path, not a mechanism of its own. Checks are in each `problem.sh`.
+
+| family | mechanism | predicted best modality | predicted kernel signal | expected differences between languages |
+|---|---|---|---|---|
+| `v4_file_scan` (G6) | svc: every request also opens and reads a different file under /usr/share/doc (about 400 opens/s) | kernel | `openat` of hundreds of paths the process never opened before, each closed at once; nothing slows | none in the syscalls; Java and Node may open through extra layers (the same `openat` underneath) |
+| `v4_bad_port` (E12) | svc: the client drops its connection and dials port+1, where nothing listens, for every request | kernel, logs | `connect` returning -111 (ECONNREFUSED) at about the request rate; no accepted connections; the server idle | none (every runtime gets the same refusal) |
+| `v4_wrong_dns` (D10) | svc client dials the name v4svc, new connection per request; the hosts entry changed to 10.250.0.99, where nothing answers | kernel, logs | `connect` calls that hang about 3 s and fail (-113 or a timeout) toward 10.250.0.99, ARP requests on v4a with no answer, the server idle | Go reads /etc/hosts itself and caches it up to 5 s; Java is set to cache nothing (sun.net.inetaddr.ttl=0); the others call getaddrinfo every time |
+| `v4_inode_full` (C2) | svc makes and removes a temp file every 10th request on a 512-inode file system; a filler takes every free inode | kernel, logs | `openat` (O_CREAT) returning -28 (ENOSPC) about 40 a second while the file system still has free blocks | none |
+| `v4_writeback_throttle` (C7) | io_stall writer buffered: 64 KB every 1 ms, no fsync; host vm.dirty_bytes 4 MB, dirty_background_bytes 1 MB | kernel, metrics | the writer sleeping inside `write` (writeback_balance_dirty_pages events, D state) while its device keeps up; writeback events in bursts; writes slower, no I/O errors | Node blocks its event loop (synchronous writes); Java writes through a FileChannel - the same `pwrite` underneath |
