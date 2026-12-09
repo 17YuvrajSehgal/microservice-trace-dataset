@@ -15,8 +15,8 @@ S=/scratch/yuvraj17/stratatrace; REPO=$S/repo; W=${W:-$S/work/bp65_74_slices}; J
 export BT2=$S/tools/bt21.sh; mkdir -p $W
 module load python/3.11 >/dev/null 2>&1 || true
 # block path (65/66), writeback (74), swap kprobes and memcg reclaim (67/68), connects (71/72), file opens and
-# creates (70/73), write/sync calls (the writers' waits), process life and scheduling (69: cap_check, conn_rate)
-export EV='block_(bio_queue|bio_remap|getrq|rq_insert|rq_issue|rq_complete)|writeback_balance_dirty_pages|kp_|mm_vmscan_(memcg|direct)_reclaim_(begin|end)|syscall_(entry|exit)_(connect|accept|accept4|openat|open|creat|mkdir|mkdirat|unlink|unlinkat|write|pwrite64|writev|pwritev|fsync|fdatasync|read|pread64)|sched_switch|sched_waking|sched_wakeup|sched_process_(fork|exit|exec)|sched_stat_runtime'
+# creates (70/73), write/sync calls (the writers waits), process life and scheduling (69: cap_check), net_dev_queue (69: conn_rate)
+export EV='block_(bio_queue|bio_remap|getrq|rq_insert|rq_issue|rq_complete)|writeback_balance_dirty_pages|kp_|mm_vmscan_(memcg|direct)_reclaim_(begin|end)|syscall_(entry|exit)_(connect|accept|accept4|openat|open|creat|mkdir|mkdirat|unlink|unlinkat|write|pwrite64|writev|pwritev|fsync|fdatasync|read|pread64)|sched_switch|sched_waking|sched_wakeup|sched_process_(fork|exit|exec)|sched_stat_runtime|net_dev_queue'
 cut1() {
   local id=$1 R=$2 inj=$3 O=$W/$1
   [ -f $O/.done ] && return 0
