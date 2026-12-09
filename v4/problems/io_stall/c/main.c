@@ -1,6 +1,6 @@
 // io_stall (C): append 4 KB and fsync every 5 ms, reporting how long each write+fsync took.
 // See ../problem.sh.
-// V4_BUFFERED=1 (batch 4, writeback_throttle): 64 KB per write, no fsync, every 1 ms (about 64 MB/s of dirty pages),
+// V4_BUFFERED=1 (batch 4, writeback_throttle): 1 MB per write, no fsync, every 1 ms (up to ~1 GB/s of dirty pages),
 // at positions cycling over 256 MB so the file stays that size. Unset: the io_stall/fsync behaviour above, unchanged.
 #define _GNU_SOURCE
 #include <fcntl.h>
@@ -16,9 +16,9 @@ int main(void) {
     int buffered = getenv("V4_BUFFERED") && atoi(getenv("V4_BUFFERED"));
     int fd = open("/mnt/v4io/c.dat", O_WRONLY | O_CREAT | (buffered ? 0 : O_APPEND), 0644);
     if (fd < 0) { perror("open"); return 1; }
-    static char buf[65536];
+    static char buf[1 << 20];
     memset(buf, 'x', sizeof buf);
-    long pos = 0, size = buffered ? 65536 : 4096, step = buffered ? 1000000L : 5000000L;
+    long pos = 0, size = buffered ? (1L << 20) : 4096, step = buffered ? 1000000L : 5000000L;
     long ops = 0, sum = 0, mx = 0, next = now_ns(), report = next + 1000000000L;
     for (;;) {
         long t0 = now_ns();

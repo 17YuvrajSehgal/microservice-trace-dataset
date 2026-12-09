@@ -1,6 +1,6 @@
 // io_stall (Go): append 4 KB and fsync every 5 ms, reporting how long each write+fsync took.
 // See ../problem.sh.
-// V4_BUFFERED=1 (batch 4, writeback_throttle): 64 KB per write, no fsync, every 1 ms (about 64 MB/s of dirty pages),
+// V4_BUFFERED=1 (batch 4, writeback_throttle): 1 MB per write, no fsync, every 1 ms (up to ~1 GB/s of dirty pages),
 // at positions cycling over 256 MB so the file stays that size. Unset: the io_stall/fsync behaviour above, unchanged.
 package main
 
@@ -23,7 +23,7 @@ func main() {
 	}
 	size, step := 4096, 5*time.Millisecond
 	if buffered {
-		size, step = 65536, time.Millisecond
+		size, step = 1<<20, time.Millisecond
 	}
 	var pos int64
 	buf := make([]byte, size)
