@@ -7,7 +7,7 @@
 #      They come back by themselves after a reboot (restart: always), so every chain runs this first.
 set -uo pipefail
 need=""
-for p in gcc golang-go openjdk-21-jdk-headless nodejs stress-ng pigz hping3 postgresql libpq-dev python3-psycopg2; do dpkg -s "$p" > /dev/null 2>&1 || need="$need $p"; done
+for p in gcc golang-go openjdk-21-jdk-headless nodejs stress-ng pigz hping3 postgresql libpq-dev python3-psycopg2 dmsetup; do dpkg -s "$p" > /dev/null 2>&1 || need="$need $p"; done
 if [[ -n "$need" ]]; then
     echo "[setup] installing:$need"
     sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq > /dev/null
@@ -34,6 +34,16 @@ echo "[setup] v4ns link: $(ip -br addr show v4a | awk '{print $3}')"
 for c in cpu memory; do grep -qw $c /sys/fs/cgroup/cgroup.subtree_control || echo "+$c" | sudo tee /sys/fs/cgroup/cgroup.subtree_control > /dev/null; done
 echo "[setup] cgroup controllers: $(cat /sys/fs/cgroup/cgroup.subtree_control)"
 [[ -s /var/tmp/v4mem.bin ]] || head -c 512M /dev/urandom > /var/tmp/v4mem.bin
+# batch 3 (08-12-2026): dm-delay under /mnt/v4io (slow_device), the io controller (io_cap), a swap file that is
+# made here but switched on only by swap_thrash, and a 3 GB file a neighbour reads (page_cache_stolen)
+sudo modprobe dm-delay && echo "[setup] dm-delay module loaded" || { echo "[setup] dm-delay NOT available on this kernel"; exit 1; }
+grep -qw io /sys/fs/cgroup/cgroup.subtree_control || echo "+io" | sudo tee /sys/fs/cgroup/cgroup.subtree_control > /dev/null
+echo "[setup] cgroup controllers: $(cat /sys/fs/cgroup/cgroup.subtree_control)"
+if [[ ! -f /var/lib/v4swap.img ]]; then
+    sudo fallocate -l 4G /var/lib/v4swap.img && sudo chmod 600 /var/lib/v4swap.img && sudo mkswap -q /var/lib/v4swap.img
+fi
+[[ -s /var/tmp/v4big.bin ]] || head -c 3G /dev/urandom > /var/tmp/v4big.bin
+echo "[setup] swap file $(ls -lh /var/lib/v4swap.img | awk '{print $5}') (off), neighbour file $(ls -lh /var/tmp/v4big.bin | awk '{print $5}')"
 # batch 2: PostgreSQL for db_deadlock: database v4 with table accounts(id, bal), rows 1 and 2. The
 # server is stopped here and started only by db_deadlock, so it is not extra noise in other runs.
 sudo systemctl start postgresql

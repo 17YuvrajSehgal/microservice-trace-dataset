@@ -99,6 +99,9 @@ kill -TERM -- "-$PID" 2>/dev/null; kill -TERM "$PID" 2>/dev/null; sleep 2
 kill -KILL -- "-$PID" 2>/dev/null; kill -KILL "$PID" 2>/dev/null   # a deadlocked program does not exit on TERM
 declare -F cleanup_fault > /dev/null && [[ "$MODE" == fault ]] && cleanup_fault "$PID" "$OUT" > /dev/null 2>&1
 rm -f "$V4_FLAG"
+# teardown_run (batch 3, 08-12-2026): undo what setup_run built, in fault AND healthy runs, so the next
+# problem finds the VM as setup_vm.sh left it (/mnt/v4io on its loop device, no swap, no extra cgroups)
+declare -F teardown_run > /dev/null && teardown_run > "$OUT/meta/teardown.txt" 2>&1
 bash "$V4/lib/noise.sh" stop
 [[ -f "$V4_TIDS" ]] && cp "$V4_TIDS" "$OUT/meta/tids.txt"
 
