@@ -30,6 +30,7 @@ Runs land in `~/archive/runs/v4_<problem>/v4_<problem>_<language>_<fault|healthy
 to Trillium with `transfer/pull_from_vm.sh` like v3.
 
 ## Rules (the same as v3)
+- The kernel profile is the shared `microservice-lttng-data-collection-scripts/kernel_profile.sh` (since 08-12-2026): every run records the full profile, whether or not its problem needs it. Before a batch, run `check_profile.py` on its first run's trace: no group MISSING, nothing LOST.
 
 - Register each problem's prediction in `fault_catalog.md` before its first run.
 - Check one run per problem and language before the rest.

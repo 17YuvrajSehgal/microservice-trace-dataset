@@ -43,3 +43,8 @@ PROMETHEUS="$PROM" STEP=5s "$SD/download_metrics_full.sh" "$S" "$E" "$HOME/${RUN
 # Audit runs after collect_trace has chowned the bundle (via wait above).
 python3 "$SD/audit_alignment.py" "$HOME/traces/normal/$RUN" \
     --load-csv "$HOME/${RUN}_load.csv" --metrics-dir "$HOME/${RUN}_metrics"
+
+# The kernel profile (kernel_profile.sh, 08-12-2026): what did the trace ACTUALLY record per group, how many
+# MB per second, any events lost? A new VM must pass this before a campaign (raise KERNEL_NUM_SUBBUF on LOST).
+KT=$(dirname "$(find "$HOME/traces/normal/$RUN/kernel" -name metadata | head -1)")
+python3 "$SD/check_profile.py" "$KT" --bt "${BT2:-babeltrace2}" --seconds 60 | tee "$HOME/traces/normal/$RUN/meta/check_profile.txt"

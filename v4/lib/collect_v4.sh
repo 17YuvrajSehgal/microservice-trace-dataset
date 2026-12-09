@@ -57,13 +57,13 @@ python3 -u "$V4/lib/sampler.py" "$PID" > "$OUT/metrics.csv" 2> "$OUT/logs/sample
 SAMPLER=$!
 sleep "$SETTLE_S"
 
-# --- kernel trace (the v3 profile: all syscalls + these tracepoint groups, 8M x 32 per CPU) ----
+# --- kernel trace (the shared profile, kernel_profile.sh; 8M x 32 per CPU) ----
 sudo lttng create "$RUN" --output="$OUT/kernel" > /dev/null
 sudo lttng enable-channel -k channel0 --subbuf-size="${KERNEL_SUBBUF_SIZE:-8M}" --num-subbuf="${KERNEL_NUM_SUBBUF:-32}" > /dev/null
-sudo lttng enable-event -k --syscall --all --channel channel0 > /dev/null 2>&1 || true
-for grp in sched_* block_* net_* netif_* napi_* skb_* sock_* tcp_* udp_* irq_* softirq_* power_* ${KERNEL_EXTRA:-}; do
-    sudo lttng enable-event -k "$grp" --channel channel0 > /dev/null 2>&1 || true
-done
+# the shared profile (all syscalls + every group, written to meta/kernel_profile.txt); KERNEL_EXTRA adds more
+. "$V4/../microservice-lttng-data-collection-scripts/kernel_profile.sh"
+mkdir -p "$OUT/meta"
+strata_enable_kernel_profile channel0 "$OUT/meta"
 sudo lttng add-context --kernel --channel channel0 --type=pid --type=tid --type=procname > /dev/null 2>&1 || true
 for ctx in cgroup_ns pid_ns net_ns mnt_ns ipc_ns user_ns; do
     sudo lttng add-context --kernel --channel channel0 --type="$ctx" > /dev/null 2>&1 || true

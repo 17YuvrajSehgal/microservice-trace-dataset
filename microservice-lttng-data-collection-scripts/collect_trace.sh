@@ -221,65 +221,27 @@ echo "[collect] ring buffers: ${KERNEL_SUBBUF_SIZE:-8M} x ${KERNEL_NUM_SUBBUF:-$
 # campaign fit on disk. KERNEL_EVENTS=all is an optional escape hatch (e.g. to
 # re-add memory instrumentation for a one-off experiment); the campaign does
 # NOT use it - the profile is the same for every run.
+# THE KERNEL PROFILE (08-12-2026): one file, kernel_profile.sh, read by this script AND v4's collector, and
+# the full profile on EVERY run, whatever the run's problem (user decision 08-12-2026: a trace collected
+# without an event can never be re-analysed for it). It includes the memory groups (mm_vmscan_*, oom_*,
+# writeback_*) that KERNEL_MEM=1 used to add, so KERNEL_MEM=1 is now the default and a no-op.
+# The history of this block (why memory was once off, the vmscan_* wildcard that matched nothing) is in git.
+# KERNEL_EVENTS=all is still the escape hatch (every tracepoint); KERNEL_MEM=full still adds the kmem_*/mm_*
+# firehose for one run. The old guard counted `lttng list` lines, which LTTng 2.15 formats differently
+# (it read 0 with the events on); check_profile.py counts what the TRACE recorded instead.
+. "$SCRIPT_DIR/kernel_profile.sh"
 if [ "${KERNEL_EVENTS:-curated}" = "all" ]; then
     sudo lttng enable-event -k --all '*' --channel channel0
+    echo "profile: all tracepoints (KERNEL_EVENTS=all)" > "$META_DIR/kernel_profile.txt"
 else
-    # All syscalls (entry+exit), the core signal for L2 wait attribution.
-    sudo lttng enable-event -k --syscall --all --channel channel0 2>/dev/null || true
-    # Tracepoint families; some wildcards may match nothing on a given kernel,
-    # so each is best-effort (|| true) and failures are non-fatal.
-    # power_* ADDED FOR v2. `power_cpu_frequency` and `power_cpu_idle` were confirmed
-    # available on the collection VM (lttng list --kernel, 2026-09-04). v1 never enabled them,
-    # which is the ONLY reason "slow CPU clock / frequency scaling" sits in LATENCY-CAUSES.md
-    # as never tried - not because it is invisible, but because we were not recording it.
-    # Both are low volume: they fire on frequency and idle-state transitions, not per event.
-    KERNEL_GROUPS='sched_* block_* net_* netif_* napi_* skb_* sock_* tcp_* udp_* irq_* softirq_* power_*'
-    # Memory-management tracepoints are EXCLUDED from the default curated profile
-    # (advisor guidance + storage: ~2-3 GB/run). Opt in with KERNEL_MEM=1 for the
-    # memory-layer faults (host_mem, svc_mem_cap) so the kernel modality can see
-    # reclaim / paging / page-cache writeback - the F3/F8 signature the study needs.
-    # MEMORY TRACEPOINTS (v2 default ON, see KERNEL_MEM below).
-    #
-    # v1 left these off because they are the highest-volume class, and paid for it: our three
-    # remaining wrong answers are all memory faults called noisy neighbours, and BOTH indirect
-    # routes we tried died the same way - block-layer latency (F18) and device interrupt time
-    # (F20) each separated the two on one application and failed on the other.
-    #
-    # But "memory tracepoints" is not one thing. The firehose is kmem_* and the page
-    # alloc/free path; the signal we actually need - is this cgroup reclaiming? - lives in
-    # the vmscan tracepoints, which are far cheaper. So KERNEL_MEM=1 enables the TARGETED set,
-    # KERNEL_MEM=full adds the firehose for anyone who needs allocation detail.
-    #
-    # BUG FIX (ICSE P3.1): the targeted set previously used `vmscan_* compaction_* migrate_*`,
-    # but the kernel tracepoints are actually named `mm_vmscan_*`, `mm_compaction_*`,
-    # `mm_migrate_*` (verified in the agentic traces: mm_vmscan_memcg_reclaim_begin/end etc.).
-    # An LTTng wildcard matches from the start of the event name, so `vmscan_*` matched NOTHING
-    # and every KERNEL_MEM=1 run (anomaly_mem, svc_mem_cap) silently recorded ZERO reclaim
-    # events - which is why svc_mem_cap was "not evaluable" on the v2 microservice dataset.
-    # The correct prefixes below capture the memcg-reclaim signal the memory blueprint reads.
     if [ "${KERNEL_MEM:-0}" = "full" ]; then
-        KERNEL_GROUPS="$KERNEL_GROUPS kmem_* mm_* writeback_* oom_* mark_victim"
-        echo "[collect] KERNEL_MEM=full -> ALL memory tracepoints (very large traces)"
-    elif [ "${KERNEL_MEM:-0}" = "1" ]; then
-        KERNEL_GROUPS="$KERNEL_GROUPS mm_vmscan_* writeback_* mm_compaction_* mm_migrate_* oom_* mark_victim"
-        echo "[collect] KERNEL_MEM=1 -> memory-management tracepoints ADDED to profile (mm_vmscan_*, oom)"
+        KERNEL_EXTRA="${KERNEL_EXTRA:-} kmem_* mm_*"
+        echo "[collect] KERNEL_MEM=full -> the kmem_*/mm_* firehose added (very large traces)"
     fi
-    for grp in $KERNEL_GROUPS; do
-        sudo lttng enable-event -k "$grp" --channel channel0 2>/dev/null || true
-    done
+    strata_enable_kernel_profile channel0 "$META_DIR"
+    echo "[collect] kernel profile $STRATA_PROFILE_VERSION: all syscalls + $STRATA_KERNEL_GROUPS ${KERNEL_EXTRA:-}"
 fi
 
-# GUARD (ICSE P3.1): if memory tracing was requested, PROVE the reclaim events actually enabled.
-# The old vmscan_* wildcard matched nothing and nobody noticed for a whole campaign. Fail loud now.
-if [ "${KERNEL_MEM:-0}" != "0" ]; then
-    _nmem=$(sudo lttng list "${TRACE_APP}-kernel" 2>/dev/null | grep -cE 'mm_vmscan|mark_victim|oom_' || true)
-    if [ "${_nmem:-0}" -eq 0 ]; then
-        echo "[collect] !!! KERNEL_MEM=${KERNEL_MEM} but NO mm_vmscan/oom events enabled -" \
-             "reclaim will NOT be captured. Check tracepoint names with 'lttng list --kernel'." >&2
-    else
-        echo "[collect] KERNEL_MEM verified: $_nmem memory/reclaim events enabled on channel0"
-    fi
-fi
 sudo lttng add-context --kernel --channel channel0 --type=pid --type=tid --type=procname 2>/dev/null || true
 
 # CONTAINER ATTRIBUTION (v2). procname is NOT enough: Sock Shop runs several Go services whose
