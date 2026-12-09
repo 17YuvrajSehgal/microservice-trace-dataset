@@ -7,7 +7,7 @@
 # Not mem_cap (page cache: FILE pages reclaimed and the file read again): here ANONYMOUS heap pages are written
 # to swap and read back through page faults; the program reads no file at all.
 CAND="B2 (swap thrash, v4 controlled tier)"
-MECH="gc_pause program without its fault (64 MB/s of garbage), started in its own cgroup, 4 GB swap on; with the fault memory.high below its active memory (Java 32M, Go 96M, Node 48M)"
+MECH="gc_pause program without its fault (64 MB/s of garbage), started in its own cgroup, 4 GB swap on; with the fault memory.high below its active memory (Java 16M, Go 96M, Node 32M)"
 REMEDIATION="raise the memory limit above the working set, or shrink the heap; swap only hides a limit that is too small"
 LANGS="java go node"
 PROGRAM=gc_pause
@@ -17,7 +17,10 @@ export JAVA_OPTS="-Xms256m -Xmx256m" NODE_ARGS="--max-old-space-size=256" GOMEML
 # memory.high hit 10,509 times, 187 MB swapped out, RSS 189 -> 93 MB, CPU 0.09 -> 0.22) but Go's collector runs
 # beside the program, so its pause time did not move (1.11 -> 1.14 ms; the reason gc_pause checks Go on CPU).
 # Pages read back from swap are the direct sign in every language: the program's disk reads (0 -> 0.96 MB/s).
-KPI=m:read_mb_per_s; KPI_DIR=up; KPI_FACTOR=10
+# CHANGED AGAIN (09-12-2026): read_mb_per_s is /proc/<pid>/io read_bytes, which does not count swap-ins (Java swapped
+# 176 MB out with reads at 0); Go's 0.93 MB/s was most likely its own program file read back. A page brought back
+# from swap is a MAJOR page fault: the sampler now records them (majflt_per_s).
+KPI=m:majflt_per_s; KPI_DIR=up; KPI_FACTOR=10
 CG=/sys/fs/cgroup/v4prog
 SWAP=/var/lib/v4swap.img
 setup_run() {
@@ -34,7 +37,10 @@ post_start() { echo max | sudo tee $CG/memory.high > /dev/null; }
 # (swap-out, no thrash). CALIBRATED IN THE PILOT (09-12-2026), before collection: Java at 96M swapped 169 MB out and
 # settled at 62 MB in use, reading nothing back (unconfirmed) -> 32M; Go at 96M was held at the limit and read back
 # 0.93 MB/s, about 1M swap-ins in 90 s (confirmed) -> 96M; Node first tried at 48M.
-MEMHIGH_java=32M; MEMHIGH_go=96M; MEMHIGH_node=48M
+# Second try (09-12-2026): Java at 32M was held at 31 MB, 176 MB swapped out, CPU and pauses unchanged - its active
+# memory without a live set is under ~30 MB; Node at 48M also showed nothing. Now Java 16M (below the JVM's own
+# native memory) and Node 32M. If they still do not thrash, they leave this problem, with the reason here.
+MEMHIGH_java=16M; MEMHIGH_go=96M; MEMHIGH_node=32M
 inject_fault() {
     local mh; eval "mh=\${MEMHIGH_$LANG_:-96M}"
     echo "$mh" | sudo tee $CG/memory.high > /dev/null

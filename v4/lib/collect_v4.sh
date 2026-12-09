@@ -49,6 +49,10 @@ cd "$BUILD" || { echo "not built: $BUILD"; exit 1; }
 # PROG_CGROUP (08-12-2026): start the program INSIDE that cgroup. cgroup v2 charges memory to the group a process
 # is in when it first touches it, and does not move the charge when the process moves later: a JVM moved into a
 # 96 MB group by post_start kept its 196 MB charged elsewhere and the limit did nothing (swap_thrash pilot).
+# a FRESH program cgroup per run (09-12-2026): its counters (memory.events, io.stat, cpu.stat) add up over every
+# run that used it, so meta/injection.txt showed one run's reclaim count in the next. rmdir only removes it
+# when it is empty, which it is between runs.
+sudo rmdir /sys/fs/cgroup/v4prog 2>/dev/null || true
 ENTER_CG=""
 if [[ -n "${PROG_CGROUP:-}" ]]; then
     sudo mkdir -p "$PROG_CGROUP"

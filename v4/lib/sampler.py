@@ -7,7 +7,9 @@
 # descriptors, resident memory (MB), voluntary and involuntary context switches per second, host
 # CPU busy (cores), host load average, the program's zombie children, and the host's SYN cookies
 # sent and TCP resets sent per second, and the MB per second the program read from the disk (not the
-# page cache). The program's numbers include all its threads.
+# page cache), and (09-12-2026) the program's MAJOR page faults per second - a page brought back from swap or
+# re-read from a file is one; /proc/<pid>/io read_bytes does not count swap-ins. The program's numbers include
+# all its threads.
 import os
 import sys
 import time
@@ -20,6 +22,12 @@ def proc_cpu():
     with open(f"/proc/{pid}/stat") as f:
         v = f.read().rsplit(")", 1)[1].split()
     return (int(v[11]) + int(v[12])) / HZ
+
+
+def majflt():
+    """the process's major faults since start (field 12 of /proc/<pid>/stat, all threads)"""
+    with open(f"/proc/{pid}/stat") as f:
+        return int(f.read().rsplit(")", 1)[1].split()[9])
 
 
 def tasks():
@@ -88,7 +96,7 @@ def host_busy():
     return sum(v) - v[3] - v[4], sum(v)
 
 
-print("utc,cpu_cores,threads,running,sleeping,dstate,fds,rss_mb,vol_cs_per_s,invol_cs_per_s,host_busy_cores,load1,zombies,syncookies_per_s,rsts_per_s,read_mb_per_s", flush=True)
+print("utc,cpu_cores,threads,running,sleeping,dstate,fds,rss_mb,vol_cs_per_s,invol_cs_per_s,host_busy_cores,load1,zombies,syncookies_per_s,rsts_per_s,read_mb_per_s,majflt_per_s", flush=True)
 ncpu = os.cpu_count()
 last = None
 while True:
@@ -102,12 +110,13 @@ while True:
             load1 = f.read().split()[0]
         ck, rs = net_counters()
         rd = disk_read()
+        mf = majflt()
         if last:
             dt = t - last[0]
             print(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t))},{(c - last[1]) / dt:.3f},{sum(st.values())},{st['R']},{st['S']},"
                   f"{st['D']},{fds},{rss_mb():.1f},{(vol - last[2]) / dt:.0f},{(inv - last[3]) / dt:.0f},"
-                  f"{(hb - last[4]) / max(1, ht - last[5]) * ncpu:.2f},{load1},{zombies()},{(ck - last[6]) / dt:.0f},{(rs - last[7]) / dt:.0f},{(rd - last[8]) / dt / 1048576:.2f}", flush=True)
-        last = (t, c, vol, inv, hb, ht, ck, rs, rd)
+                  f"{(hb - last[4]) / max(1, ht - last[5]) * ncpu:.2f},{load1},{zombies()},{(ck - last[6]) / dt:.0f},{(rs - last[7]) / dt:.0f},{(rd - last[8]) / dt / 1048576:.2f},{(mf - last[9]) / dt:.0f}", flush=True)
+        last = (t, c, vol, inv, hb, ht, ck, rs, rd, mf)
     except (OSError, ValueError):
         break
     time.sleep(1)
