@@ -18,11 +18,15 @@ setup_run() {
     mountpoint -q $MNT || { echo "[v4] $MNT is not mounted: run setup_vm.sh"; exit 1; }
     find $MNT -maxdepth 1 -name 'fill_*' -delete 2>/dev/null; rm -rf $MNT/tmp; mkdir -p $MNT/tmp
 }
+# CHANGED AFTER BATCH 4 (10-12-2026): the filler was one pass. In node r3 it stopped at 511/512 because the program's
+# temp file held the last inode at that instant; the program then kept reusing that one inode and never failed.
+# The filler now stays on during the fault and takes any inode that comes free (every 10 ms).
 inject_fault() {
-    local i=0
-    while touch $MNT/fill_$i 2> /dev/null; do i=$((i + 1)); done      # until no inode is left
-    echo "[v4] $i filler files: $(df -i $MNT | awk 'NR==2 {print $3 " of " $2 " inodes used"}'), $(df -h $MNT | awk 'NR==2 {print $4 " space free"}')"
+    setsid bash -c "i=0; while :; do touch $MNT/fill_\$i 2> /dev/null && i=\$((i + 1)) || sleep 0.01; done" > /dev/null 2>&1 &
+    echo $! > $FILLER; sleep 2
+    echo "[v4] filler on: $(df -i $MNT | awk 'NR==2 {print $3 " of " $2 " inodes used"}'), $(df -h $MNT | awk 'NR==2 {print $4 " space free"}')"
 }
-cleanup_fault() { find $MNT -maxdepth 1 -name 'fill_*' -delete 2>/dev/null; return 0; }
-teardown_run() { find $MNT -maxdepth 1 -name 'fill_*' -delete 2>/dev/null; rm -rf $MNT/tmp; return 0; }
+stop_filler() { [[ -s $FILLER ]] && kill -- -$(cat $FILLER) 2>/dev/null; kill $(cat $FILLER 2>/dev/null) 2>/dev/null; rm -f $FILLER; }
+cleanup_fault() { stop_filler; find $MNT -maxdepth 1 -name 'fill_*' -delete 2>/dev/null; return 0; }
+teardown_run() { stop_filler; find $MNT -maxdepth 1 -name 'fill_*' -delete 2>/dev/null; rm -rf $MNT/tmp; return 0; }
 fault_state() { echo "inodes: $(df -i $MNT | awk 'NR==2 {print $3 "/" $2 " used, " $4 " free"}'); space: $(df -h $MNT | awk 'NR==2 {print $4 " free"}')"; }
