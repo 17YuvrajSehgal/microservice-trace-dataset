@@ -3,7 +3,7 @@
 #SBATCH --job-name=bp65-74-sweep
 #SBATCH --partition=compute
 #SBATCH --nodes=1
-#SBATCH --time=01:00:00
+#SBATCH --time=01:30:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/bp65-74-sweep-%j.out
 # False-alarm sweep for the tools of blueprints 65-74 on EVERY run of the dataset (1079: v2, v3, v4 incl. the
 # healthy twins and the v2 normal runs), found through dataset/catalog/runs.csv. A tool's own problem is scored
@@ -12,6 +12,7 @@
 # injection time - v2 normal - uses trace start + 100 s), the ten tools, then the slices are deleted.
 # read/pread64 are NOT cut: on a busy app they are ~96% of a slice (sweep 33-64, 30-11-2026) and only
 # conn_fail's I/O count uses them - it then counts writes only, the same in both slices.
+# Pilot 09-12 on the login node: the largest v3 Sock Shop run 6 min 39 s, the largest Train Ticket run similar.
 # Tool only, no LLM. Resumable: a run whose .done marker exists is skipped.
 #   PILOT=<run_id> bash bp65_74_sweep.sbatch     # one run, on the login node, as a test
 set -uo pipefail
