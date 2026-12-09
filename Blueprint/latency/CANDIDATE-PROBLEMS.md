@@ -1,13 +1,16 @@
 # Candidate problems for the next collection (towards about 100)
 
-**Updated 28-11-2026.** Status of every candidate, in one place:
+**Updated 08-12-2026**, from `dataset/catalog/` (the previous update, 28-11, was before the v4 batches). Status of every candidate, in one place:
 
 | status | count | which |
 |---|---|---|
 | collected in v3 | 32 | A1, A2, A3, A4, A8, C1, D1, D3, D4, D5, D6, D8, D9, D11, E5, E6, E11, F1, F2, F3, F4, F5, F6, F7, F8, G1, G2, G3, G5, H2, H3, and `slow_client` (new, in place of E3) |
-| parked | 10 | D7, D10, E8, H4, and B1, B6, E1, E2, H5, H6 (reasons in "Parked") |
-| removed (cancelled) | 9 | B3, B8, C2, C4, D12, E3, E7, E13, G4 (reasons in "Removed") |
-| left, not started | 20 | see "Left" below |
+| collected in v4 only (controlled test programs) | 8 | B4, C3, D2, E1, E7, E8, E10, H4 (see "Collected in v4") |
+| parked | 7 | D7, D10, B1, B6, E2, H5, H6 (reasons in "Parked") |
+| removed (cancelled) | 8 | B3, B8, C2, C4, D12, E3, E13, G4 (reasons in "Removed") |
+| left, not started (no data) | 16 | see "Left" below |
+
+So 40 candidates have data and 30 do not (16 left, 7 parked, 7 removed; E3 is counted as removed and its replacement `slow_client` as collected).
 
 The 32 collected families have 5 aggressive runs each (Sock Shop, on Trillium) and three of
 them also 3 subtle runs. Rows in the tables are marked with their status.
@@ -63,7 +66,7 @@ Column "best": K = kernel trace, L = logs, M = metrics, T = distributed traces (
 |---|---|---|---|---|---|---|
 | B1 | slow memory leak (parked as `memory_leak`) | leak 1 MB/s in a Go or Java service for 10 minutes | steady `brk`/`mmap` growth below today's 0.5 MB/s bar | M, K | `code_unbounded_cache` (14 MB/s) | long runs |
 | B2 | swap thrash | lower `memory.high` on a JVM with swap on | swap-in faults, D-state on swap device | K | `svc_mem_cap` | swap + `mm_vmscan_*` |
-| B4 | garbage-collection pauses | small `-Xmx` on a JVM service | all application threads stopped together for 100 ms+, GC threads busy | K, L | `dependency_outage` (freeze) | - |
+| B4 | garbage-collection pauses **(collected in v4: `gc_pause`, blueprint 62)** | small `-Xmx` on a JVM service | all application threads stopped together for 100 ms+, GC threads busy | K, L | `dependency_outage` (freeze) | - |
 | B5 | page cache stolen by a neighbour | a container reading a huge file repeatedly | others' file reads go to disk again | K | `anomaly_disk` | - |
 | B6 | cold start (parked as `cold_start`) | restart one service under load | exec, burst of page faults and file reads, JIT threads busy | K, T | `svc_mem_cap` restart | page-fault events |
 | B7 | kernel slab growth | create millions of files or sockets | host reclaim with small process memory | K, M | `anomaly_mem` | `mm_vmscan_*` |
@@ -73,7 +76,7 @@ Column "best": K = kernel trace, L = logs, M = metrics, T = distributed traces (
 | # | Problem | How to inject | Expected kernel signal | Best | Nearest existing family | Needs |
 |---|---|---|---|---|---|---|
 | C1 | disk full **(collected: `disk_full`, blueprint 27)** | fill the volume of one database | `write` returns -28 (ENOSPC) | L, K | `fd_exhaustion` (error-return pattern) | - |
-| C3 | `fsync` storm | a service that syncs after every write | very many `fsync` calls, journal thread in D-state | K | `anomaly_disk` | fsync syscalls |
+| C3 | `fsync` storm **(collected in v4: `fsync_storm`, blueprint 57)** | a service that syncs after every write | very many `fsync` calls, journal thread in D-state | K | `anomaly_disk` | fsync syscalls |
 | C5 | slow device | `dm-delay` under one database volume | block latency up for everyone on the device, few requests | K | `anomaly_disk` | - |
 | C6 | blocking log writes | synchronous logging to a slow volume | request threads in D-state inside `write` to a log file | K, T | `slow_db` | - |
 | C7 | writeback throttle | a writer over the dirty limit | writer sleeps in `balance_dirty_pages` | K | `anomaly_disk` | `writeback_*` |
@@ -84,7 +87,7 @@ Column "best": K = kernel trace, L = logs, M = metrics, T = distributed traces (
 | # | Problem | How to inject | Expected kernel signal | Best | Nearest existing family | Needs |
 |---|---|---|---|---|---|---|
 | D1 | ephemeral port exhaustion **(collected: `port_exhaustion`, blueprint 28)** | shrink `ip_local_port_range` in one netns | `connect` returns -99 (EADDRNOTAVAIL) | K, L | `fd_exhaustion` | - |
-| D2 | listen queue overflow | `somaxconn` 1 on a busy service | SYN retransmits to one port, slow accepts | K | `svc_net` (loss) | - |
+| D2 | listen queue overflow **(collected in v4: `listen_overflow`, blueprint 59)** | `somaxconn` 1 on a busy service | SYN retransmits to one port, slow accepts | K | `svc_net` (loss) | - |
 | D3 | slow reader (zero window) **(collected: `slow_reader`)** | a client that reads slowly | zero-window advertisements, sender blocked in `sendmsg` | K | `nagle_delayed_ack` | - |
 | D4 | bandwidth cap **(collected: `net_bandwidth`)** | `tc tbf` on one container | steady low throughput, queue drops at one device | K, M | `svc_net` | - |
 | D5 | MTU blackhole **(collected: `mtu_blackhole`, blueprint 40)** | lower MTU on a path and drop ICMP | small packets pass, large ones retransmit forever | K | `svc_net` | - |
@@ -99,15 +102,15 @@ Column "best": K = kernel trace, L = logs, M = metrics, T = distributed traces (
 
 | # | Problem | How to inject | Expected kernel signal | Best | Nearest existing family | Needs |
 |---|---|---|---|---|---|---|
-| E1 | retry storm (parked) | short timeout plus retries against a slow service | calls per request up AND answers slower | T, K | `code_n_plus_one` (answers not slower) | - |
+| E1 | retry storm **(collected in v4: `retry_storm`, blueprint 61)** | short timeout plus retries against a slow service | calls per request up AND answers slower | T, K | `code_n_plus_one` (answers not slower) | - |
 | E2 | wrong timeout (parked) | timeout far too long or too short in one client | waits end at one constant; or resets by the client | T, L | `nagle_delayed_ack` | - |
 | E4 | cache stampede | flush a cache under load | sudden burst of identical calls to the store | T, K | `code_n_plus_one` | a cache in the app |
 | E5 | slow query **(collected: `slow_query`)** | drop an index | one statement type slow, database CPU up | T, M | `slow_db` (proxy delay, DB idle) | - |
 | E6 | row lock wait **(collected as a TABLE lock: `db_table_lock`, blueprint 30; a row lock does nothing to a service that only reads)** | a long transaction holding a row lock | database threads sleep, queries hang then finish together | K, L | `lock_contention` | - |
-| E7 | database deadlock **(REMOVED for Sock Shop: no service writes to MySQL)** | two transactions in opposite order | one is aborted with an error; no hang | L | `deadlock` (threads hang forever) | - |
-| E8 | slow consumer **(PARKED: needs a queue-master code change)** | consumer sleeps per message | queue grows, consumer alive and slow | M, K | `queue_backlog` (consumer frozen) | - |
+| E7 | database deadlock **(collected in v4: `db_deadlock`, blueprint 63; still not possible on Sock Shop: no service writes to MySQL)** | two transactions in opposite order | one is aborted with an error; no hang | L | `deadlock` (threads hang forever) | - |
+| E8 | slow consumer **(collected in v4: `slow_consumer`, blueprint 64; on Sock Shop it still needs a queue-master code change)** | consumer sleeps per message | queue grows, consumer alive and slow | M, K | `queue_backlog` (consumer frozen) | - |
 | E9 | poison message | one message that always fails | same message redelivered in a loop | L | `error_storm` | - |
-| E10 | crash loop | service exits on start | exec and exit of one name, port refused in between | L, K | `fd_exhaustion` restarts | - |
+| E10 | crash loop **(collected in v4: `crash_loop`, blueprint 60)** | service exits on start | exec and exit of one name, port refused in between | L, K | `fd_exhaustion` restarts | - |
 | E11 | rate limiting **(collected: `code_rate_limit`)** | limit one upstream to N requests/s | fast error answers above N, nothing slow | L, T | `error_storm` | - |
 | E12 | bad configuration | wrong address for one dependency after a restart | connects refused or to nowhere from the first request | L | `dependency_outage` | - |
 | E14 | wrong results | handler returns wrong data, same speed | none expected | T, L | none | a correctness check in the load generator |
@@ -142,7 +145,7 @@ Column "best": K = kernel trace, L = logs, M = metrics, T = distributed traces (
 | H1 | kernel hot path | a table the kernel scans per event (large route or rule table) | one syscall long ON CPU inside the kernel | K | `syscall_stall` | function durations (kprobe or function_graph) |
 | H2 | process limit reached **(collected: `pid_limit`, blueprint 29)** | `pids.max` on one container | `clone` returns -11 (EAGAIN) | K, L | `fd_exhaustion` | - |
 | H3 | zombie build-up **(collected: `code_zombie_procs`)** | a parent that never waits for children | exits with no reaping, process table grows | K | `fork_storm` | - |
-| H4 | uninterruptible I/O stall **(PARKED with `io_cap`)** | freeze the block device briefly | long D-state for all writers, no completions | K | `anomaly_disk` | - |
+| H4 | uninterruptible I/O stall **(collected in v4: `io_stall`, blueprint 58; on Sock Shop it stays parked with `io_cap`)** | freeze the block device briefly | long D-state for all writers, no completions | K | `anomaly_disk` | - |
 | H5 | clock step (parked as `clock_skew`) | step the clock on one container's host view | timers fire early or late; span times inconsistent | T | none | risky: can corrupt run timestamps |
 | H6 | compound fault (parked) | two existing recipes at once | both signatures present | all | each of its parts | a wrapper that runs two recipes |
 
@@ -189,32 +192,50 @@ Group 6 (images `catalogue-bugs:v5` and `frontend-bugs:v5`) collected 27-11-2026
 Group 5 (code defects, images `catalogue-bugs:v4` and `frontend-bugs:v4`) collected 27-11-2026.
 Group 2 (code defects, images `catalogue-bugs:v3` and `frontend-bugs:v3`) collected 26-11-2026.
 
+## Collected in v4 (controlled test programs, 08-12-2026 from the catalog)
+
+v4 runs small test programs in five languages (C, Go, Java, Node, Python) on one host, each problem with fault runs
+and healthy twins (the same program with nothing switched on). These 8 candidates exist ONLY there: no Sock Shop or
+Train Ticket runs yet.
+
+| # | family | fault runs | healthy twins | languages | blueprint |
+|---|---|---|---|---|---|
+| B4 | `gc_pause` | 9 | 3 | Go, Java, Node | 62 |
+| C3 | `fsync_storm` | 15 | 5 | all five | 57 |
+| D2 | `listen_overflow` | 15 | 5 | all five | 59 |
+| E1 | `retry_storm` | 15 | 5 | all five | 61 |
+| E7 | `db_deadlock` | 6 | 2 | C, Python | 63 |
+| E8 | `slow_consumer` | 15 | 5 | all five | 64 |
+| E10 | `crash_loop` | 15 | 5 | all five | 60 |
+| H4 | `io_stall` | 15 | 5 | all five | 58 |
+
+v4 also re-collected 15 existing families in the same programs (422 v4 runs in all): from v3 `code_spin_loop`,
+`rt_hog`, `slow_reader`, `code_conn_churn`, `code_thread_leak`, `code_fd_leak`, `port_scan`, `syn_flood`,
+`code_zombie_procs`; from v2 `svc_cpu_cap`, `mem_cap` (as `svc_mem_cap`), `deadlock`, `lock_contention`,
+`priority_inversion`, `cpu_starvation`.
+
 ## Parked (may come back; not cancelled)
 
 | # | Problem | Why parked |
 |---|---|---|
 | D7 | conntrack table full | calibrated 25-11-2026: at the current entry count the whole host stops (site, metrics, name resolution) and the load generator does not recover; very likely the front-end crash loop after a restart under load (progress-notes 25-11). Needs a milder setting first. Recipe `faults/conntrack_full.sh` |
 | D10 | wrong DNS answer | calibrated 27-11-2026: a wrong hosts entry alone does nothing (Node reuses its open connections); with the connections closed the front-end crash-loops and the site stays down after cleanup. Same blocker as D7. Recipe `faults/wrong_dns.sh` |
-| E8 | slow consumer | measured 28-11-2026: 3 shipping messages per 20 s, and slowing each needs a `queue-master` code change (no fork) |
-| H4 | I/O stall | the databases acknowledge a write before it reaches the disk (as for `io_cap`), so no service is expected to notice; parked with `io_cap` |
 | B1 | slow memory leak | needs runs of 10 minutes or more |
 | B6 | cold start | needs page-fault events and a restart that does not crash-loop the front-end |
-| E1 | retry storm | needs a design that keeps the baseline clean (a start-up change) |
-| E2 | wrong timeout | same |
+| E2 | wrong timeout | needs a design that keeps the baseline clean (a start-up change) |
 | H5 | clock step | can corrupt the run's own timestamps |
 | H6 | compound fault | needs a wrapper that runs two recipes |
 | - | `io_cap` (C4) | kept as a possible kernel-only family: the limit holds the database's writes back (68.6 -> 16.0 KB/s) but no service notices. User decision 25-11: leave for now |
 
-## Left, not started (20)
+## Left, not started (16; no data)
 
 | group | candidates | what they need |
 |---|---|---|
-| ready with what we have | A6, B5, C3, C6, E4, E9, E12 | a recipe and a calibration; E4 needs a cache in the app, E12 a restart (front-end crash risk) |
-| need a start-up change | B4, D2, E10 | a design that keeps the baseline clean |
+| ready with what we have | A6, B5, C6, E4, E9, E12 | a recipe and a calibration; E4 needs a cache in the app, E12 a restart (front-end crash risk) |
 | need events we do not record yet | A5 (interrupts), A7 (CPU frequency, now in the profile: to check), B2 and B7 (memory reclaim, swap), C5 and C8 (a device mapper target on the VM), C7 (writeback), G6 (file names on `openat`), H1 (kernel function timing) | a tracing profile change, checked on a recorded trace |
 | need a change to the application or load | E14 (a correctness check in the load generator) | |
 
-Counted in "ready" are 7; "start-up change" 3; "events" 9; "application" 1.
+Counted in "ready" are 6; "events" 9; "application" 1. (C3 and the three that needed a start-up change - B4, D2, E10 - were collected in v4 as test programs, where the fault can be switched on at run time.)
 
 ## Removed (cancelled)
 
@@ -227,7 +248,7 @@ Counted in "ready" are 7; "start-up change" 3; "events" 9; "application" 1.
 | B3 | kill-and-restart loop | already in v2. Calibrated 25-11-2026: at 160 MB (the v2 `svc_mem_cap` aggressive limit) carts is killed and restarted 9 times in 2 minutes and serves nothing. The v2 logs agree: the subtle runs (300 MB) show 8-9 JVM start banners per run and the aggressive runs none until the limit is lifted. So `svc_mem_cap` IS a restart loop at both settings. Recipe kept in `faults/oom_restart_loop.sh` |
 | C2 | inode exhaustion | measured 25-11-2026 with bpftrace: no program on the host created a file or a directory in 20 s of the 150-user load, so a volume with no free inodes changes nothing |
 | D12 | TLS handshake storm | neither application uses TLS between services |
-| E7 | database deadlock | measured 28-11-2026: no Sock Shop service writes to MySQL (the catalogue only reads) and MongoDB has no lock-order deadlock. Kept for Train Ticket, whose services write to MySQL |
+| E7 | database deadlock | for Sock Shop only: measured 28-11-2026, no Sock Shop service writes to MySQL (the catalogue only reads) and MongoDB has no lock-order deadlock. **Since collected in v4** (`db_deadlock`, C and Python test programs). Train Ticket, whose services write to MySQL, could still have it |
 | E13 | certificate expiry | neither application uses TLS between services |
 
 ## Cost to plan for (rough)
