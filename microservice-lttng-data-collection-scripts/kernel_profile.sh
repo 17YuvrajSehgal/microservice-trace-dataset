@@ -16,6 +16,8 @@
 #   module_* printk_*                                            module loads (security), kernel errors (C8)
 # Already in the base and enough for: A5 interrupts (irq_*), A7 CPU frequency (power_*), G6 file names
 # (all syscalls: openat carries the path), C5/C8 device faults (block_* completions carry the error).
+# Note: `softirq_*` matches nothing - LTTng records softirqs as irq_softirq_entry/exit/raise, under irq_*
+# (checked 08-12-2026 on a v4 trace). No data was ever missing; the wildcard is kept for other kernels.
 # Left out on purpose: kmem_* (allocation firehose), ext4_* (one event per file op), workqueue_* (noise).
 #
 # NOT MEASURED YET: the volume of timer_* and the page faults on a busy run. The next VM's gate run must

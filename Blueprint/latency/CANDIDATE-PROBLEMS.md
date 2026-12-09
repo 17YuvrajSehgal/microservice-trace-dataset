@@ -40,8 +40,7 @@ are guesses to be checked on data before any blueprint is written.
 4. **Make the baseline steady.** Start the load, let it settle, then open the baseline window
    (campaign issue 20). Blueprint 23 could not use the current baselines.
 5. **Check that the target is on the request path** before each run (as done for `svc_net`).
-6. **Enable the tracepoints the family needs** and verify they recorded (the `mm_vmscan_*`
-   lesson). The last column of each table lists what is missing today.
+6. **Record the full shared kernel profile on every run** (`microservice-lttng-data-collection-scripts/kernel_profile.sh`, v5 since 08-12-2026), even events the family does not need, and verify what the trace recorded with `check_profile.py` (the `mm_vmscan_*` lesson). A new group goes into that one file, never into one collector. The last column of each table was written before v5: reclaim, writeback, timers, page faults and signals are now in the profile.
 7. **Add the family to `fault_catalog.md` through its section 7 amendment log** before
    collecting, with the predicted modality, so the prediction is on record.
 
@@ -232,7 +231,7 @@ v4 also re-collected 15 existing families in the same programs (422 v4 runs in a
 | group | candidates | what they need |
 |---|---|---|
 | ready with what we have | A6, B5, C6, E4, E9, E12 | a recipe and a calibration; E4 needs a cache in the app, E12 a restart (front-end crash risk) |
-| need events we do not record yet | A5 (interrupts), A7 (CPU frequency, now in the profile: to check), B2 and B7 (memory reclaim, swap), C5 and C8 (a device mapper target on the VM), C7 (writeback), G6 (file names on `openat`), H1 (kernel function timing) | a tracing profile change, checked on a recorded trace |
+| needed events we did not record (profile v5 since 08-12-2026 records them; still to check on a recorded trace) | A5 (irq_*; needs traffic from another machine), A7 (power_*; the VM must allow frequency changes), B2 and B7 (mm_vmscan_*, page faults), C5 and C8 (block_* errors; a device-mapper target on the VM), C7 (writeback_*), G6 (openat paths, already in all syscalls), H1 (kernel function timing: still NOT in the profile) | a recipe, and the gate run's check_profile.py |
 | need a change to the application or load | E14 (a correctness check in the load generator) | |
 
 Counted in "ready" are 6; "events" 9; "application" 1. (C3 and the three that needed a start-up change - B4, D2, E10 - were collected in v4 as test programs, where the fault can be switched on at run time.)

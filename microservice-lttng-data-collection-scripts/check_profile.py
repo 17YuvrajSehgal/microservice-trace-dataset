@@ -26,7 +26,9 @@ from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # groups that fire on any busy host within a minute; the others fire only on some faults
-ALWAYS = {"sched_*", "irq_*", "softirq_*", "timer_*", "x86_exceptions_page_fault_*", "net_*", "napi_*",
+# softirq_* is not here: LTTng names those events irq_softirq_*, so they count under irq_* (checked 08-12-2026
+# on a v4 trace: softirq_* 0 events, irq_* 168k). The wildcard is dead but harmless; it stays for other kernels.
+ALWAYS = {"sched_*", "irq_*", "timer_*", "x86_exceptions_page_fault_*", "net_*", "napi_*",
           "skb_*", "block_*", "writeback_*", "signal_*"}
 
 
