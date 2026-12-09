@@ -24,10 +24,18 @@
 # check trace size and lost events (check_profile.py) before a campaign; raise KERNEL_NUM_SUBBUF if needed.
 # KERNEL_EXTRA (space-separated groups) still adds more for one run; it never removes any.
 
-STRATA_PROFILE_VERSION="v5-2026-12-08"
+STRATA_PROFILE_VERSION="v5.1-2026-12-09"
 STRATA_KERNEL_GROUPS_BASE='sched_* block_* net_* netif_* napi_* skb_* sock_* tcp_* udp_* irq_* softirq_* power_*'
 STRATA_KERNEL_GROUPS_V5='mm_vmscan_* mm_compaction_* mm_migrate_* oom_* mark_victim writeback_* jbd2_* signal_* timer_* x86_exceptions_page_fault_* module_* printk_*'
 STRATA_KERNEL_GROUPS="$STRATA_KERNEL_GROUPS_BASE $STRATA_KERNEL_GROUPS_V5"
+# KPROBES (v5.1, 09-12-2026). The page-fault tracepoints (x86_exceptions_page_fault_*) need LTTng's
+# lttng-probe-x86-exceptions module, which is NOT built for the collection VM's kernel (7.0.0-1018-gcp: modprobe
+# fails; the first v5 trace had 0 page-fault events). So the swap and file-fault paths are caught by kprobes on
+# kernel functions (checked present and not blacklisted on that kernel): do_swap_page (a fault that finds its page
+# in swap), swap_read_folio (the read from the swap device), swap_writeout (a page written to swap), filemap_fault
+# (a fault on file-backed memory: code loading, cold starts). handle_mm_fault (EVERY fault) is left out: too hot.
+# Event names in the trace: kp_<function>. A missing symbol on another kernel is skipped, never fatal.
+STRATA_KERNEL_KPROBES='do_swap_page swap_read_folio swap_writeout filemap_fault'
 
 # strata_enable_kernel_profile <channel> <meta_dir>
 # All syscalls + every group (best-effort: a group missing on a kernel must not stop the run), then the
@@ -38,11 +46,15 @@ strata_enable_kernel_profile() {
     for grp in $STRATA_KERNEL_GROUPS ${KERNEL_EXTRA:-}; do
         sudo lttng enable-event -k "$grp" --channel "$ch" > /dev/null 2>&1 || true
     done
+    for fn in $STRATA_KERNEL_KPROBES; do
+        sudo lttng enable-event -k --probe="$fn" "kp_$fn" --channel "$ch" > /dev/null 2>&1 || true
+    done
     if [ -n "$meta" ]; then
         mkdir -p "$meta"
         { echo "profile: $STRATA_PROFILE_VERSION"
           echo "syscalls: all"
           echo "groups: $STRATA_KERNEL_GROUPS"
+          echo "kprobes: $STRATA_KERNEL_KPROBES"
           echo "extra: ${KERNEL_EXTRA:-}"; } > "$meta/kernel_profile.txt"
     fi
 }

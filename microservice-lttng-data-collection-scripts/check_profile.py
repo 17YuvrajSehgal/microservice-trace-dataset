@@ -28,15 +28,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # groups that fire on any busy host within a minute; the others fire only on some faults
 # softirq_* is not here: LTTng names those events irq_softirq_*, so they count under irq_* (checked 08-12-2026
 # on a v4 trace: softirq_* 0 events, irq_* 168k). The wildcard is dead but harmless; it stays for other kernels.
-ALWAYS = {"sched_*", "irq_*", "timer_*", "x86_exceptions_page_fault_*", "net_*", "napi_*",
-          "skb_*", "block_*", "writeback_*", "signal_*"}
+# x86_exceptions_page_fault_* is not here: its LTTng probe is not built for the VM's kernel (09-12-2026); the
+# kprobe kp_filemap_fault stands for "faults happen" instead. net_* is not here: a v4 run with no network traffic
+# (the disk programs) records none in 30 s.
+ALWAYS = {"sched_*", "irq_*", "timer_*", "napi_*", "skb_*", "block_*", "writeback_*", "signal_*", "kp_filemap_fault"}
 
 
 def groups():
     txt = open(os.path.join(HERE, "kernel_profile.sh"), encoding="utf-8").read()
     base = re.search(r"STRATA_KERNEL_GROUPS_BASE='([^']*)'", txt).group(1).split()
     v5 = re.search(r"STRATA_KERNEL_GROUPS_V5='([^']*)'", txt).group(1).split()
-    return base + v5
+    kp = re.search(r"STRATA_KERNEL_KPROBES='([^']*)'", txt)
+    return base + v5 + ["kp_" + f for f in (kp.group(1).split() if kp else [])]
 
 
 def main():
