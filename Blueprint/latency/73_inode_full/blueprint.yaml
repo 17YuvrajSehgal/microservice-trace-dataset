@@ -9,7 +9,7 @@ confirms: 'A file system has used all its inodes (one per file) while space is s
 evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: Creating files fails with 'no space left' although the disk shows free space.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 background: |
   `create_fail.py` counts, per process, file creations (open with O_CREAT, mkdir) that fail with -28, and any write that fails with -28. Running out of space makes writes fail too; running out of inodes makes only NEW files fail.
 lookalikes: |
@@ -90,4 +90,7 @@ steps:
 report: |
   fault_type: inode_full. Copy the VERDICT line. Fix: Find what fills the file system with small files (a cache, a spool, temp files never removed) and remove them; give the file system more inodes (a smaller bytes-per-inode at mkfs).
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 15 of 15**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 0 other runs fired; healthy twins quiet.'
+- The bars and every later change are in the tool's header, with the reason.

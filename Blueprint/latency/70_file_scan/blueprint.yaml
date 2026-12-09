@@ -9,13 +9,15 @@ confirms: 'A known process opens hundreds of different files for reading that it
 evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: A security question, or a service doing more file I/O than usual without a reason.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (43 other runs fired).
+  Not run by an agent yet.
 background: |
   `new_paths.py` counts, per process alive in the baseline, the DISTINCT files it opened for reading now that it did not open before, against its own normal churn (new paths in the second half of the baseline vs the first). Counting opens is not enough: a busy host opens thousands a second. Files it creates (temp files, logs) and kernel pseudo-files (/proc, /sys, /dev) are not counted.
 lookalikes: |
   A new program started (blueprint 42): a new process, not a known one reading new files.
   Data sent out over the network (blueprint 19).
   Monitoring agents that walk the system now and then: mostly pseudo-files, or files they read every time.
+  A monitoring agent's scheduled walk: it reads a large set of files once, on a schedule. Cut the same-length window earlier (a minute or two before) and run the tool again: a monitor walks the same set again, a scan of new files does not.
 tools:
   idx_summary.py:
     does: Date, span, health
@@ -90,4 +92,7 @@ steps:
 report: |
   fault_type: file_scan. Copy the VERDICT line. Fix: Find why the service reads files outside its usual set (a path traversal in a request, a compromised dependency, a debug feature) and stop it; restrict what it can read (a read-only, minimal file system).
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 15 of 15**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 43 other runs fired; healthy twins quiet. See the limit in RESULTS.md.'
+- The bars and every later change are in the tool's header, with the reason.

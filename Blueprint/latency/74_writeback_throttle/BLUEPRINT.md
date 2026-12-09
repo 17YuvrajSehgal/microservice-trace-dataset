@@ -10,7 +10,7 @@
 
 **When to use this.** A process that writes a lot without syncing slows down, its writes take far longer, and the device is not the bottleneck.
 
-**Status.** PENDING SWEEP
+**Status.** Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 
 ## Part 1. Background
 
@@ -80,4 +80,7 @@ fault_type: writeback_throttle. Copy the VERDICT line. Fix: Restore sensible dir
 
 ## Part 4. Measured, and limits
 
-- PENDING SWEEP
+- Per-run lines: `RESULTS.md` next to this file.
+- **Own runs: 15 of 15**; healthy twins quiet; reversed quiet.
+- **On all 1079 runs:** 0 other runs fired; healthy twins quiet.
+- The bars and every later change are in the tool's header, with the reason.

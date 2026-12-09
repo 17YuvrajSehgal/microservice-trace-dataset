@@ -9,7 +9,7 @@ confirms: The process's memory limit (or the host) is too small for the memory i
 evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: A process slows down sharply, the swap device is busy in both directions, and the process spends its time faulting.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (3 of 3 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 background: |
   `swap_rate.py` counts, per process, faults on pages that were in swap (each names the process) and the pages the host writes to swap, now and before. Thrashing is a steady stream of both, not a few. A process that only appeared now is not counted.
 lookalikes: |
@@ -90,4 +90,7 @@ steps:
 report: |
   fault_type: swap_thrash. Copy the VERDICT line. Fix: Raise the process's memory limit (memory.high/max) to fit what it really uses, or shrink what it keeps live (heap size, caches); swap hides the problem, it does not fix it.
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 3 of 3**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 0 other runs fired; healthy twins quiet. See the limit in RESULTS.md.'
+- The bars and every later change are in the tool's header, with the reason.

@@ -10,7 +10,7 @@
 
 **When to use this.** One cause has been found, but the symptom looks bigger or odder than that cause alone explains.
 
-**Status.** PENDING SWEEP
+**Status.** Calibrated on its own v4 runs (9 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 
 ## Part 1. Background
 
@@ -80,4 +80,7 @@ fault_type: compound. Copy the VERDICT line. Fix: Fix both: raise or remove the 
 
 ## Part 4. Measured, and limits
 
-- PENDING SWEEP
+- Per-run lines: `RESULTS.md` next to this file.
+- **Own runs: 9 of 15**; healthy twins quiet; reversed quiet.
+- **On all 1079 runs:** 0 other runs fired; healthy twins quiet. See the limit in RESULTS.md.
+- The bars and every later change are in the tool's header, with the reason.

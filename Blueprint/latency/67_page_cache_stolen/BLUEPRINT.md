@@ -10,7 +10,7 @@
 
 **When to use this.** A service that normally reads from memory starts reading from disk and slows down, while something else in its pod or group is busy.
 
-**Status.** PENDING SWEEP
+**Status.** Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 
 ## Part 1. Background
 
@@ -80,4 +80,7 @@ fault_type: page_cache_stolen. Copy the VERDICT line. Fix: Give the service its 
 
 ## Part 4. Measured, and limits
 
-- PENDING SWEEP
+- Per-run lines: `RESULTS.md` next to this file.
+- **Own runs: 15 of 15**; healthy twins quiet; reversed quiet.
+- **On all 1079 runs:** 0 other runs fired; healthy twins quiet.
+- The bars and every later change are in the tool's header, with the reason.

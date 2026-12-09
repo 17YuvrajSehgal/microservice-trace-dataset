@@ -10,7 +10,7 @@ evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: A service that normally reads from memory starts reading from disk and slows down, while something else in its
   pod or group is busy.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 background: |
   `cache_steal.py` looks for two processes. The victim was alive in the baseline; its disk reads rise sharply now, and it does little reclaiming itself. The thief is another process that does memory-group reclaim now (the kernel names who reclaims). When the victim does the reclaiming itself, its OWN limit is too small - that is blueprint 4.
 lookalikes: |
@@ -91,4 +91,7 @@ steps:
 report: |
   fault_type: page_cache_stolen. Copy the VERDICT line. Fix: Give the service its own memory guarantee (memory.min or memory.low), or move the bulk reader out of the shared limit.
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 15 of 15**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 0 other runs fired; healthy twins quiet.'
+- The bars and every later change are in the tool's header, with the reason.

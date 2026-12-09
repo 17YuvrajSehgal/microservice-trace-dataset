@@ -10,7 +10,7 @@
 
 **When to use this.** One writer's syncs slow down while other users of the same disk do not, and the disk itself is no slower.
 
-**Status.** PENDING SWEEP
+**Status.** Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (9 other runs fired). Not run by an agent yet.
 
 ## Part 1. Background
 
@@ -21,6 +21,7 @@ Problems that look similar:
 - A slow device (blueprint 65): every I/O in the device stack is slower too.
 - A frozen file system (blueprint 58): waits of seconds, nothing reaching the disk.
 - A writer held at the dirty-page limit (blueprint 74): it waits in write(), not in fsync.
+- CPU starvation one step away (blueprints 8, 39): the threads that complete the writer's I/O cannot get a CPU, so its syncs also wait blocked while the device stays fast. Rule out CPU starvation on the host before calling an I/O limit.
 
 ## Part 2. What you need
 
@@ -80,4 +81,7 @@ fault_type: io_cap. Copy the VERDICT line. Fix: Check the writer's cgroup I/O li
 
 ## Part 4. Measured, and limits
 
-- PENDING SWEEP
+- Per-run lines: `RESULTS.md` next to this file.
+- **Own runs: 15 of 15**; healthy twins quiet; reversed quiet.
+- **On all 1079 runs:** 9 other runs fired; healthy twins quiet. See the limit in RESULTS.md.
+- The bars and every later change are in the tool's header, with the reason.

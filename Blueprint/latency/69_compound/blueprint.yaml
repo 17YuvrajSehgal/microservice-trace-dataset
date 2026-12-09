@@ -9,7 +9,7 @@ confirms: 'Two known problems are present together: a CPU quota holds a service 
 evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: One cause has been found, but the symptom looks bigger or odder than that cause alone explains.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (9 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 background: |
   `compound_check.py` runs two tools unchanged, each with its own bars: `cap_check.py` (blueprint 1, a CPU cap on one service) and `conn_rate.py` (blueprint 45, a new connection for every call). It names this fault only when both fire. One alone is that blueprint's fault. The lesson for the procedure: after the first cause is found, keep looking. One cause can also hide the other: a CPU cap slows the very connection churn that blueprint 45 measures, so read the second tool's numbers, not only its verdict.
 lookalikes: |
@@ -90,4 +90,7 @@ steps:
 report: |
   fault_type: compound. Copy the VERDICT line. Fix: Fix both: raise or remove the CPU quota on the service, and make the client reuse its connections (keep-alive, a pool).
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 9 of 15**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 0 other runs fired; healthy twins quiet. See the limit in RESULTS.md.'
+- The bars and every later change are in the tool's header, with the reason.

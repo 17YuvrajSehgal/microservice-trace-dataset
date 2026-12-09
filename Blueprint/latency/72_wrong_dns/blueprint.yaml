@@ -9,7 +9,7 @@ confirms: 'A dependency''s name resolves to a wrong address (a stale or wrong DN
 evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: Calls to one dependency hang for seconds and then fail, though the dependency is up.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 background: |
   `conn_fail.py` (the same tool as blueprint 71) groups each process's connects by destination. A wrong name shows up as the same port at a NEW address: none of those connects succeed, some fail as unreachable or time out after seconds, and the process's own reads and writes collapse because nothing comes back.
 lookalikes: |
@@ -90,4 +90,7 @@ steps:
 report: |
   fault_type: wrong_dns. Copy the VERDICT line. Fix: Correct the name's record (DNS or hosts file), make the clients resolve again, and find what changed the record.
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 15 of 15**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 0 other runs fired; healthy twins quiet. See the limit in RESULTS.md.'
+- The bars and every later change are in the tool's header, with the reason.

@@ -10,7 +10,7 @@
 
 **When to use this.** Writers that sync to disk slow down together, requests that write wait longer, and the disk does fewer operations a second.
 
-**Status.** PENDING SWEEP
+**Status.** Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (4 other runs fired). Not run by an agent yet.
 
 ## Part 1. Background
 
@@ -80,4 +80,7 @@ fault_type: slow_device. Copy the VERDICT line. Fix: Find what slowed the device
 
 ## Part 4. Measured, and limits
 
-- PENDING SWEEP
+- Per-run lines: `RESULTS.md` next to this file.
+- **Own runs: 15 of 15**; healthy twins quiet; reversed quiet.
+- **On all 1079 runs:** 4 other runs fired; healthy twins quiet. See the limit in RESULTS.md.
+- The bars and every later change are in the tool's header, with the reason.

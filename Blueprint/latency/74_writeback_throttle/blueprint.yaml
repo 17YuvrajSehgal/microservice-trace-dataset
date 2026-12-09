@@ -10,7 +10,7 @@ evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: A process that writes a lot without syncing slows down, its writes take far longer, and the device is not the
   bottleneck.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 background: |
   `dirty_throttle.py` counts, per process that wrote in the baseline, how often the kernel made it wait at the dirty limit (the kernel names that writer each time), and its write calls' average time, now and before. A writer always at the limit is not a change; one that never was and now often is, is.
 lookalikes: |
@@ -91,4 +91,7 @@ steps:
 report: |
   fault_type: writeback_throttle. Copy the VERDICT line. Fix: Restore sensible dirty limits (vm.dirty_ratio / dirty_bytes and their background values); pace or batch the writer, or give it its own device.
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 15 of 15**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 0 other runs fired; healthy twins quiet.'
+- The bars and every later change are in the tool's header, with the reason.

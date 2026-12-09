@@ -10,7 +10,7 @@ evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: Writers that sync to disk slow down together, requests that write wait longer, and the disk does fewer operations
   a second.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (4 other runs fired). Not run by an agent yet.
 background: |
   `blk_wait.py` takes each process that synced to disk in the baseline and compares its average sync time now and before. If the syncs are several times slower, it asks where the time went: it times every I/O through the device stack (queued on a stacked device until passed down, and issued to the device until done). A slow device shows up there, in the stack, for every I/O - not only this writer's.
 lookalikes: |
@@ -91,4 +91,7 @@ steps:
 report: |
   fault_type: slow_device. Copy the VERDICT line. Fix: Find what slowed the device or its stack (a failing disk, a degraded RAID, a slow network volume, a delay layer) and fix or replace it; move latency-critical writers to another device.
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 15 of 15**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 4 other runs fired; healthy twins quiet. See the limit in RESULTS.md.'
+- The bars and every later change are in the tool's header, with the reason.

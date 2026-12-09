@@ -10,7 +10,7 @@
 
 **When to use this.** A security question, or a service doing more file I/O than usual without a reason.
 
-**Status.** PENDING SWEEP
+**Status.** Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (43 other runs fired). Not run by an agent yet.
 
 ## Part 1. Background
 
@@ -21,6 +21,7 @@ Problems that look similar:
 - A new program started (blueprint 42): a new process, not a known one reading new files.
 - Data sent out over the network (blueprint 19).
 - Monitoring agents that walk the system now and then: mostly pseudo-files, or files they read every time.
+- A monitoring agent's scheduled walk: it reads a large set of files once, on a schedule. Cut the same-length window earlier (a minute or two before) and run the tool again: a monitor walks the same set again, a scan of new files does not.
 
 ## Part 2. What you need
 
@@ -80,4 +81,7 @@ fault_type: file_scan. Copy the VERDICT line. Fix: Find why the service reads fi
 
 ## Part 4. Measured, and limits
 
-- PENDING SWEEP
+- Per-run lines: `RESULTS.md` next to this file.
+- **Own runs: 15 of 15**; healthy twins quiet; reversed quiet.
+- **On all 1079 runs:** 43 other runs fired; healthy twins quiet. See the limit in RESULTS.md.
+- The bars and every later change are in the tool's header, with the reason.

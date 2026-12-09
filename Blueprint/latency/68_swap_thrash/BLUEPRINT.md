@@ -10,7 +10,7 @@
 
 **When to use this.** A process slows down sharply, the swap device is busy in both directions, and the process spends its time faulting.
 
-**Status.** PENDING SWEEP
+**Status.** Calibrated on its own v4 runs (3 of 3 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 
 ## Part 1. Background
 
@@ -80,4 +80,7 @@ fault_type: swap_thrash. Copy the VERDICT line. Fix: Raise the process's memory 
 
 ## Part 4. Measured, and limits
 
-- PENDING SWEEP
+- Per-run lines: `RESULTS.md` next to this file.
+- **Own runs: 3 of 3**; healthy twins quiet; reversed quiet.
+- **On all 1079 runs:** 0 other runs fired; healthy twins quiet. See the limit in RESULTS.md.
+- The bars and every later change are in the tool's header, with the reason.

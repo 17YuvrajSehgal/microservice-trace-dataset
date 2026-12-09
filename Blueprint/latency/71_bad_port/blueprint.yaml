@@ -10,7 +10,7 @@ evidence: An LTTng kernel trace only
 not_used: Logs, metrics, spans, source code
 when_to_use: Calls fail from the first request after a restart or a configuration change, with connection errors, while the
   dependency itself looks healthy.
-status: PENDING SWEEP
+status: Calibrated on its own v4 runs (15 of 15 found, healthy twins quiet) and swept on all 1079 runs (0 other runs fired). Not run by an agent yet.
 background: |
   `conn_fail.py` groups each process's connects by destination and compares with the baseline. Refused connects at a destination the process did not use before mean it is pointed at the wrong place. A non-blocking connect hides the refusal (it returns 'in progress' either way), so the tool also counts a destination tried many times a second with none succeeding and, on this host, almost none accepted. Refused where it connected before is a different fault: the far side went away.
 lookalikes: |
@@ -91,4 +91,7 @@ steps:
 report: |
   fault_type: bad_port. Copy the VERDICT line. Fix: Fix the client's configuration (the dependency's address and port) and restart it; check what changed it.
 measured:
-- PENDING SWEEP
+- 'Per-run lines: `RESULTS.md` next to this file.'
+- '**Own runs: 15 of 15**; healthy twins quiet; reversed quiet.'
+- '**On all 1079 runs:** 0 other runs fired; healthy twins quiet.'
+- The bars and every later change are in the tool's header, with the reason.
