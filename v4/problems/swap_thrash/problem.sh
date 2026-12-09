@@ -7,7 +7,7 @@
 # Not mem_cap (page cache: FILE pages reclaimed and the file read again): here ANONYMOUS heap pages are written
 # to swap and read back through page faults; the program reads no file at all.
 CAND="B2 (swap thrash, v4 controlled tier)"
-MECH="gc_pause program without its fault (64 MB/s of garbage) in its own cgroup, 4 GB swap on; with the fault memory.high 96M"
+MECH="gc_pause program without its fault (64 MB/s of garbage), started in its own cgroup, 4 GB swap on; with the fault memory.high below its active memory (Java 32M, Go 96M, Node 48M)"
 REMEDIATION="raise the memory limit above the working set, or shrink the heap; swap only hides a limit that is too small"
 LANGS="java go node"
 PROGRAM=gc_pause
@@ -30,6 +30,15 @@ setup_run() {
 # no swap used, unconfirmed).
 PROG_CGROUP=$CG
 post_start() { echo max | sudo tee $CG/memory.high > /dev/null; }
-inject_fault() { echo 96M | sudo tee $CG/memory.high > /dev/null; echo "[v4] memory.high 96M, swap $(swapon --show=SIZE,USED --noheadings)"; }
+# The limit must sit BELOW the memory the program actively uses, or the kernel only pushes out pages nobody needs
+# (swap-out, no thrash). CALIBRATED IN THE PILOT (09-12-2026), before collection: Java at 96M swapped 169 MB out and
+# settled at 62 MB in use, reading nothing back (unconfirmed) -> 32M; Go at 96M was held at the limit and read back
+# 0.93 MB/s, about 1M swap-ins in 90 s (confirmed) -> 96M; Node first tried at 48M.
+MEMHIGH_java=32M; MEMHIGH_go=96M; MEMHIGH_node=48M
+inject_fault() {
+    local mh; eval "mh=\${MEMHIGH_$LANG_:-96M}"
+    echo "$mh" | sudo tee $CG/memory.high > /dev/null
+    echo "[v4] memory.high $mh, swap $(swapon --show=SIZE,USED --noheadings)"
+}
 cleanup_fault() { echo max | sudo tee $CG/memory.high > /dev/null; return 0; }
 teardown_run() { sudo swapoff $SWAP 2>/dev/null; return 0; }     # swap only during this problem's runs
