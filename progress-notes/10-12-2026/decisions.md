@@ -18,3 +18,8 @@
 - 10 new problems in problems.csv; none merged into an existing one. compound sits in H_kernel_host by its id.
 - Gap found: the VM's SHA256SUMS lists do NOT cover kernel/ (16 lines, all small files). The kernel channels were
   still verified by gzip's CRC on unpacking and by gzip -t on the archives. Worth adding kernel/ to the runner's list.
+
+## v3 kernel traces unpacked in dataset/runs (user request)
+- 137 v3 runs were still gzipped (32 already unpacked for the agent tests): 435 GB -> ~3 TB, x6.8, 16 min on the
+  login node (pilot 7 s per run; a SLURM job would bill a whole 192-core node for ~20 min of I/O). 0 failures.
+- Every run in dataset/runs is now unpacked; the .tar.gz archives keep the packed form. Scratch 22/25 TiB.

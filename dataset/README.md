@@ -28,10 +28,9 @@ On Trillium the root is `/scratch/yuvraj17/stratatrace/dataset`. The catalog in 
 
 ## Kernel trace form
 
-v2 and v4 runs hold their kernel traces **unpacked** (babeltrace reads them directly; v4 unpacked
-30-11-2026, 548 GB). v3 runs are still **gzipped** (`channel*.gz`, about 0.8 TB; about 5 TB
-unpacked): copy a run's `kernel/` to a work folder and `gzip -d` it before slicing. The
-`.tar.gz` archives keep the gzipped form for all three.
+Every run in `runs/` holds its kernel trace **unpacked** (babeltrace reads it directly): v4 since
+30-11-2026, v3 since 10-12-2026 (137 runs, 435 GB packed -> ~3 TB). The `.tar.gz` archives keep the gzipped form
+(`dataset/archives/` v2, `v3/sockshop/`, `v4/controlled/`), so every run exists in both forms.
 
 ## Names
 
