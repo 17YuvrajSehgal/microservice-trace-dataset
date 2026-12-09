@@ -320,6 +320,9 @@ FAULT_TYPES = [
     "gc_pause", "db_deadlock", "slow_consumer",
     # Added 01-12-2026: every catalog problem name and every outcome-level fault_type in the yamls.
     "anomaly_cpu", "anomaly_mem", "anomaly_net", "code_event_loop_block", "code_lock_across_io", "code_serial_awaits", "mem_cap", "slow_db",
+    # Added 10-12-2026: v4 batches 3-4, blueprints 65-74.
+    "slow_device", "io_cap", "page_cache_stolen", "swap_thrash", "compound", "file_scan", "bad_port", "wrong_dns",
+    "inode_full", "writeback_throttle",
 ]
 
 FAULT_VOCAB = (
@@ -442,6 +445,16 @@ FAULT_VOCAB = (
     "- gc_pause: a garbage-collected program that spends much more time collecting (GC pressure) (blueprint 62).\n"
     "- db_deadlock: database clients whose waits end at whole multiples of one timeout (database deadlock) (blueprint 63).\n"
     "- slow_consumer: a consumer that has fallen behind its producer (slow consumer) (blueprint 64).\n"
+    "- slow_device: the device under a writer takes longer for every I/O; its syncs slow by the same amount (blueprint 65).\n"
+    "- io_cap: an I/O limit on one writer's cgroup holds its I/O back before the device; the device stays fast (blueprint 66).\n"
+    "- page_cache_stolen: a neighbour in the same memory group pushes a service's cached files out; it reads them from disk again (blueprint 67).\n"
+    "- swap_thrash: a process's own memory is swapped out and read back again and again (blueprint 68).\n"
+    "- compound: two faults at once - a CPU cap on a service AND a new connection for every call (blueprint 69).\n"
+    "- file_scan: a known process starts reading many files it never read before (unusual file access) (blueprint 70).\n"
+    "- bad_port: a client pointed at a port where nothing listens; its connects are refused while the dependency is fine (blueprint 71).\n"
+    "- wrong_dns: a dependency's name resolves to a wrong address; connects to it hang and fail (blueprint 72).\n"
+    "- inode_full: a file system out of inodes while space is free; new files fail, writes go on (blueprint 73).\n"
+    "- writeback_throttle: the host's dirty-page limit is too low; a writer waits inside write() at the limit (blueprint 74).\n"
     "- anomaly_cpu: host-wide CPU stress from an extra workload: every core busy, many services wait (same family as cpu_saturation).\n"
     "- anomaly_mem: host-wide memory stress: one large consumer, host reclaim, many services slow (same family as memory_pressure).\n"
     "- anomaly_net: host-wide network degradation: many unrelated senders drop or delay packets, not one service's path (same family as network_latency).\n"

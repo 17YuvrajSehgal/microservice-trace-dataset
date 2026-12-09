@@ -57,6 +57,10 @@ V4_NAMES = [
 V4_ROLE_WORDS = ["high", "low"]            # priority-inversion thread names; masked only as names
 _V4_WORD = re.compile(r"(?<![\w.-])(" + "|".join(re.escape(n) for n in sorted(V4_NAMES, key=len, reverse=True))
                       + r")(?![\w.-])")
+# v4 injector helper files (10-12-2026): their names state the fault (v4_inode_filler.pid, v4_dirty_saved, 
+# v4_portscan.pid ...) and a traced shell opens them, so they reach the agent through openat. Each becomes an
+# alias of the same "container-xxxxxx" kind; the mount points of the small test file systems too.
+_V4_PATH = re.compile(r"/dev/shm/v4_[\w.]+|/mnt/v4[a-z]+|/var/tmp/v4[\w.]*")
 _V4_FIELD = re.compile(r'\b((?:prev_|next_|parent_|child_)?comm|procname) = "(' + "|".join(V4_ROLE_WORDS) + r')"')
 _NAME_KEYS = {"procname", "comm", "prev_comm", "next_comm", "name", "process", "thread", "thread_name"}
 
@@ -115,6 +119,7 @@ class Guard:
             return self._alias(s)
         if s in V4_ROLE_WORDS and key.lower() in _NAME_KEYS:
             return self._alias(s)
+        s = _V4_PATH.sub(lambda m: self._alias(m.group(0)), s)
         s = _V4_WORD.sub(lambda m: self._alias(m.group(1)), s)
         s = _V4_FIELD.sub(lambda m: '%s = "%s"' % (m.group(1), self._alias(m.group(2))), s)
         return _KNOWN_SUB.sub(lambda m: self._alias(m.group(0).lower()), s)
