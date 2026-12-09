@@ -21,6 +21,12 @@
 #    again at once (hundreds a second here); one that nobody answers waits seconds for a timeout. So WRONG PORT
 #    is now "a destination not used before, nothing ever succeeds there, and it is either refused or tried
 #    MIN_RATE+ times a second". The bars of the first version are unchanged.
+#  - Second test: that rule also fired on compound (conn_churn: a new connection per request, which DOES work;
+#    a working non-blocking connect returns -115 too) - 12 false alarms, Go/Java/Node/Python. The process's
+#    own I/O cannot tell them apart (compound's CPU cap cuts it 4-16x as well). What can: a connection that
+#    works is accepted by someone. For a destination on this host (127.x, ::1) the fast-retry rule now also
+#    needs the host's accepts in the slice to be under ACCEPT_FRAC of the tries; for a remote destination
+#    only an outright refusal (-111) counts.
 #
 # Usage:
 #   python3 conn_fail.py <baseline_slice.txt> <fault_slice.txt> <slice_seconds>
@@ -35,6 +41,7 @@ MIN_REFUSED = 20     # refused connects to one new destination in the slice (one
 MIN_TRIES = 5        # connects to one new address, none of them succeeding
 IO_DROP = 5          # ... and the process's reads and writes fell to a fifth or less
 MIN_RATE = 10        # tries a second at one new destination, none succeeding: refused at once (see above)
+ACCEPT_FRAC = 0.1    # ... and, for a destination on this host, accepted fewer than this share of the tries
 # Bars set 09-12-2026 from the mechanism, before any labelled run was tested. C run 1 of each was looked at only
 # to see the calls: bad_port 8000 refused at 127.0.0.1 on the next port (no connects before: the client keeps
 # its connections open); wrong_dns 8000 connects to 127.0.0.1 before, 44 to a new address on the same port during.
@@ -70,6 +77,7 @@ def read(lines):
     res = defaultdict(Counter)            # (pid, (addr, port)) -> Counter(ret)
     slow = Counter()                      # (pid, dest) -> connects that took 1 s or more
     io, names, alive, pend = Counter(), {}, set(), {}
+    accepts = 0
     last, day = 0.0, 0.0
     for line in lines:
         m = LINE.match(line)
@@ -93,7 +101,10 @@ def read(lines):
                 slow[(pid, d)] += 1
         elif ev.startswith("syscall_exit_") and ev[13:] in IO:
             io[pid] += 1
-    return {"res": res, "slow": slow, "io": io, "names": names, "alive": alive}
+        elif ev in ("syscall_exit_accept", "syscall_exit_accept4"):
+            r = RET.search(line)
+            accepts += bool(r and int(r.group(1)) >= 0)
+    return {"res": res, "slow": slow, "io": io, "names": names, "alive": alive, "accepts": accepts}
 
 
 def report(b, f, secs):
@@ -114,10 +125,12 @@ def report(b, f, secs):
         found.append((pid, d, n, ok, ref, dead, was))
     verdict = None
     for pid, d, n, ok, ref, dead, was in found:          # WRONG PORT: refused at a destination not used before
-        if was == "new" and ok == 0 and b["res"][(pid, d)]["-111"] == 0 and (ref >= MIN_REFUSED or n >= MIN_RATE * secs):
+        local = d[0].startswith("127.") or d[0] == "0:0:0:0:0:0:0:1"
+        unaccepted = local and f["accepts"] < ACCEPT_FRAC * n
+        if was == "new" and ok == 0 and b["res"][(pid, d)]["-111"] == 0 and                 (ref >= MIN_REFUSED or (n >= MIN_RATE * secs and unaccepted)):
             verdict = (f"A CLIENT CONNECTS TO A WRONG PORT: {b['names'].get(pid, pid)} (pid {pid}) tried {d[0]}:{d[1]} "
-                       f"{n} times in {secs:g} s ({ref} refused at once, none succeeded), a destination it did not use "
-                       f"before: nothing listens there")
+                       f"{n} times in {secs:g} s ({ref} refused at once, none succeeded, {f['accepts']} connections "
+                       f"accepted on this host), a destination it did not use before: nothing listens there")
             break
     if not verdict:
         for pid, d, n, ok, ref, dead, was in found:      # WRONG ADDRESS: new address, known port, nothing answers
@@ -159,6 +172,7 @@ def selftest():
     for fault, want in ((con((127, 0, 0, 1), 9101, -111) * 30, "WRONG PORT"), (v6(9101, -115) * 300, "WRONG PORT"),
                         (con((10, 250, 0, 99), 9100, -115) * 10 + rd * 5, "WRONG ADDRESS"),
                         (con((127, 0, 0, 1), 9100, -111) * 30, "dependency outage"),
+                        ([x for _ in range(300) for x in v6(9101, -115) + [ev("syscall_exit_accept", "ret = 9")]], "NO WRONG"),
                         (con((10, 250, 0, 99), 9100, -115) * 10 + rd * 400, "NO WRONG")):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
