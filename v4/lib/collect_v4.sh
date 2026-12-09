@@ -74,18 +74,43 @@ sudo lttng start > /dev/null
 TRACE_START=$(utc); clocks > "$OUT/meta/clocks_start.txt"
 log "tracing from $TRACE_START ($MODE)"
 
+# INJECTION EVIDENCE (08-12-2026): meta/injection.txt holds what the injector printed and the injector's own state
+# before the fault, 30 s into it and after cleanup - the flag word, the program cgroup's limits and counters, the
+# shared memory group, swap, the device-mapper table - so a run whose limit never applied shows it. Healthy runs get
+# the same snapshots (nothing applied). A problem may add fault_state() for anything special.
+INJ="$OUT/meta/injection.txt"
+v4_state() {
+    echo "== $1 at $(utc)"
+    echo "flag: $(cat "$V4_FLAG" 2>/dev/null || echo none)"
+    for cg in /sys/fs/cgroup/v4prog /sys/fs/cgroup/v4pod /sys/fs/cgroup/v4pod/prog /sys/fs/cgroup/v4pod/nb; do
+        [[ -d $cg ]] || continue
+        echo "-- $cg procs=$(wc -l < $cg/cgroup.procs 2>/dev/null)"
+        for f in cpu.max cpu.stat memory.max memory.high memory.current memory.events memory.swap.current io.max io.stat; do
+            [[ -r $cg/$f ]] && echo "$f: $(tr '\n' ' ' < $cg/$f)"
+        done
+    done
+    echo "swap: $(swapon --show=NAME,SIZE,USED --noheadings 2>/dev/null | tr '\n' ' ')"
+    sudo dmsetup table 2>/dev/null | sed 's/^/dm: /'
+    declare -F fault_state > /dev/null && fault_state "$PID"
+}
 sleep "$BASELINE_S"
+v4_state "before the fault" >> "$INJ" 2>&1
 FAULT_START=$(utc)
 if [[ "$MODE" == fault ]]; then
-    if declare -F inject_fault > /dev/null; then inject_fault "$PID" "$OUT"; else echo "${FAULT_MODE:-on}" > "$V4_FLAG"; fi
+    echo "== inject at $FAULT_START" >> "$INJ"
+    if declare -F inject_fault > /dev/null; then inject_fault "$PID" "$OUT" >> "$INJ" 2>&1; else echo "${FAULT_MODE:-on}" > "$V4_FLAG"; fi
     log "fault ON at $FAULT_START"
 fi
-sleep "$FAULT_S"
+sleep 30
+v4_state "30 s into the fault window" >> "$INJ" 2>&1
+sleep $((FAULT_S - 30))
 FAULT_END=$(utc)
 if [[ "$MODE" == fault ]]; then
-    if declare -F cleanup_fault > /dev/null; then cleanup_fault "$PID" "$OUT"; else rm -f "$V4_FLAG"; fi
+    echo "== cleanup at $FAULT_END" >> "$INJ"
+    if declare -F cleanup_fault > /dev/null; then cleanup_fault "$PID" "$OUT" >> "$INJ" 2>&1; else rm -f "$V4_FLAG"; fi
     log "fault OFF at $FAULT_END"
 fi
+v4_state "after cleanup" >> "$INJ" 2>&1
 sleep "$RECOVERY_S"
 
 STOP=$(sudo lttng stop 2>&1); clocks > "$OUT/meta/clocks_end.txt"
@@ -93,6 +118,8 @@ sudo lttng destroy > /dev/null 2>&1 || true
 TRACE_END=$(utc)
 LOSS=$(echo "$STOP" | grep -oiE '[0-9]+ events? (were|was) discarded|[0-9]+ packets? (were|was) lost' | tr '\n' ';')
 echo "$STOP" > "$OUT/meta/lttng_stop.txt"
+# what the trace RECORDED per group of the shared profile, and any loss (08-12-2026); after tracing, so no noise
+python3 "$V4/../microservice-lttng-data-collection-scripts/check_profile.py" "$(dirname "$(find "$OUT/kernel" -name metadata | head -1)")" --seconds 30 > "$OUT/meta/check_profile.txt" 2>&1 || true
 
 kill "$SAMPLER" 2>/dev/null
 kill -TERM -- "-$PID" 2>/dev/null; kill -TERM "$PID" 2>/dev/null; sleep 2
@@ -116,7 +143,7 @@ json.dump({"fault": {"family": "$FAM", "name": "$PROBLEM", "language": "$LANG_",
            "remediation": {"action": """$REMEDIATION"""}, "trace": {"start_utc": "$TRACE_START", "end_utc": "$TRACE_END"},
            "event_loss": "${LOSS:-none}"}, open(sys.argv[1], "w"), indent=2)
 PY
-python3 "$V4/lib/verify_v4.py" "$OUT" "$KPI" "$KPI_DIR" "$KPI_FACTOR" "${KPI_STAT:-median}" > "$OUT/verification.json"
+python3 "$V4/lib/verify_v4.py" "$OUT" "$KPI" "$KPI_DIR" "$KPI_FACTOR" "${KPI_STAT:-median}" --plot "$OUT/verification.png" > "$OUT/verification.json"
 VERDICT=$(python3 -c "import json; print(json.load(open('$OUT/verification.json'))['verdict'])")
 sudo chown -R "$USER" "$OUT"
 find "$OUT/kernel" -type f ! -name metadata ! -path '*/index/*' -size +1M -print0 | xargs -0 -r pigz -p 6
