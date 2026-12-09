@@ -23,3 +23,20 @@
 - 137 v3 runs were still gzipped (32 already unpacked for the agent tests): 435 GB -> ~3 TB, x6.8, 16 min on the
   login node (pilot 7 s per run; a SLURM job would bill a whole 192-core node for ~20 min of I/O). 0 failures.
 - Every run in dataset/runs is now unpacked; the .tar.gz archives keep the packed form. Scratch 22/25 TiB.
+
+## Blueprints 65-74 started (10 new problems)
+- Numbers: 65 slow_device, 66 io_cap, 67 page_cache_stolen, 68 swap_thrash, 69 compound, 70 file_scan, 71 bad_port,
+  72 wrong_dns, 73 inode_full, 74 writeback_throttle.
+- First look (one C fault run each, 20 s before vs during) gave each fault's signal; bars set from the mechanism
+  before testing. All 184 new runs cut once (bp65_74_cut.sbatch, 1 node, 1 min 15 s; 71 GB of slices).
+- Data caveat: the injection snapshot (sudo, df, dmsetup, swapon, ip, tr) runs at injection+30 s = the start of the
+  standard suspect slice, and in healthy runs too. Tools only consider processes alive in the baseline.
+- Tool results on the 184 new runs (own fault runs found; healthy, reversed and other new runs that fired):
+  | 74 dirty_throttle | 15/15 | 0 | 68 swap_rate | 3/3 (Go only) | 0 | 73 create_fail | 15/15 | 0 |
+  | 71 conn_fail (wrong port) | 15/15 | 0 | 72 conn_fail (wrong address) | 15/15 | 0 |
+- conn_fail changed twice after testing (in its header): IPv6-mapped addresses (Java) were read wrongly; non-blocking
+  connects hide refusals (-115), so WRONG PORT uses the try rate - which then fired on compound (12), fixed by
+  requiring that the host accepted under 10% of the tries for a local destination. A remote destination needs -111.
+- Left: 65/66 (blk_wait: device time vs held before the device), 67 (test blueprint 4's mem_pressure first),
+  69 (cap_check + conn_rate together), 70 (new_paths), then the sweep of all 1079 runs, then yaml/BLUEPRINT/RESULTS
+  and a protocol section 9 entry (v1.2).
