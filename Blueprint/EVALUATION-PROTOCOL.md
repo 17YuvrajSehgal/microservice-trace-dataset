@@ -40,6 +40,7 @@ kind named:
 | blueprints 33-56 on the v4 runs (built and frozen before v4 existed, not changed for it) | out-of-sample | the closest thing to a held-out result we have today |
 | blueprints 1-24 on Train Ticket where the rule history shows Sock Shop only | out-of-application | as `EVALUATION-PLAN.md` section 5 level 1 |
 | `fault_catalog.md` predictions against outcomes | pre-registered | written before collection; wrong ones are kept and reported |
+| blueprints 65-74 on the v4 batch-3/4 runs | in-sample | the tools were built and fixed on these runs (section 9, v1.2) |
 
 Each bar's history (set before data / changed after a test / set from the sweep) is in its tool's header.
 
@@ -109,3 +110,26 @@ is expected and is reported, not explained away. Test numbers are never mixed in
   that starts 30 s after" the suspect time, but their RESULTS.md measured the first 20 s and records the +30 s
   slice as quiet (between two crashes). The 1-32 sweep pilot missed disk_full for this reason. The yaml now says
   to start AT the suspect time; the sweep cuts that slice for them. The tool and its bars are unchanged.
+- **10-12-2026, blueprints v1.2** (tag `blueprints-v1.2`, manifest `Blueprint/FROZEN-v1.2.sha256`, 827 files,
+  sha256 of the committed content so it is the same on every checkout). Everything that differs from v1.1:
+  - **Ten new blueprints, 65-74** (v4 batches 3-4): 65 slow_device and 66 io_cap (`blk_wait.py`), 67
+    page_cache_stolen (`cache_steal.py`), 68 swap_thrash (`swap_rate.py`), 69 compound (`compound_check.py`:
+    blueprint 1's `cap_check.py` and 45's `conn_rate.py`, unchanged, both must fire), 70 file_scan (`new_paths.py`),
+    71 bad_port and 72 wrong_dns (`conn_fail.py`), 73 inode_full (`create_fail.py`), 74 writeback_throttle
+    (`dirty_throttle.py`). **All their numbers are in-sample**: the tools were built on the batch-3/4 runs, bars
+    set from the mechanism before the first test, then changed after the first test and after the 1079-run sweep
+    (each change and its reason in the tool's header). Results: own runs 15/15 for eight, 3/3 swap_thrash (Go only),
+    9/15 compound; other runs firing in the 1079-run sweep: 0 for six, 4 (65), 9 (66), 43 (70) - see each
+    RESULTS.md. Not run by an agent yet.
+  - **Agent:** 96 fault types (the ten new ones, with definitions); `leakguard.py` also masks the v4 injectors'
+    helper paths (`/dev/shm/v4_*`, `/mnt/v4*`, `/var/tmp/v4*`) - their names state the fault and reached the agent
+    through `openat`; this also closes it for the batch-1/2 problems. Since v1.1 (02-12): the judgement prompt
+    (`_JUDGEMENT`, weigh explanations instead of "the blueprint's fault or normal") and the run/trace/work/tools
+    folders hidden in tool output.
+  - **Since v1.1 from the 1-32 sweep (01-12, in-sample, in the headers):** bars of 1 (`cap_check.py`) and 3
+    (`dep_lag.py`) set from the sweep; 4 `mem_pressure.py` no longer overwrites a known pid_ns with 0; 14's lockup
+    rule is a NOTE, not a verdict; 15 `ns_silence.py` minimum rate 20 -> 100 events/s. The scorer judges catalog runs
+    from the catalog and code_* problems without a source location score n/a. Catalog: 1079 runs, 79 problems.
+  - **What the batch-3/4 runs are:** development data for 65-74. For blueprints 1-64 they are new runs collected
+    after `blueprints-v1.0`, but they were not registered in section 8 before collection, so they are NOT the
+    held-out test set; a result of 1-64 on them may be reported only as out-of-sample, not as the test.

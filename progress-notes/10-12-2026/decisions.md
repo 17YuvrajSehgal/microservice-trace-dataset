@@ -40,3 +40,18 @@
 - Left: 65/66 (blk_wait: device time vs held before the device), 67 (test blueprint 4's mem_pressure first),
   69 (cap_check + conn_rate together), 70 (new_paths), then the sweep of all 1079 runs, then yaml/BLUEPRINT/RESULTS
   and a protocol section 9 entry (v1.2).
+
+## Blueprints 65-74 finished; blueprints v1.2
+- 1079-run sweep twice (30 min each, 1 node). First sweep's false alarms fixed at the mechanism, in-sample, in the
+  headers: blk_wait counts blocked time only (rt_hog/CPU caps), new_paths ignores pseudo-files under any mount prefix
+  (cadvisor's /rootfs/proc), conn_fail takes failed/hung connects as evidence alone. No bar changed.
+- Final: own 15/15 for 65, 66, 67, 70, 71, 72, 73, 74; 68 3/3 (Go); 69 9/15. Other runs firing (of 1059): 0 for
+  67, 68, 69, 71, 72, 73, 74; 65: 4 (Train Ticket's cloud disk really slower), 66: 9 (5 rt_hog: CPU starvation one
+  step away), 70: 43 (a container monitor's scheduled walk). Stopped tuning there: more would fit these runs.
+  The 66 and 70 limits are lookalikes in the blueprint text (mechanism only, no names, no numbers).
+- 69: one cause hides the other - the CPU cap slows Java/Python churn below blueprint 45's bar. Kept 45's bar.
+- Leak found and closed: injector helper paths (/dev/shm/v4_*) name the fault and reach the agent via openat;
+  leakguard masks them (also for batches 1-2).
+- v1.2 tagged: protocol section 9 lists everything since v1.1; batch-3/4 runs are development data for 65-74 and
+  NOT the held-out set for 1-64 (not registered in section 8 before collection).
+- Next: rca-studio re-sync (vendored blueprints), an agent pilot on 65-74 when the user approves the API spend.
