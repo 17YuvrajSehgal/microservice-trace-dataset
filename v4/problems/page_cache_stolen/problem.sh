@@ -15,6 +15,11 @@ SHORT=svc
 PROGRAM=svc
 export V4_READ_FILE=/var/tmp/v4mem.bin
 KPI=m:read_mb_per_s; KPI_DIR=up; KPI_FACTOR=10
+# CHANGED IN BATCH 3 (09-12-2026): the shared limit is sized per language. With 800M for all, Java's own memory
+# (rss ~428 MB) plus the 512 MB file did not fit: its cache was already being reclaimed BEFORE the fault (2 MB/s
+# from disk, Go 0), so run 1 was unconfirmed (2.2 -> 18.9). Java gets room for its heap; the neighbour's 3 GB loop
+# still overfills either limit.
+PODMAX_java=1300M
 POD=/sys/fs/cgroup/v4pod
 BIG=/var/tmp/v4big.bin
 NB=/dev/shm/v4_neighbour.pid
@@ -22,7 +27,7 @@ setup_run() {
     [[ -s $V4_READ_FILE && -s $BIG ]] || { echo "[v4] $V4_READ_FILE or $BIG missing: run setup_vm.sh"; exit 1; }
     sudo mkdir -p $POD && echo "+memory" | sudo tee $POD/cgroup.subtree_control > /dev/null
     sudo mkdir -p $POD/prog $POD/nb
-    echo 800M | sudo tee $POD/memory.max > /dev/null
+    local mx; eval "mx=\${PODMAX_$LANG_:-800M}"; echo $mx | sudo tee $POD/memory.max > /dev/null
     sync; echo 1 | sudo tee /proc/sys/vm/drop_caches > /dev/null     # the same cold start in fault and healthy runs
 }
 post_start() {
