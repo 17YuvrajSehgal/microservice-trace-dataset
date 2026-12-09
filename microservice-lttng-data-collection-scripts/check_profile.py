@@ -46,6 +46,10 @@ def main():
     ap.add_argument("--seconds", type=float, default=0)
     a = ap.parse_args()
     grp = groups()
+    files = [f for _, _, fs in os.walk(a.trace) for f in fs]
+    if any(f.endswith('.gz') for f in files) and not any(f.startswith('channel') and not f.endswith('.gz') for f in files):
+        print(f"trace {a.trace} is gzipped (a packaged run): unpack a copy first - babeltrace reads plain CTF only")
+        sys.exit(2)
     counts, other, first, last = Counter(), Counter(), None, None
     p = subprocess.Popen([a.bt, a.trace], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace")
     ev_re = re.compile(r"^\[(\d+):(\d+):(\d+)\.(\d+)\] \(\+[^)]*\) \S+ (\w+):")
