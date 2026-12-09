@@ -68,3 +68,13 @@ fd_exhaustion,H_kernel_host,,a service's descriptor limit reached (EMFILE),v2:fd
 pid_limit,H_kernel_host,H2,pids.max reached on one container (clone EAGAIN),v3:pid_limit,
 fork_storm,H_kernel_host,,rapid bounded process creation in a co-located container,v2:fork_storm,
 code_zombie_procs,H_kernel_host,H3,children that exit and are never reaped,v3:code_zombie_procs;v4:zombie_procs,
+slow_device,C_disk_fs,C5,the block device under a writer delays every I/O (device-mapper delay),v4:slow_device,
+io_cap,C_disk_fs,C4,an I/O limit (cgroup io.max) on one writer's cgroup,v4:io_cap,
+inode_full,C_disk_fs,C2,a file system runs out of inodes while space is still free; new files fail,v4:inode_full,
+writeback_throttle,C_disk_fs,C7,host dirty-page limits too low; a buffered writer waits in balance_dirty_pages,v4:writeback_throttle,
+page_cache_stolen,B_memory,B5,a neighbour in the same parent cgroup pushes the program's cached file out,v4:page_cache_stolen,
+swap_thrash,B_memory,B2,a memory limit with swap on; the program's live set is swapped in and out,v4:swap_thrash,
+wrong_dns,D_network,D10,a name resolves to an address where nothing answers; connects hang and fail,v4:wrong_dns,
+bad_port,E_dependency,E12,a client is configured with the wrong port of its dependency; connects are refused,v4:bad_port,
+file_scan,G_security,G6,a service opens and reads many files it never read before,v4:file_scan,
+compound,H_kernel_host,H6,two faults at once: a new connection per request and a CPU quota,v4:compound,compound: category from its candidate id (mixes D and A)

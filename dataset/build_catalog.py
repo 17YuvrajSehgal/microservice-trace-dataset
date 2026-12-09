@@ -27,6 +27,8 @@ RE_DATE = re.compile(r"20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 RE_LOSS = re.compile(r"(\d+) (?:events? (?:were|was) discarded|packets? (?:were|was) lost)", re.I)
 
 V4_BATCH1 = {"deadlock", "lock_contention", "priority_inversion", "cpu_starvation", "slow_consumer", "io_stall"}
+V4_LATER = {**dict.fromkeys(["slow_device", "io_cap", "page_cache_stolen", "swap_thrash", "compound"], "v4-batch3"),
+            **dict.fromkeys(["file_scan", "bad_port", "wrong_dns", "inode_full", "writeback_throttle"], "v4-batch4")}
 problems, cat = {}, {}
 for row in csv.DictReader(open(PROBLEMS)):
     cat[row["problem"]] = row["category"]
@@ -68,6 +70,8 @@ def event_loss(run):
 rows, unmapped = [], Counter()
 for ver, app, rel in TREES:
     base = os.path.join(ROOT, rel)
+    if not os.path.isdir(base):     # since 30-11 only new batches are staged in the old layout (add_runs.sh)
+        continue
     for fam in sorted(os.listdir(base)):
         fdir = os.path.join(base, fam)
         if fam.startswith("_") or fam == "prometheus" or "provenance" in fam or not os.path.isdir(fdir):
@@ -109,7 +113,7 @@ for ver, app, rel in TREES:
             elif ver == "v3":
                 campaign = "v3-sockshop"
             else:
-                campaign = "v4-batch1" if m["fam"] in V4_BATCH1 else "v4-batch2"
+                campaign = "v4-batch1" if m["fam"] in V4_BATCH1 else V4_LATER.get(m["fam"], "v4-batch2")
             sibs = [run + s for s in ("_load.csv", "_load.log", "_metrics") if os.path.exists(run + s)]
             size, nfiles = walk_size([run] + sibs)
             has = lambda d: os.path.isdir(os.path.join(run, d)) and bool(os.listdir(os.path.join(run, d)))
