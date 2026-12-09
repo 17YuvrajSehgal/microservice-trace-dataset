@@ -407,3 +407,22 @@ All in C, Go, Java, Python and Node unless the languages are named. "svc" is the
   - `v4_db_deadlock`: kernel-visible after all - the clients' waits end at 1, 2, 3 ... times the 1 s deadlock timeout.
   - `v4_slow_consumer`: kernel-visible as a stalled producer -> consumer hand-off in C, Java and Python; not in Go
     (goroutines) or Node (one thread), against "Node runs both on one thread" predicted.
+
+### 2026-12-08: v4 batch 3, 5 families, registered BEFORE the first collection run
+
+No program changes: the faults come from outside the programs (device-mapper, cgroup limits, swap, a neighbour
+process), on the io_stall writer, the shared svc, or the gc_pause program without its own fault. All recorded with
+the full kernel profile v5 (`kernel_profile.sh`: also reclaim, writeback, signals, timers, page faults). Each
+`problem.sh` names its nearest existing family and why it differs. The checks are written in each `problem.sh`.
+
+| family | mechanism | predicted best modality | predicted kernel signal | expected differences between languages |
+|---|---|---|---|---|
+| `v4_slow_device` (C5) | io_stall writer (4 KB + fsync every 5 ms); the dm map under /mnt/v4io delays every I/O by 20 ms | kernel, metrics | every block request on the dm device takes about 20 ms from issue to completion, with few requests in flight; the writer in D state inside fsync and write; no other process busy on the disk | Node blocks its event loop (synchronous calls); the others block one thread |
+| `v4_io_cap` (C4) | io_stall writer; io.max wiops=20 on its cgroup | kernel, metrics | the writer's fsync takes about 50 ms; its block requests leave at most 20 a second, but each one completes FAST once issued (the wait is before the device, not in it) - the difference from slow_device | as slow_device |
+| `v4_page_cache_stolen` (B5) | svc reads 64 KB at random in a cached 512 MB file; program and neighbour share an 800 MB parent limit; the neighbour reads a 3 GB file in a loop | kernel, metrics | a new process (cat) reading at high rate; memcg reclaim in the shared parent; the program's reads, which issued no block I/O before, now issue block reads; the program itself does nothing new | none (the fault is outside the program) |
+| `v4_swap_thrash` (B2, Java, Go, Node) | gc_pause program without its fault, own cgroup, 4 GB swap on; memory.high 96M | kernel, metrics | user page faults in the program up many times; block writes and reads on the swap file's device; memcg reclaim in the program's cgroup; program threads in D state on swap-in; no file reads | Java (256 MB heap, all committed) the strongest; Go grows its heap to GOMEMLIMIT before collecting, so it pages a lot too; Node the weakest (smaller resident heap) |
+| `v4_compound` (H6) | svc: a new connection per request (conn_churn) AND cpu.max 5 ms per 100 ms (cpu_cap), together | kernel | both signatures at once: one handshake and close per request, and the program waiting runnable in a 100 ms rhythm while CPUs are idle. A tool for either fault fires; an agent may name only one | as conn_churn and cpu_cap |
+
+Not in this batch, on purpose: C8 read errors (with a failing dm target, ext4 may remount read-only after one
+journal write error and stay broken; needs a trial first), D7 conntrack full (the limit is host-wide: new SSH
+connections would fail too; needs a design inside a network namespace).
