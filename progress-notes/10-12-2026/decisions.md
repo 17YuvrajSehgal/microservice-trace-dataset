@@ -11,3 +11,10 @@
   transfer/export_recipe.sh; /mnt/archive/runs symlinked to ~/archive/runs on the VMs). 12 archives, 41 GB, in
   /scratch/yuvraj17/stratatrace/v4/controlled/: run counts 84 and 100, every archive passes gzip -t.
 - Both VMs stopped; their disks still hold the runs until the extract into dataset/runs + checksums is verified.
+
+## Batches 3-4 added to dataset/runs (1079 runs, 79 problems)
+- dataset/add_v4_batch.sh: stage, checksum, catalog rows (build_catalog), un-gzip kernel channels, move. 184 runs,
+  0 checksum failures, 0 gz left; runs.py finds all 184. Provenance in dataset/provenance/v4-batch3|4.
+- 10 new problems in problems.csv; none merged into an existing one. compound sits in H_kernel_host by its id.
+- Gap found: the VM's SHA256SUMS lists do NOT cover kernel/ (16 lines, all small files). The kernel channels were
+  still verified by gzip's CRC on unpacking and by gzip -t on the archives. Worth adding kernel/ to the runner's list.

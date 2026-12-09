@@ -1,6 +1,6 @@
 # StrataTrace dataset
 
-895 runs of 69 performance and reliability problems, each traced in up to five modalities
+1079 runs of 79 performance and reliability problems, each traced in up to five modalities
 (kernel trace, user-space trace, spans, logs, metrics). Organised by **problem**, not by when
 it was collected.
 
@@ -8,9 +8,9 @@ it was collected.
 
 ```
 dataset/
-  catalog/problems.csv      one row per problem (69)
-  catalog/runs.csv          one row per run (895): where it is, how it was collected, its verdict
-  runs/<category>/<problem>/<environment>/<run_id>/     875 fault and healthy runs
+  catalog/problems.csv      one row per problem (79)
+  catalog/runs.csv          one row per run (1079): where it is, how it was collected, its verdict
+  runs/<category>/<problem>/<environment>/<run_id>/     1059 fault and healthy runs
   reference/<environment>/<run_id>/                     20 fault-free runs (v2 "normal")
   provenance/<campaign>/    batch manifests, collection logs, Prometheus TSDBs
   archives/                 the v2 release as .tar.gz (September 2026) and its old README
