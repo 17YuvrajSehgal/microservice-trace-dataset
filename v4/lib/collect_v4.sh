@@ -46,8 +46,16 @@ log "program: ${PIN:+taskset -c $PIN }$CMD"
 BUILD="$V4/build/${PROGRAM:-$PROBLEM}/$LANG_"     # several problems can share one program (PROGRAM=svc)
 export V4_CMD="${PIN:+taskset -c $PIN }$CMD"     # crash_loop restarts the program with this command
 cd "$BUILD" || { echo "not built: $BUILD"; exit 1; }
+# PROG_CGROUP (08-12-2026): start the program INSIDE that cgroup. cgroup v2 charges memory to the group a process
+# is in when it first touches it, and does not move the charge when the process moves later: a JVM moved into a
+# 96 MB group by post_start kept its 196 MB charged elsewhere and the limit did nothing (swap_thrash pilot).
+ENTER_CG=""
+if [[ -n "${PROG_CGROUP:-}" ]]; then
+    sudo mkdir -p "$PROG_CGROUP"
+    ENTER_CG="echo \$\$ | sudo tee $PROG_CGROUP/cgroup.procs > /dev/null; "
+fi
 # shellcheck disable=SC2086
-setsid bash -c "${ULIMIT_N:+ulimit -n $ULIMIT_N; }exec ${PIN:+taskset -c $PIN }$CMD" > >(python3 -u "$V4/lib/stamp.py" > "$OUT/logs/program.log") 2>&1 &
+setsid bash -c "${ENTER_CG}${ULIMIT_N:+ulimit -n $ULIMIT_N; }exec ${PIN:+taskset -c $PIN }$CMD" > >(python3 -u "$V4/lib/stamp.py" > "$OUT/logs/program.log") 2>&1 &
 PID=$!
 cd - > /dev/null
 sleep 2

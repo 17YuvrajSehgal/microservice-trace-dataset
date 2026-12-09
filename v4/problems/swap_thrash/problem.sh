@@ -19,11 +19,13 @@ SWAP=/var/lib/v4swap.img
 setup_run() {
     [[ -f $SWAP ]] || { echo "[v4] $SWAP missing: run setup_vm.sh"; exit 1; }
     swapon --show=NAME --noheadings | grep -qx $SWAP || sudo swapon $SWAP
+    sudo mkdir -p $CG && echo max | sudo tee $CG/memory.high > /dev/null     # no limit left over from an earlier run
 }
-post_start() {
-    sudo mkdir -p $CG && echo max | sudo tee $CG/memory.high > /dev/null
-    echo "$1" | sudo tee $CG/cgroup.procs > /dev/null
-}
+# The program STARTS inside its cgroup (PROG_CGROUP): memory touched before a move stays charged to the old group,
+# so a program moved in afterwards is not held by memory.high (pilot 08-12-2026: RSS 196 MB under a 96 MB limit,
+# no swap used, unconfirmed).
+PROG_CGROUP=$CG
+post_start() { echo max | sudo tee $CG/memory.high > /dev/null; }
 inject_fault() { echo 96M | sudo tee $CG/memory.high > /dev/null; echo "[v4] memory.high 96M, swap $(swapon --show=SIZE,USED --noheadings)"; }
 cleanup_fault() { echo max | sudo tee $CG/memory.high > /dev/null; return 0; }
 teardown_run() { sudo swapoff $SWAP 2>/dev/null; return 0; }     # swap only during this problem's runs
