@@ -9,7 +9,12 @@
 CAND="B2 (swap thrash, v4 controlled tier)"
 MECH="gc_pause program without its fault (64 MB/s of garbage), started in its own cgroup, 4 GB swap on; with the fault memory.high below its active memory (Java 16M, Go 96M, Node 32M)"
 REMEDIATION="raise the memory limit above the working set, or shrink the heap; swap only hides a limit that is too small"
-LANGS="java go node"
+# Go only (09-12-2026, after the pilot): without a live data set, the Java and Node programs actively use about 12
+# and 30 MB. Java at 96M/32M/16M settled UNDER each limit (62, 31, 12 MB in use), swapped 169-182 MB of unused heap
+# out and brought nothing back (0 major faults); Node at 48M/32M never reached its limit. Making them thrash would
+# need a live set (a program change, and a gc_pause fault in the baseline). Go at 96M: held at the limit, about
+# 1,500 major faults/s and ~1M swap-ins per 90 s in the kernel trace (kp_do_swap_page).
+LANGS="go"
 PROGRAM=gc_pause
 SHORT=gcpause
 export JAVA_OPTS="-Xms256m -Xmx256m" NODE_ARGS="--max-old-space-size=256" GOMEMLIMIT=200MiB GOGC=off

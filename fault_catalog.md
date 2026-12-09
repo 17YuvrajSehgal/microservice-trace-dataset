@@ -426,3 +426,14 @@ the full kernel profile v5 (`kernel_profile.sh`: also reclaim, writeback, signal
 Not in this batch, on purpose: C8 read errors (with a failing dm target, ext4 may remount read-only after one
 journal write error and stay broken; needs a trial first), D7 conntrack full (the limit is host-wide: new SSH
 connections would fail too; needs a design inside a network namespace).
+- 2026-12-09, after the pilot runs (before any collection run; the predictions above are kept as written):
+  - `v4_swap_thrash` is collected in **Go only**. Without a live data set, the Java and Node programs actively use about
+    12 and 30 MB: under limits of 96, 32 and 16 MB Java settled below each limit and swapped 169-182 MB of unused heap
+    out but brought nothing back (0 major faults); Node never reached 48 or 32 MB. So "Java the strongest, Node the
+    weakest" could not be tested. Go at 96 MB: about 1,500 major faults a second, and in the kernel trace about 1 million
+    swap-ins (kprobe `do_swap_page`) and 1 million swap-outs in 90 s, against 0 before.
+  - The page-fault tracepoints are not available on the VM's kernel (LTTng's x86-exceptions probe is not built), so
+    swap and file faults are recorded with kprobes (`kernel_profile.sh` v5.1). Its check is the program's major faults
+    per second (`/proc/<pid>/io` read_bytes does not count swap-ins).
+  - `v4_slow_device`, `v4_io_cap`, `v4_page_cache_stolen`, `v4_compound` confirmed in their pilot runs (C).
+
