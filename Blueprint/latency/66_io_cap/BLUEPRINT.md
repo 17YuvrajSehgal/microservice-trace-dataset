@@ -30,7 +30,7 @@ Problems that look similar:
 | `extract_slice.sh` | Cuts one slice with the events you name | `extract_slice.sh <trace_dir> <date> <time> <secs> <out> '<regex>'` |
 | `blk_wait.py` | Per writer, average sync time before and now; per device, each stage's median time; the verdict | `blk_wait.py <baseline_slice> <fault_slice> <secs>` |
 
-`EV='syscall_(entry|exit)_(fsync|fdatasync)|block_(bio_queue|bio_remap|rq_issue|rq_complete)'`
+`EV='syscall_(entry|exit)_(fsync|fdatasync)|block_(bio_queue|bio_remap|rq_issue|rq_complete)|sched_switch'`
 
 ## Part 3. Procedure
 

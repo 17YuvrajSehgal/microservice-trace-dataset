@@ -15,7 +15,7 @@
 #   python3 blk_wait.py <baseline_slice.txt> <fault_slice.txt> <slice_seconds>
 #   python3 blk_wait.py --selftest
 #   both slices: extract_slice.sh TRACE DAY HH:MM:SS 20 out.txt \
-#     'syscall_(entry|exit)_(fsync|fdatasync)|block_(bio_queue|bio_remap|rq_issue|rq_complete)'
+#     'syscall_(entry|exit)_(fsync|fdatasync)|block_(bio_queue|bio_remap|rq_issue|rq_complete)|sched_switch'
 import re
 import sys
 from collections import defaultdict
@@ -34,9 +34,14 @@ MIN_IO = 20       # a device stage needs this many timed I/Os in both slices to 
 # compared by its MEDIAN. io.max is a budget per time slice: about half the syncs still pass at once (~5 ms) and the
 # rest wait out the slice (~99 ms), so the median hardly moved (x1.3-2.5) while the mean rose ~12x and p90 ~22x;
 # healthy twins flat on all three. The writer's MEAN sync time (the time it loses) is used now; bars unchanged.
+# CHANGED AFTER THE SWEEP OF ALL 1079 RUNS (10-12-2026, IN-SAMPLE; 66 fired on 7 other runs, 5 of them rt_hog):
+# a writer starved of CPU (a real-time hog, a CPU cap) also takes longer in fsync - but it waits RUNNABLE, for a
+# CPU, not blocked on I/O. Now only the time the syncing thread was off the CPU BLOCKED (sched_switch prev_state
+# not 0) counts. A slow device and an I/O limit both block the thread; CPU starvation does not. Bars unchanged.
 SYNCS = ("fsync", "fdatasync")
 LINE = re.compile(r'^\[(\d\d):(\d\d):([\d.]+)\] \([^)]*\) \S+ (\w+): \{ cpu_id = \d+ \}, '
                   r'\{ pid = (\d+), tid = (\d+), procname = "([^"]*)"(.*)$')
+SW = re.compile(r"prev_tid = (\d+), prev_prio = -?\d+, prev_state = (\d+), next_comm = \"[^\"]*\", next_tid = (\d+)")
 BLK = re.compile(r"\{ dev = (\d+), sector = (\d+)")
 OLD = re.compile(r"old_dev = (\d+), old_sector = (\d+)")
 
@@ -50,6 +55,7 @@ def read(lines):
     syncs = defaultdict(list); names = {}
     stage = defaultdict(list)                     # (dev, "remap"|"device") -> seconds
     pend, q, iss = {}, {}, {}
+    out_at, blocked = {}, {}            # tid -> (time it left the CPU, blocked?); tid -> blocked s in this sync
     last, day = 0.0, 0.0
     for line in lines:
         m = LINE.match(line)
@@ -60,6 +66,17 @@ def read(lines):
             day += 86400; t += 86400
         last = t
         ev, pid, tid, name, rest = m.group(4), m.group(5), m.group(6), m.group(7), m.group(8)
+        if ev == "sched_switch":
+            w = SW.search(rest)
+            if w:
+                prev, state, nxt = w.groups()
+                if prev in pend:
+                    out_at[prev] = (t, state != "0")
+                if nxt in out_at:
+                    t0, blk = out_at.pop(nxt)
+                    if blk and nxt in pend:
+                        blocked[nxt] = blocked.get(nxt, 0.0) + t - t0
+            continue
         if ev.startswith("block_"):
             b = BLK.search(rest)
             if not b:
@@ -81,9 +98,10 @@ def read(lines):
             continue
         names[pid] = name
         if kind == "entry":
-            pend[tid] = t
+            pend[tid] = t; blocked[tid] = 0.0
         elif tid in pend:
-            syncs[pid].append(t - pend.pop(tid))
+            pend.pop(tid); out_at.pop(tid, None)
+            syncs[pid].append(blocked.pop(tid, 0.0))    # blocked time only (see the header)
     return {"syncs": syncs, "names": names, "stage": stage}
 
 
@@ -122,7 +140,7 @@ def report(b, f, secs):
               f"{SLOW_X}x and {MIN_MS} ms for a process with {MIN_SYNCS}+ syncs before)" if top else " (no process synced in both slices)"))
         return
     x, pid, name, mb, mf, mx, nb, nf = slow[0]
-    what = f"{name} (pid {pid}) syncs take {mf * 1e3:.1f} ms on average ({mb * 1e3:.2f} ms before, x{x:.0f})"
+    what = f"{name} (pid {pid}) syncs are blocked {mf * 1e3:.1f} ms on average ({mb * 1e3:.2f} ms before, x{x:.0f})"
     if mx >= FREEZE_S:
         print(f"VERDICT: NOT A SLOW DEVICE OR AN I/O LIMIT: {what}, but one waited {mx:.1f} s - a frozen file system "
               f"(blueprint 58)")
@@ -142,18 +160,23 @@ def report(b, f, secs):
 def selftest():
     def ev(t, e, extra="", pid="9"):
         return f'[00:00:{t:09.6f}] (+0.0) h {e}: {{ cpu_id = 0 }}, {{ pid = {pid}, tid = {pid}, procname = "w" }}, {{ {extra} }}'
-    def run(sync_s, remap_s):
+    def sw(t, prev, state, nxt):
+        return ev(t, "sched_switch", f'prev_comm = "x", prev_tid = {prev}, prev_prio = 20, prev_state = {state}, '
+                                     f'next_comm = "y", next_tid = {nxt}, next_prio = 20')
+    def run(sync_s, remap_s, state=2):
         out = []
         for i in range(40):
             t = i * 0.2
-            out += [ev(t, "syscall_entry_fsync", "fd = 3"), ev(t + sync_s, "syscall_exit_fsync", "ret = 0"),
+            out += [ev(t, "syscall_entry_fsync", "fd = 3"), sw(t + 0.00001, 9, state, 0), sw(t + sync_s - 0.00001, 0, 0, 9),
+                    ev(t + sync_s, "syscall_exit_fsync", "ret = 0"),
                     ev(t, "block_bio_queue", f"dev = 264241152, sector = {i}"),
                     ev(t + remap_s, "block_bio_remap", f"dev = 7340038, sector = {i}, old_dev = 264241152, old_sector = {i}")]
         return out
     base = run(0.001, 0.000002)
     import io, contextlib
     for fault, want in ((run(0.04, 0.02), "THE DEVICE IS SLOW"), (run(0.04, 0.000002), "HELD BACK BEFORE"),
-                        (run(0.001, 0.000002), "NO SLOW SYNCS"), (run(1.5, 0.000002), "frozen file system")):
+                        (run(0.001, 0.000002), "NO SLOW SYNCS"), (run(1.5, 0.000002), "frozen file system"),
+                        (run(0.04, 0.000002, state=0), "NO SLOW SYNCS")):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             report(read(base), read(fault), 20)

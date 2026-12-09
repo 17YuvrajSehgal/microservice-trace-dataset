@@ -27,6 +27,10 @@
 #    works is accepted by someone. For a destination on this host (127.x, ::1) the fast-retry rule now also
 #    needs the host's accepts in the slice to be under ACCEPT_FRAC of the tries; for a remote destination
 #    only an outright refusal (-111) counts.
+#  - After the sweep of all 1079 runs (10-12-2026; no false alarm; own wrong_dns 9/15 there, because the sweep
+#    cuts no read events and C/Python's I/O count fell to nothing): WRONG ADDRESS no longer NEEDS the I/O collapse
+#    when the connects themselves show that nothing answers - MIN_TRIES or more of them failed unreachable/timeout
+#    or hung 1 s+. The I/O collapse stays as the other way in (non-blocking connects show neither).
 #
 # Usage:
 #   python3 conn_fail.py <baseline_slice.txt> <fault_slice.txt> <slice_seconds>
@@ -136,7 +140,7 @@ def report(b, f, secs):
         for pid, d, n, ok, ref, dead, was in found:      # WRONG ADDRESS: new address, known port, nothing answers
             io_b, io_f = b["io"][pid], f["io"][pid]
             if was == "same port, other address" and n >= MIN_TRIES and ok == 0 and ref == 0 \
-                    and io_f * IO_DROP <= io_b:
+                    and (io_f * IO_DROP <= io_b or dead + f["slow"][(pid, d)] >= MIN_TRIES):
                 verdict = (f"A CLIENT CONNECTS TO A WRONG ADDRESS: {b['names'].get(pid, pid)} (pid {pid}) tried {d[0]}:{d[1]} "
                            f"{n} times in {secs:g} s ({dead} failed, {f['slow'][(pid, d)]} hung 1 s or more, none "
                            f"succeeded); before, it used another address on port {d[1]}; its reads and writes fell from "

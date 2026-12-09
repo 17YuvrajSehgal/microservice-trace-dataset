@@ -27,7 +27,7 @@ tools:
     does: Per writer, average sync time before and now; per device, each stage's median time; the verdict
     usage: blk_wait.py <baseline_slice> <fault_slice> <secs>
 vars:
-  EV: syscall_(entry|exit)_(fsync|fdatasync)|block_(bio_queue|bio_remap|rq_issue|rq_complete)
+  EV: syscall_(entry|exit)_(fsync|fdatasync)|block_(bio_queue|bio_remap|rq_issue|rq_complete)|sched_switch
 facts:
   day: trace date, YYYY-MM-DD (UTC)
   trace_start: first packet time, HH:MM:SS

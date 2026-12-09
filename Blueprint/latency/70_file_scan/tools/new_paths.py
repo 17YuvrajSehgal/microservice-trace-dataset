@@ -21,13 +21,16 @@ from collections import defaultdict
 MIN_NEW = 100     # distinct paths opened for reading, not opened in the baseline (5 a second over 20 s)
 CHURN_X = 5       # ... and at least 5x the process's own normal churn (scaled to the slice length)
 O_CREAT = 0o100
-PSEUDO = ("/proc", "/sys", "/dev")   # kernel pseudo-files: not counted (see above)
+PSEUDO = re.compile(r"(^|/)(proc|sys|dev)(/|$)")   # kernel pseudo-files, under any mount prefix (see above)
 # Bars set 09-12-2026 from the mechanism, before the labelled runs were tested. C run 1 was looked at only to see
 # the calls: host opens rose only ~18% (41 000 -> 49 000 in 20 s); the program itself read ~400 files a second.
 # CHANGED AFTER THE FIRST TEST (09-12-2026; own runs 15/15, 8 false alarms on other new runs): two real scanners
 # fired - the run's own /proc sampler (new /proc/<pid>/task/<tid>/stat paths when the program starts threads) and
 # the cloud guest agent, which walks ~900 files every few minutes, nearly all under /proc. Kernel pseudo-files
 # (/proc, /sys, /dev) are monitoring, not data on disk; they are no longer counted. Bars unchanged.
+# CHANGED AFTER THE SWEEP OF ALL 1079 RUNS (10-12-2026, IN-SAMPLE; 98 other runs fired, every one a container
+# monitor reading the HOST's /proc and /sys mounted under a prefix, e.g. /rootfs/proc): pseudo-files are now
+# recognised under any mount prefix (a path component proc, sys or dev). Bars unchanged.
 LINE = re.compile(r'^\[(\d\d):(\d\d):([\d.]+)\] \([^)]*\) \S+ (\w+): \{ cpu_id = \d+ \}, '
                   r'\{ pid = (\d+), tid = (\d+), procname = "([^"]*)"')
 FILE = re.compile(r'filename = "([^"]*)"')
@@ -51,7 +54,7 @@ def read(lines):
         names[pid] = name; alive.add(pid)
         if ev in ("syscall_entry_openat", "syscall_entry_open"):
             f, fl = FILE.search(line), FLAGS.search(line)
-            if f and not (fl and int(fl.group(1)) & O_CREAT) and not f.group(1).startswith(PSEUDO):
+            if f and not (fl and int(fl.group(1)) & O_CREAT) and not PSEUDO.search(f.group(1)):
                 pend[tid] = f.group(1)
         elif ev in ("syscall_exit_openat", "syscall_exit_open") and tid in pend:
             path = pend.pop(tid); r = RET.search(line)
@@ -100,6 +103,7 @@ def selftest():
     for fault, want in ((base + [x for i in range(150) for x in op(i * 0.1, f"/usr/share/doc/p{i}/copyright")], "READS FILES IT NEVER"),
                         (base + [x for i in range(150) for x in op(i * 0.1, f"/tmp/t{i}.tmp", 577)], "NO UNUSUAL"),
                         (base + [x for i in range(150) for x in op(i * 0.1, f"/proc/{i}/stat")], "NO UNUSUAL"),
+                        (base + [x for i in range(150) for x in op(i * 0.1, f"/rootfs/proc/{i}/stat")], "NO UNUSUAL"),
                         (base, "NO UNUSUAL")):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
