@@ -1,0 +1,93 @@
+# Blueprint 68 as a structure (10-12-2026). The source of BLUEPRINT.md (bp_render.py) and of the agent's steps.
+
+id: swap_thrash
+fault_type: swap_thrash
+title: a process whose own memory is swapped out and read back again and again (swap thrash)
+problem_class: Memory (swap)
+confirms: The process's memory limit (or the host) is too small for the memory it keeps using; its pages go to swap and come
+  straight back when it touches them, in a steady stream.
+evidence: An LTTng kernel trace only
+not_used: Logs, metrics, spans, source code
+when_to_use: A process slows down sharply, the swap device is busy in both directions, and the process spends its time faulting.
+status: PENDING SWEEP
+background: |
+  `swap_rate.py` counts, per process, faults on pages that were in swap (each names the process) and the pages the host writes to swap, now and before. Thrashing is a steady stream of both, not a few. A process that only appeared now is not counted.
+lookalikes: |
+  Its own memory limit pushes out file cache (blueprint 4): reads from files, not from swap.
+  A neighbour pushes the cache out (blueprint 67): file reads, another process reclaims.
+  A garbage-collection pause (blueprint 62): the program stops to collect, no swap.
+tools:
+  idx_summary.py:
+    does: Date, span, health
+    usage: idx_summary.py <trace_dir> [--rate SECONDS]
+  extract_slice.sh:
+    does: Cuts one slice with the events you name
+    usage: extract_slice.sh <trace_dir> <date> <time> <secs> <out> '<regex>'
+  swap_rate.py:
+    does: Per process, faults back from swap now and before; pages written to swap; the verdict
+    usage: swap_rate.py <baseline_slice> <fault_slice> <secs>
+vars:
+  EV: kp_|mm_vmscan_memcg_reclaim_begin|sched_switch
+facts:
+  day: trace date, YYYY-MM-DD (UTC)
+  trace_start: first packet time, HH:MM:SS
+  trace_end: last packet time, HH:MM:SS
+  fault_time: start of the suspect slice, HH:MM:SS
+  base_time: start of the baseline slice, HH:MM:SS
+start: check_trace
+steps:
+  check_trace:
+    kind: fixed
+    goal: Know the date, when the trace starts and ends, and whether it is healthy.
+    run:
+    - - idx_summary.py
+      - $TRACE
+    extract:
+      day: ^date \(UTC\)\s*:\s*(\S+)
+      trace_start: ^trace start\s*:\s*(\d\d:\d\d:\d\d)
+      trace_end: ^trace end\s*:\s*(\d\d:\d\d:\d\d)
+      duration_s: ^duration\s*:\s*([\d.]+)
+      lost_events: ^lost events\s*:\s*(.+)$
+    next: orient
+  orient:
+    kind: guided
+    goal: Pick a suspect time and a baseline time, 20 s each.
+    suggested:
+    - idx_summary.py $TRACE --rate 10
+    read: |
+      The last table is the trace data written per 10 s. If you were given a suspect time, take a slice that starts 30 s after it.
+      The baseline slice is the same length, 40 s before the suspect time, with the same traffic. Both must lie inside the trace.
+    sets:
+    - fault_time
+    - base_time
+    budget: 3
+    outcomes:
+      times_chosen:
+        when: both times are chosen
+        next: measure
+  measure:
+    kind: guided
+    goal: Run the tool on the two slices.
+    suggested:
+    - extract_slice.sh $TRACE <day> <base_time> 20 $WORK/b.txt $EV
+    - extract_slice.sh $TRACE <day> <fault_time> 20 $WORK/f.txt $EV
+    - swap_rate.py $WORK/b.txt $WORK/f.txt 20
+    read: |
+      One table and one VERDICT line. A process that only appeared in the suspect slice is not counted.
+    sets: []
+    budget: 5
+    outcomes:
+      'yes':
+        when: the tool reads A PROCESS IS THRASHING ON SWAP
+        line: 'VERDICT: A PROCESS IS THRASHING ON SWAP'
+        verdict: confirmed
+        fault_type: swap_thrash
+        next: report
+      'no':
+        when: the tool reads NO SWAP THRASHING
+        line: 'VERDICT: NO SWAP THRASHING'
+        stop: No sign of this fault in the two slices. Not this fault.
+report: |
+  fault_type: swap_thrash. Copy the VERDICT line. Fix: Raise the process's memory limit (memory.high/max) to fit what it really uses, or shrink what it keeps live (heap size, caches); swap hides the problem, it does not fix it.
+measured:
+- PENDING SWEEP
