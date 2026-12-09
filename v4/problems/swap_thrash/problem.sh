@@ -13,7 +13,11 @@ LANGS="java go node"
 PROGRAM=gc_pause
 SHORT=gcpause
 export JAVA_OPTS="-Xms256m -Xmx256m" NODE_ARGS="--max-old-space-size=256" GOMEMLIMIT=200MiB GOGC=off
-KPI=pause_max_ms; KPI_DIR=up; KPI_FACTOR=3
+# CHANGED AFTER THE SMOKE TEST (09-12-2026): was pause_max_ms x3. In Go the fault WAS applied (memory held at 96 MB,
+# memory.high hit 10,509 times, 187 MB swapped out, RSS 189 -> 93 MB, CPU 0.09 -> 0.22) but Go's collector runs
+# beside the program, so its pause time did not move (1.11 -> 1.14 ms; the reason gc_pause checks Go on CPU).
+# Pages read back from swap are the direct sign in every language: the program's disk reads (0 -> 0.96 MB/s).
+KPI=m:read_mb_per_s; KPI_DIR=up; KPI_FACTOR=10
 CG=/sys/fs/cgroup/v4prog
 SWAP=/var/lib/v4swap.img
 setup_run() {

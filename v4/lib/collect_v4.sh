@@ -126,8 +126,9 @@ sudo lttng destroy > /dev/null 2>&1 || true
 TRACE_END=$(utc)
 LOSS=$(echo "$STOP" | grep -oiE '[0-9]+ events? (were|was) discarded|[0-9]+ packets? (were|was) lost' | tr '\n' ';')
 echo "$STOP" > "$OUT/meta/lttng_stop.txt"
-# what the trace RECORDED per group of the shared profile, and any loss (08-12-2026); after tracing, so no noise
-python3 "$V4/../microservice-lttng-data-collection-scripts/check_profile.py" "$(dirname "$(find "$OUT/kernel" -name metadata | head -1)")" --seconds 30 > "$OUT/meta/check_profile.txt" 2>&1 || true
+# what the trace RECORDED per group of the shared profile, and any loss (08-12-2026); after tracing, so no noise.
+# sudo: the trace folder still belongs to root here (lttng runs as root; it is handed over at packaging)
+sudo python3 "$V4/../microservice-lttng-data-collection-scripts/check_profile.py" "$(dirname "$(sudo find "$OUT/kernel" -name metadata | head -1)")" --seconds 30 > "$OUT/meta/check_profile.txt" 2>&1 || true
 
 kill "$SAMPLER" 2>/dev/null
 kill -TERM -- "-$PID" 2>/dev/null; kill -TERM "$PID" 2>/dev/null; sleep 2
