@@ -3,12 +3,12 @@
 #SBATCH --job-name=bp65-74-cut
 #SBATCH --partition=compute
 #SBATCH --nodes=1
-#SBATCH --time=01:00:00
+#SBATCH --time=00:20:00
 #SBATCH --output=/scratch/yuvraj17/stratatrace/slurm-logs/bp65-74-cut-%j.out
 # Blueprints 65-74 (v4 batches 3-4): cut the two calibration slices of every run of the 10 new problems ONCE,
 # with every event the new tools read, so each tool can then be tested in minutes.
 #   baseline: 20 s from injection-40 s      suspect: 20 s from injection+30 s      (as for blueprints 57-64)
-# The new runs have no index/ yet, so babeltrace reads each trace from its start (a few minutes per slice).
+# The new runs have no index/ yet, so babeltrace reads each trace from its start (pilot 09-12: 30 s per run for both slices, ~330 MB; 184 runs at 64 at once ~5 min).
 # Out: $W/<run_id>/{base,fault}.txt + .done. Resumable.  PILOT=<run_id> bash bp65_74_cut.sbatch  (login node)
 set -uo pipefail
 S=/scratch/yuvraj17/stratatrace; REPO=$S/repo; W=${W:-$S/work/bp65_74_slices}; JOBS=${JOBS:-64}
