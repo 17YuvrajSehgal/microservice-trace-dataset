@@ -1,5 +1,7 @@
 // io_stall (Go): append 4 KB and fsync every 5 ms, reporting how long each write+fsync took.
 // See ../problem.sh.
+// V4_BUFFERED=1 (batch 4, writeback_throttle): 64 KB per write, no fsync, every 1 ms (about 64 MB/s of dirty pages),
+// at positions cycling over 256 MB so the file stays that size. Unset: the io_stall/fsync behaviour above, unchanged.
 package main
 
 import (
@@ -9,12 +11,22 @@ import (
 )
 
 func main() {
-	f, err := os.OpenFile("/mnt/v4io/go.dat", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
+	buffered := os.Getenv("V4_BUFFERED") == "1"
+	flags := os.O_WRONLY | os.O_CREATE
+	if !buffered {
+		flags |= os.O_APPEND
+	}
+	f, err := os.OpenFile("/mnt/v4io/go.dat", flags, 0644)
 	if err != nil {
 		fmt.Println("open:", err)
 		os.Exit(1)
 	}
-	buf := make([]byte, 4096)
+	size, step := 4096, 5*time.Millisecond
+	if buffered {
+		size, step = 65536, time.Millisecond
+	}
+	var pos int64
+	buf := make([]byte, size)
 	for i := range buf {
 		buf[i] = 'x'
 	}
@@ -24,8 +36,13 @@ func main() {
 	report := next.Add(time.Second)
 	for {
 		t0 := time.Now()
-		f.Write(buf)
-		f.Sync()
+		if buffered {
+			f.WriteAt(buf, pos)
+			pos = (pos + int64(size)) % (256 << 20)
+		} else {
+			f.Write(buf)
+			f.Sync()
+		}
 		d := time.Since(t0)
 		ops++
 		sum += d
@@ -44,7 +61,7 @@ func main() {
 				report = time.Now().Add(time.Second)
 			}
 		}
-		next = next.Add(5 * time.Millisecond)
+		next = next.Add(step)
 		if time.Now().After(next) {
 			next = time.Now()
 		}

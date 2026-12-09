@@ -44,6 +44,14 @@ if [[ ! -f /var/lib/v4swap.img ]]; then
 fi
 [[ -s /var/tmp/v4big.bin ]] || head -c 3G /dev/urandom > /var/tmp/v4big.bin
 echo "[setup] swap file $(ls -lh /var/lib/v4swap.img | awk '{print $5}') (off), neighbour file $(ls -lh /var/tmp/v4big.bin | awk '{print $5}')"
+# batch 4 (09-12-2026): a small ext4 file system with few inodes (inode_full) - 64 MB, 512 inodes - so a filler can
+# take every inode while space stays free. wrong_dns uses the v4a link above (10.250.0.99 is unused on it).
+IIMG=/var/lib/v4ino.img IMNT=/mnt/v4ino
+if ! mountpoint -q "$IMNT"; then
+    [[ -f "$IIMG" ]] || { sudo truncate -s 64M "$IIMG" && sudo mkfs.ext4 -q -F -N 512 "$IIMG"; }
+    sudo mkdir -p "$IMNT" && sudo mount -o loop "$IIMG" "$IMNT" && sudo chown "$USER" "$IMNT"
+fi
+echo "[setup] $IMNT: $(df -i $IMNT | awk 'NR==2 {print $2 " inodes"}'), $(df -h $IMNT | awk 'NR==2 {print $2}')"
 # batch 2: PostgreSQL for db_deadlock: database v4 with table accounts(id, bal), rows 1 and 2. The
 # server is stopped here and started only by db_deadlock, so it is not extra noise in other runs.
 sudo systemctl start postgresql

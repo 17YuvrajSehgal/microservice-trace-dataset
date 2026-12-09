@@ -9,6 +9,7 @@ import (
 	"math/rand"
 	"net"
 	"os"
+	"path/filepath"
 	"runtime"
 	"sort"
 	"strconv"
@@ -20,7 +21,10 @@ import (
 )
 
 var mode atomic.Value
-var reqs, errs, calls, accepted, openConns, nth int64
+var reqs, errs, calls, accepted, openConns, nth, opens, ferrs, tmpn int64
+var host = "127.0.0.1" // V4_HOST: looked up on every new connection (batch 4: wrong_dns)
+var tmpDir string      // V4_TMP_DIR: every 10th request makes and removes a small file (batch 4: inode_full)
+var files []string     // file_scan: /usr/share/doc/*/copyright, in name order
 var latMu sync.Mutex
 var lat []float64
 var big = make([]byte, 1<<20)
@@ -49,7 +53,30 @@ func work() {
 		b := make([]byte, 65536)
 		readFile.ReadAt(b, rand.Int63n(readSize/65536)*65536)
 	}
+	if tmpDir != "" {
+		if n := atomic.AddInt64(&tmpn, 1) - 1; n%10 == 0 {
+			p := filepath.Join(tmpDir, fmt.Sprintf("svc_%d_%d.tmp", os.Getpid(), n))
+			if f, err := os.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644); err != nil {
+				atomic.AddInt64(&ferrs, 1)
+			} else {
+				if _, err := f.Write([]byte("0123456789abcdef")); err != nil {
+					atomic.AddInt64(&ferrs, 1)
+				}
+				f.Close()
+				os.Remove(p)
+			}
+		}
+	}
 	switch mode.Load().(string) {
+	case "file_scan":
+		if len(files) > 0 {
+			if f, err := os.Open(files[(atomic.AddInt64(&nth, 1)-1)%int64(len(files))]); err == nil {
+				b := make([]byte, 4096)
+				f.Read(b)
+				f.Close()
+			}
+			atomic.AddInt64(&opens, 1)
+		}
 	case "spin_loop":
 		spin(2 * time.Millisecond)
 	case "fd_leak":
@@ -128,10 +155,10 @@ func client(port int, churn, retry bool) {
 	if retry {
 		timeout = 20 * time.Millisecond
 	}
-	one := func() bool {
+	one := func(to int) bool {
 		if c == nil {
 			var err error
-			if c, err = net.DialTimeout("tcp", "127.0.0.1:"+strconv.Itoa(port), 3*time.Second); err != nil {
+			if c, err = net.DialTimeout("tcp", net.JoinHostPort(host, strconv.Itoa(to)), 3*time.Second); err != nil {
 				c = nil
 				return false
 			}
@@ -156,12 +183,21 @@ func client(port int, churn, retry bool) {
 		}
 		t0 := time.Now()
 		ok := false
+		// bad_port: a client set to the wrong port drops its connection and dials one where nothing listens
+		to := port
+		if mode.Load().(string) == "bad_port" {
+			to = port + 1
+			if c != nil {
+				c.Close()
+				c = nil
+			}
+		}
 		tries := 1
 		if retry {
 			tries = 4
 		}
 		for i := 0; i < tries && !ok; i++ {
-			ok = one()
+			ok = one(to)
 		}
 		if (churn || mode.Load().(string) == "conn_churn") && c != nil {
 			c.Close()
@@ -190,6 +226,19 @@ func main() {
 		if f, err := os.Open(p); err == nil {
 			readFile = f
 			readSize, _ = f.Seek(0, io.SeekEnd)
+		}
+	}
+	if h := os.Getenv("V4_HOST"); h != "" {
+		host = h
+	}
+	tmpDir = os.Getenv("V4_TMP_DIR")
+	if ents, err := os.ReadDir("/usr/share/doc"); err == nil { // ReadDir returns name order
+		for _, e := range ents {
+			p := filepath.Join("/usr/share/doc", e.Name(), "copyright")
+			if f, err := os.Open(p); err == nil {
+				f.Close()
+				files = append(files, p)
+			}
 		}
 	}
 	ln := listen(port, env("V4_BACKLOG", 128))
@@ -233,7 +282,8 @@ func main() {
 		if r+e > 0 {
 			cpr = float64(c) / float64(r+e)
 		}
-		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d\n",
-			r, p99, e, c, cpr, atomic.SwapInt64(&accepted, 0), atomic.LoadInt64(&openConns))
+		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d\n",
+			r, p99, e, c, cpr, atomic.SwapInt64(&accepted, 0), atomic.LoadInt64(&openConns),
+			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0))
 	}
 }

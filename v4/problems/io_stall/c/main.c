@@ -1,7 +1,10 @@
 // io_stall (C): append 4 KB and fsync every 5 ms, reporting how long each write+fsync took.
 // See ../problem.sh.
+// V4_BUFFERED=1 (batch 4, writeback_throttle): 64 KB per write, no fsync, every 1 ms (about 64 MB/s of dirty pages),
+// at positions cycling over 256 MB so the file stays that size. Unset: the io_stall/fsync behaviour above, unchanged.
 #define _GNU_SOURCE
 #include <fcntl.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -10,14 +13,17 @@
 static long now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000000L + t.tv_nsec; }
 
 int main(void) {
-    int fd = open("/mnt/v4io/c.dat", O_WRONLY | O_CREAT | O_APPEND, 0644);
+    int buffered = getenv("V4_BUFFERED") && atoi(getenv("V4_BUFFERED"));
+    int fd = open("/mnt/v4io/c.dat", O_WRONLY | O_CREAT | (buffered ? 0 : O_APPEND), 0644);
     if (fd < 0) { perror("open"); return 1; }
-    char buf[4096];
+    static char buf[65536];
     memset(buf, 'x', sizeof buf);
+    long pos = 0, size = buffered ? 65536 : 4096, step = buffered ? 1000000L : 5000000L;
     long ops = 0, sum = 0, mx = 0, next = now_ns(), report = next + 1000000000L;
     for (;;) {
         long t0 = now_ns();
-        if (write(fd, buf, sizeof buf) < 0 || fsync(fd) < 0) perror("write");
+        if (buffered) { if (pwrite(fd, buf, size, pos) < 0) perror("write"); pos = (pos + size) % (256L << 20); }
+        else if (write(fd, buf, size) < 0 || fsync(fd) < 0) perror("write");
         long d = now_ns() - t0;
         ops++; sum += d; if (d > mx) mx = d;
         if (now_ns() >= report) {
@@ -27,7 +33,7 @@ int main(void) {
             report += 1000000000L;
             if (now_ns() > report) report = now_ns() + 1000000000L;
         }
-        next += 5000000L;
+        next += step;
         if (now_ns() > next) next = now_ns();
         struct timespec ts = {next / 1000000000L, next % 1000000000L};
         clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL);

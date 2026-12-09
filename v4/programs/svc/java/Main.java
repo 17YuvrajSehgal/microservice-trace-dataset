@@ -9,7 +9,10 @@ import java.util.concurrent.atomic.AtomicLong;
 public class Main {
     static volatile String mode = "";
     static final AtomicLong reqs = new AtomicLong(), errs = new AtomicLong(), calls = new AtomicLong(),
-            accepted = new AtomicLong(), openConns = new AtomicLong(), nth = new AtomicLong();
+            accepted = new AtomicLong(), openConns = new AtomicLong(), nth = new AtomicLong(),
+            opens = new AtomicLong(), ferrs = new AtomicLong(), tmpn = new AtomicLong();
+    static String host = "127.0.0.1", tmpDir;            // V4_HOST, V4_TMP_DIR (batch 4)
+    static final List<String> files = new ArrayList<>(); // file_scan: /usr/share/doc/*/copyright
     static final List<Double> lat = new ArrayList<>();
     static final List<Object> leaked = Collections.synchronizedList(new ArrayList<>());
     static final byte[] big = new byte[1 << 20];
@@ -28,7 +31,23 @@ public class Main {
             byte[] b = new byte[65536];
             synchronized (readFile) { readFile.seek((long) new Random().nextInt((int) (readSize / 65536)) * 65536); readFile.readFully(b); }
         }
+        if (tmpDir != null) {                               // every 10th request: a small temp file, made and removed
+            long n = tmpn.getAndIncrement();
+            if (n % 10 == 0) {
+                File f = new File(tmpDir, "svc_" + ProcessHandle.current().pid() + "_" + n + ".tmp");
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write("0123456789abcdef".getBytes()); }
+                catch (IOException e) { ferrs.incrementAndGet(); }
+                f.delete();
+            }
+        }
         switch (mode) {
+            case "file_scan":
+                if (!files.isEmpty()) {
+                    try (FileInputStream f = new FileInputStream(files.get((int) (nth.getAndIncrement() % files.size())))) { f.read(new byte[4096]); }
+                    catch (IOException e) { }
+                    opens.incrementAndGet();
+                }
+                break;
             case "spin_loop": spinUs(2000); break;
             case "fd_leak": if (nth.getAndIncrement() % 10 == 0) leaked.add(new FileInputStream("/etc/passwd")); break;
             case "thread_leak":
@@ -67,9 +86,12 @@ public class Main {
             if (d > 0) sleepMs(d / 1_000_000); else next = System.nanoTime();
             long t0 = System.nanoTime();
             boolean ok = false;
+            // bad_port: a client set to the wrong port drops its connection and dials one where nothing listens
+            boolean bad = mode.equals("bad_port");
+            if (bad && c != null) { try { c.close(); } catch (IOException x) { } c = null; }
             for (int i = 0; i < (retry ? 4 : 1) && !ok; i++) {
                 try {
-                    if (c == null) { c = new Socket(); c.connect(new InetSocketAddress("127.0.0.1", port), 3000); }
+                    if (c == null) { c = new Socket(); c.connect(new InetSocketAddress(host, bad ? port + 1 : port), 3000); }
                     c.setSoTimeout(retry ? 20 : 3000);
                     c.getOutputStream().write("R 1024\n".getBytes());
                     new DataInputStream(c.getInputStream()).readFully(buf);
@@ -92,6 +114,10 @@ public class Main {
         workUs = env("V4_WORK_US", 100);
         String rf = System.getenv("V4_READ_FILE");
         if (rf != null && !rf.isEmpty()) { readFile = new RandomAccessFile(rf, "r"); readSize = readFile.length(); }
+        String h = System.getenv("V4_HOST"); if (h != null && !h.isEmpty()) host = h;
+        String td = System.getenv("V4_TMP_DIR"); if (td != null && !td.isEmpty()) tmpDir = td;
+        File[] docs = new File("/usr/share/doc").listFiles();
+        if (docs != null) { Arrays.sort(docs); for (File d : docs) { File cp = new File(d, "copyright"); if (cp.canRead()) files.add(cp.getPath()); } }
         Arrays.fill(big, (byte) 'x');
         ServerSocket ss = new ServerSocket();
         ss.setReuseAddress(true);
@@ -122,8 +148,9 @@ public class Main {
             double p99;
             synchronized (lat) { Collections.sort(lat); p99 = lat.isEmpty() ? 0 : lat.get(lat.size() * 99 / 100); lat.clear(); }
             long r = reqs.getAndSet(0), c = calls.getAndSet(0), e = errs.getAndSet(0);
-            System.out.printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d%n",
-                    r, p99, e, c, r + e > 0 ? (double) c / (r + e) : 0.0, accepted.getAndSet(0), openConns.get());
+            System.out.printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d%n",
+                    r, p99, e, c, r + e > 0 ? (double) c / (r + e) : 0.0, accepted.getAndSet(0), openConns.get(),
+                    opens.getAndSet(0), ferrs.getAndSet(0));
         }
     }
 }

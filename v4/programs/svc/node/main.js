@@ -14,10 +14,15 @@ const READ = process.env.V4_READ_FILE;
 const readFd = READ ? fs.openSync(READ, 'r') : null;
 const readSize = READ ? fs.fstatSync(readFd).size : 0;
 const BIG = Buffer.alloc(1 << 20, 'x');
+const HOST = process.env.V4_HOST || '127.0.0.1';     // looked up on every new connection (batch 4: wrong_dns)
+const TMP = process.env.V4_TMP_DIR || null;           // every 10th request: a small temp file (batch 4: inode_full)
+const FILES = fs.readdirSync('/usr/share/doc').sort().map((d) => `/usr/share/doc/${d}/copyright`)
+  .filter((p) => { try { fs.accessSync(p, fs.constants.R_OK); return true; } catch (e) { return false; } });
+const scanBuf = Buffer.alloc(4096);
 const now = () => Number(process.hrtime.bigint()) / 1e6;
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 let mode = '';
-const c = { reqs: 0, errs: 0, calls: 0, accepted: 0, open: 0, nth: 0 };
+const c = { reqs: 0, errs: 0, calls: 0, accepted: 0, open: 0, nth: 0, opens: 0, ferrs: 0, tmpn: 0 };
 let lat = [];
 const leaked = [];
 const readBuf = Buffer.alloc(65536);
@@ -27,6 +32,14 @@ function work(done) {
   c.calls++;
   spinUs(WORK_US);
   if (readFd !== null) fs.readSync(readFd, readBuf, 0, 65536, Math.floor(Math.random() * (readSize / 65536)) * 65536);
+  if (TMP && c.tmpn++ % 10 === 0) {
+    const p = `${TMP}/svc_${process.pid}_${c.tmpn - 1}.tmp`;
+    try { fs.writeFileSync(p, '0123456789abcdef'); fs.unlinkSync(p); } catch (e) { c.ferrs++; }
+  }
+  if (mode === 'file_scan' && FILES.length) {
+    try { const fd = fs.openSync(FILES[c.nth++ % FILES.length], 'r'); fs.readSync(fd, scanBuf, 0, 4096, 0); fs.closeSync(fd); } catch (e) { }
+    c.opens++;
+  }
   if (mode === 'spin_loop') spinUs(2000);
   else if (mode === 'fd_leak' && ++c.nth % 10 === 0) leaked.push(fs.openSync('/etc/passwd', 'r'));
   if (mode === 'slow_server') setTimeout(done, 30); else done();
@@ -54,9 +67,9 @@ server.on('connection', () => { c.accepted++; if (mode === 'slow_accept') sleepS
 server.listen({ port: PORT, host: '0.0.0.0', backlog: BACKLOG });
 
 // The client: one connection per worker, kept alive unless churning.
-function dial() {
+function dial(port) {
   return new Promise((ok, bad) => {
-    const s = net.connect({ port: PORT, host: '127.0.0.1' });
+    const s = net.connect({ port, host: HOST });
     const t = setTimeout(() => { s.destroy(); bad(new Error('connect timeout')); }, 3000);
     s.once('connect', () => { clearTimeout(t); ok(s); });
     s.once('error', (e) => { clearTimeout(t); bad(e); });
@@ -81,9 +94,11 @@ async function client() {
     if (d > 0) await new Promise((r) => setTimeout(r, d)); else next = now();
     const t0 = now();
     let ok = false;
+    const badPort = mode === 'bad_port';   // a client set to the wrong port: drop the connection, dial where nothing listens
+    if (badPort && s) { s.destroy(); s = null; }
     for (let i = 0; i < (RETRY ? 4 : 1) && !ok; i++) {
       try {
-        if (!s) s = await dial();
+        if (!s) s = await dial(badPort ? PORT + 1 : PORT);
         await request(s, RETRY ? 20 : 3000);
         ok = true;
       } catch (e) { if (s) s.destroy(); s = null; }
@@ -102,6 +117,6 @@ setInterval(() => {
   if (++tick % 10) return;
   lat.sort((a, b) => a - b);
   const p99 = lat.length ? lat[Math.floor(lat.length * 99 / 100)] : 0;
-  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open}`);
-  lat = []; c.reqs = c.errs = c.calls = c.accepted = 0;
+  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open} opens=${c.opens} file_errs=${c.ferrs}`);
+  lat = []; c.reqs = c.errs = c.calls = c.accepted = c.opens = c.ferrs = 0;
 }, 100);

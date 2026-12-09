@@ -15,9 +15,13 @@ READ = os.environ.get("V4_READ_FILE")
 read_fd = os.open(READ, os.O_RDONLY) if READ else None
 read_size = os.lseek(read_fd, 0, os.SEEK_END) if read_fd is not None else 0
 BIG = b"x" * (1 << 20)
+HOST = os.environ.get("V4_HOST") or "127.0.0.1"      # looked up on every new connection (batch 4: wrong_dns)
+TMP = os.environ.get("V4_TMP_DIR") or None              # every 10th request: a small temp file (batch 4: inode_full)
+FILES = [p for p in (os.path.join("/usr/share/doc", d, "copyright") for d in sorted(os.listdir("/usr/share/doc")))
+         if os.access(p, os.R_OK)]                       # file_scan's list, in name order
 mode = ""
 lock = threading.Lock()
-cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0}
+cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0, "opens": 0, "ferrs": 0, "tmpn": 0}
 lat = []
 leaked = []
 
@@ -39,8 +43,25 @@ def work():
     spin_us(WORK_US)
     if read_fd is not None:
         os.pread(read_fd, 65536, random.randrange(read_size // 65536) * 65536)
+    if TMP:
+        n = add("tmpn") - 1
+        if n % 10 == 0:
+            p = os.path.join(TMP, f"svc_{os.getpid()}_{n}.tmp")
+            try:
+                with open(p, "wb") as f:
+                    f.write(b"0123456789abcdef")
+                os.unlink(p)
+            except OSError:
+                add("ferrs")
     m = mode
-    if m == "spin_loop":
+    if m == "file_scan" and FILES:
+        try:
+            with open(FILES[(add("nth") - 1) % len(FILES)], "rb") as f:
+                f.read(4096)
+        except OSError:
+            pass
+        add("opens")
+    elif m == "spin_loop":
         spin_us(2000)
     elif m == "fd_leak" and add("nth") % 10 == 0:
         leaked.append(open("/etc/passwd"))
@@ -100,10 +121,14 @@ def client():
             nxt = time.monotonic()
         t0 = time.monotonic()
         ok = False
+        bad = mode == "bad_port"          # a client set to the wrong port: drop the connection, dial where nothing listens
+        if bad and c:
+            c.close()
+            c = None
         for _ in range(4 if RETRY else 1):
             try:
                 if c is None:
-                    c = socket.create_connection(("127.0.0.1", PORT), timeout=3)
+                    c = socket.create_connection((HOST, PORT + 1 if bad else PORT), timeout=3)
                 c.settimeout(0.02 if RETRY else 3)
                 c.sendall(b"R 1024\n")
                 got = 0
@@ -148,7 +173,7 @@ while True:
         lat.sort()
         p99 = lat[len(lat) * 99 // 100] if lat else 0.0
         lat.clear()
-        r, c, e, a = cnt["reqs"], cnt["calls"], cnt["errs"], cnt["accepted"]
-        cnt.update(reqs=0, calls=0, errs=0, accepted=0)
+        r, c, e, a, op, fe = cnt["reqs"], cnt["calls"], cnt["errs"], cnt["accepted"], cnt["opens"], cnt["ferrs"]
+        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0)
         o = cnt["open"]
-    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o}", flush=True)
+    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe}", flush=True)
