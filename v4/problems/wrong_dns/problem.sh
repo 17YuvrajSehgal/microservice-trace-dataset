@@ -13,7 +13,10 @@ SHORT=svc
 PROGRAM=svc
 export V4_HOST=v4svc V4_CHURN=1
 export JAVA_OPTS="-Dsun.net.inetaddr.ttl=0 -Dsun.net.inetaddr.negative.ttl=0"     # the JVM caches lookups 30 s by default
-KPI=errs; KPI_DIR=up; KPI_FACTOR=10
+# CHANGED AFTER THE PILOT (09-12-2026): was errs up x10. The fault worked (requests 400 -> 0/s, accepted 0, ARP for
+# 10.250.0.99 FAILED, recovery at +95 s), but each connect hangs ~3.4 s before failing, so errors come in bursts
+# of 8 and most seconds have none: the median of errs stays 0. The served requests are the steady sign.
+KPI=reqs; KPI_DIR=down; KPI_FACTOR=10
 DEAD=10.250.0.99
 sethost() { sudo sed -i '/[[:space:]]v4svc$/d' /etc/hosts; [[ -n "$1" ]] && echo "$1 v4svc" | sudo tee -a /etc/hosts > /dev/null; }
 setup_run() { ip -br addr show v4a > /dev/null 2>&1 || { echo "[v4] link v4a missing: run setup_vm.sh"; exit 1; }; sethost 127.0.0.1; }
