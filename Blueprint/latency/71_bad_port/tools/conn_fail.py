@@ -13,6 +13,15 @@
 # A non-blocking connect (Go, Java, Python, Node) returns -115 "in progress" whether or not it will work, so
 # for WRONG ADDRESS the collapse of the process's own reads and writes is the sign that nothing answered.
 #
+# CHANGED AFTER THE FIRST TEST (09-12-2026, own runs 3/15 and 12/15, no false alarm):
+#  - Java connects through IPv6 sockets to IPv4-mapped addresses (::ffff:a.b.c.d); only the first number was
+#    read, so every Java destination looked the same. Now the 8 numbers are read and a mapped one becomes a.b.c.d.
+#  - Go, Java, Python and Node connect non-blocking: a refused connect also returns -115, so "refused" never
+#    shows on connect itself. What does show is time: a refused connect returns at once and the client tries
+#    again at once (hundreds a second here); one that nobody answers waits seconds for a timeout. So WRONG PORT
+#    is now "a destination not used before, nothing ever succeeds there, and it is either refused or tried
+#    MIN_RATE+ times a second". The bars of the first version are unchanged.
+#
 # Usage:
 #   python3 conn_fail.py <baseline_slice.txt> <fault_slice.txt> <slice_seconds>
 #   python3 conn_fail.py --selftest
@@ -25,13 +34,14 @@ from collections import Counter, defaultdict
 MIN_REFUSED = 20     # refused connects to one new destination in the slice (one a second over 20 s)
 MIN_TRIES = 5        # connects to one new address, none of them succeeding
 IO_DROP = 5          # ... and the process's reads and writes fell to a fifth or less
+MIN_RATE = 10        # tries a second at one new destination, none succeeding: refused at once (see above)
 # Bars set 09-12-2026 from the mechanism, before any labelled run was tested. C run 1 of each was looked at only
 # to see the calls: bad_port 8000 refused at 127.0.0.1 on the next port (no connects before: the client keeps
 # its connections open); wrong_dns 8000 connects to 127.0.0.1 before, 44 to a new address on the same port during.
 LINE = re.compile(r'^\[(\d\d):(\d\d):([\d.]+)\] \([^)]*\) \S+ (\w+): \{ cpu_id = \d+ \}, '
                   r'\{ pid = (\d+), tid = (\d+), procname = "([^"]*)"')
 V4 = re.compile(r"v4addr = \[ \[0\] = (\d+), \[1\] = (\d+), \[2\] = (\d+), \[3\] = (\d+)")
-V6 = re.compile(r"v6addr = \[ ([^\]]*\])")
+V6 = re.compile(r"v6addr = \[ ((?:\[\d+\] = \d+(?:, )?)+) \]")
 PORT = re.compile(r"dport = (\d+)")
 FAM = re.compile(r"family = (\d+)")
 RET = re.compile(r"ret = (-?\d+)")
@@ -42,9 +52,18 @@ def dest(line):
     fam = FAM.search(line)
     if not fam or fam.group(1) not in ("2", "10"):
         return None                                   # a local (unix) socket: not a network destination
-    a = V4.search(line) if fam.group(1) == "2" else V6.search(line)
     p = PORT.search(line)
-    return ((".".join(a.groups()) if fam.group(1) == "2" else a.group(1)) if a else "?", p.group(1) if p else "?")
+    port = p.group(1) if p else "?"
+    if fam.group(1) == "2":
+        a = V4.search(line)
+        return (".".join(a.groups()) if a else "?", port)
+    a = V6.search(line)
+    if not a:
+        return ("?", port)
+    w = [int(x) for x in re.findall(r"= (\d+)", a.group(1))]
+    if len(w) == 8 and w[:5] == [0] * 5 and w[5] == 65535:          # ::ffff:a.b.c.d - an IPv4 address
+        return (f"{w[6] >> 8}.{w[6] & 255}.{w[7] >> 8}.{w[7] & 255}", port)
+    return (":".join(f"{x:x}" for x in w), port)
 
 
 def read(lines):
@@ -95,9 +114,10 @@ def report(b, f, secs):
         found.append((pid, d, n, ok, ref, dead, was))
     verdict = None
     for pid, d, n, ok, ref, dead, was in found:          # WRONG PORT: refused at a destination not used before
-        if was != "used" and ref >= MIN_REFUSED and b["res"][(pid, d)]["-111"] == 0:
-            verdict = (f"A CLIENT CONNECTS TO A WRONG PORT: {b['names'].get(pid, pid)} (pid {pid}) was refused {ref} times "
-                       f"in {secs:g} s at {d[0]}:{d[1]}, a destination it did not use before (nothing listens there)")
+        if was == "new" and ok == 0 and b["res"][(pid, d)]["-111"] == 0 and (ref >= MIN_REFUSED or n >= MIN_RATE * secs):
+            verdict = (f"A CLIENT CONNECTS TO A WRONG PORT: {b['names'].get(pid, pid)} (pid {pid}) tried {d[0]}:{d[1]} "
+                       f"{n} times in {secs:g} s ({ref} refused at once, none succeeded), a destination it did not use "
+                       f"before: nothing listens there")
             break
     if not verdict:
         for pid, d, n, ok, ref, dead, was in found:      # WRONG ADDRESS: new address, known port, nothing answers
@@ -132,7 +152,11 @@ def selftest():
     rd = [ev("syscall_exit_read", "ret = 10")]
     base = con((127, 0, 0, 1), 9100, 0) * 40 + rd * 400
     import io, contextlib
-    for fault, want in ((con((127, 0, 0, 1), 9101, -111) * 30, "WRONG PORT"),
+    v6 = lambda p, r: [ev("syscall_entry_connect", f"fd = 6, family = 10, dport = {p}, _v4addr_length = 0, v4addr = [ ], "
+                          "_v6addr_length = 8, v6addr = [ [0] = 0, [1] = 0, [2] = 0, [3] = 0, [4] = 0, [5] = 65535, "
+                          "[6] = 32512, [7] = 1 ]"), ev("syscall_exit_connect", f"ret = {r}")]
+    assert dest(v6(9101, 0)[0]) == ("127.0.0.1", "9101")
+    for fault, want in ((con((127, 0, 0, 1), 9101, -111) * 30, "WRONG PORT"), (v6(9101, -115) * 300, "WRONG PORT"),
                         (con((10, 250, 0, 99), 9100, -115) * 10 + rd * 5, "WRONG ADDRESS"),
                         (con((127, 0, 0, 1), 9100, -111) * 30, "dependency outage"),
                         (con((10, 250, 0, 99), 9100, -115) * 10 + rd * 400, "NO WRONG")):
