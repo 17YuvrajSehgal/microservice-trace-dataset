@@ -63,42 +63,42 @@ Each RQ is broken into tasks. One task = one contract. Work happens one task at 
 
 Rules for every task: blueprints, selector and agent stay frozen at their tagged version (`Blueprint/EVALUATION-PROTOCOL.md` section 7); a fix makes a new version. Development (in-sample) and held-out numbers are always reported in separate columns, per environment. Ground truth of held-out runs is sealed until outputs are committed. Repeated runs and confidence intervals follow T5.2.
 
-**Order of work (user decision, 10-12-2026).** First T0.3 (collect the missing families) and T0.4 (their blueprints), so the problem list and the blueprint library are final. Then freeze that final library as one tagged version. Only then T0.1 (held-out collection for the whole final library, old and new blueprints), T0.2 (indexes), and the RQ tasks T1-T8. No held-out run is collected before the final freeze.
+**Order of work (user decision, 10-12-2026).** The shared prerequisites are numbered in the order they run. T0.1 collects the missing families and T0.2 builds their blueprints, so the problem list and the blueprint library are final; T0.2 ends by freezing that final library as one tagged version. Only then T0.3 (held-out collection for the whole final library, old and new blueprints), T0.4 (indexes), and the RQ tasks T1-T8. No held-out run is collected before the final freeze.
 
-### Shared prerequisites
+### Shared prerequisites (in the order they run)
 
-#### T0.1: Held-out test collection
+#### T0.1: Collect the 15 missing problem families (Q-013)
+
+- **Goal:** Data for the 10 candidates never collected (A5 interrupt storm, A6 timer jitter, A7 CPU frequency drop, B7 kernel slab growth, C6 blocking log writes, C8 disk read errors, E4 cache stampede, E9 poison message, E14 wrong results, H1 kernel hot path) and the 5 parked ones (D7 conntrack full, B1 slow memory leak, B6 cold start, E2 wrong timeout, H5 clock step), as listed in `Blueprint/latency/CANDIDATE-PROBLEMS.md`.
+- **Method:** Per family, in this order: (1) add it to `dataset/preparation/fault_catalog.md` through the section 7 amendment log with its predicted modality, before collecting; (2) fix its blocker first: A5 traffic from a second machine, A7 a VM that allows frequency changes, H1 kernel function timing added to the shared `kernel_profile.sh` (one place, never per collector), E4 a cache in the app, E14 a correctness check in the load generator, D7 and B6 a setting that does not crash-loop the front-end, B1 runs of 10+ minutes, E2 a run-time timeout change, H5 a design that cannot corrupt the run's own timestamps; (3) calibrate, then collect 5 aggressive + 3 subtle runs on the app where it fits, else in the controlled programs (all languages that support it); (4) check the fault took effect and no events were lost. These runs are development data for new blueprints, never held-out data. T0.1 runs first, before T0.2 and T0.3.
+- **Evidence:** amendment-log entries; per-family calibration note; catalog rows; validity table; a per-family status (collected / still blocked, with the reason).
+- **Done when:** every one of the 15 families is either collected and registered with passing validity checks, or recorded as blocked with the measured reason (as `io_cap` and `inode_full` were).
+- **Files it may change (scope):** `dataset/preparation/*`, `dataset/catalog/*`, `Blueprint/latency/CANDIDATE-PROBLEMS.md`, `Blueprint/eval/t0_1/*`
+
+#### T0.2: Blueprints for the new families, frozen as a new version
+
+- **Goal:** One blueprint per newly collected family, built the same way as blueprints 1-74, then frozen.
+- **Method:** Follow `Blueprint/latency/METHOD.md` (six required parts; decision tool with a verdict line), evidence-first on the T0.1 runs; run the full false-alarm sweep of the new tools over all runs; then freeze the whole library (blueprints 1-74 and the new ones, selector, agent, scorer) as the final tagged version with its manifest. Their numbers are in-sample; the held-out test for the whole final library is T0.3.
+- **Evidence:** new blueprint folders with `RESULTS.md`; sweep table; new tag and manifest.
+- **Done when:** every collected T0.1 family has a blueprint with its own-run hit rate and false-alarm count, and the version is tagged.
+- **Files it may change (scope):** `Blueprint/latency/<new blueprint folders only>/*`, `Blueprint/latency/sweeps/*`, `Blueprint/FROZEN-*.sha256`, `Blueprint/EVALUATION-PROTOCOL.md`, `Blueprint/eval/t0_2/*`
+
+#### T0.3: Held-out test collection
 
 - **Goal:** Collect runs that played no part in building any blueprint, so RQ1-RQ7 have held-out numbers.
-- **When:** after T0.4 has tagged the final blueprint version; the held-out set covers every problem in that final library.
+- **When:** after T0.2 has tagged the final blueprint version; the held-out set covers every problem in that final library.
 - **Method:** Write the collection list into section 8 of `Blueprint/EVALUATION-PROTOCOL.md` and commit it before the first run: per problem and environment, 3 fault runs + 1 healthy twin (v4) or 3 fault runs + the collection's normal runs (apps); same frozen recipes and `kernel_profile.sh` v5; prefer one new setting (new load level or machine). Collect on a fresh GCP VM (`vm_bootstrap.sh`, `run_gate.sh gate01`), move to Trillium, register in `dataset/catalog/runs.csv` with a `heldout` campaign tag. Check every run: fault took effect (verification file) and zero lost kernel events.
 - **Evidence:** committed collection list; catalog rows; a validity table (fault confirmed, lost events) per run.
 - **Done when:** every listed run is on Trillium, registered, and passes both validity checks or is listed as excluded with the reason.
-- **Files it may change (scope):** `Blueprint/EVALUATION-PROTOCOL.md`, `dataset/catalog/*`, `dataset/preparation/*`, `Blueprint/eval/t0_1/*`
+- **Files it may change (scope):** `Blueprint/EVALUATION-PROTOCOL.md`, `dataset/catalog/*`, `dataset/preparation/*`, `Blueprint/eval/t0_3/*`
 
-#### T0.2: Trace indexes for all runs the agent reads
+#### T0.4: Trace indexes for all runs the agent reads
 
 - **Goal:** Every development and held-out run that an agent test uses has its count index.
 - **Method:** Run `Blueprint/eval/build_indexes.sbatch` (babeltrace 2.1.2 via `cluster-bt21.sh`) over the v3, v4 and held-out runs listed in the test lists; record failures.
 - **Evidence:** index manifest (`make_index_manifest.sh`) with one row per run.
 - **Done when:** the manifest covers 100% of runs in the agent test lists, or lists each missing run with the reason.
-- **Files it may change (scope):** `Blueprint/eval/t0_2/*`, `Blueprint/eval/build_indexes.sbatch`, `Blueprint/eval/make_index_manifest.sh`
-
-#### T0.3: Collect the 15 missing problem families (Q-013)
-
-- **Goal:** Data for the 10 candidates never collected (A5 interrupt storm, A6 timer jitter, A7 CPU frequency drop, B7 kernel slab growth, C6 blocking log writes, C8 disk read errors, E4 cache stampede, E9 poison message, E14 wrong results, H1 kernel hot path) and the 5 parked ones (D7 conntrack full, B1 slow memory leak, B6 cold start, E2 wrong timeout, H5 clock step), as listed in `Blueprint/latency/CANDIDATE-PROBLEMS.md`.
-- **Method:** Per family, in this order: (1) add it to `dataset/preparation/fault_catalog.md` through the section 7 amendment log with its predicted modality, before collecting; (2) fix its blocker first: A5 traffic from a second machine, A7 a VM that allows frequency changes, H1 kernel function timing added to the shared `kernel_profile.sh` (one place, never per collector), E4 a cache in the app, E14 a correctness check in the load generator, D7 and B6 a setting that does not crash-loop the front-end, B1 runs of 10+ minutes, E2 a run-time timeout change, H5 a design that cannot corrupt the run's own timestamps; (3) calibrate, then collect 5 aggressive + 3 subtle runs on the app where it fits, else in the controlled programs (all languages that support it); (4) check the fault took effect and no events were lost. These runs are development data for new blueprints, never held-out data. T0.3 runs first, before T0.4 and T0.1.
-- **Evidence:** amendment-log entries; per-family calibration note; catalog rows; validity table; a per-family status (collected / still blocked, with the reason).
-- **Done when:** every one of the 15 families is either collected and registered with passing validity checks, or recorded as blocked with the measured reason (as `io_cap` and `inode_full` were).
-- **Files it may change (scope):** `dataset/preparation/*`, `dataset/catalog/*`, `Blueprint/latency/CANDIDATE-PROBLEMS.md`, `Blueprint/eval/t0_3/*`
-
-#### T0.4: Blueprints for the new families, frozen as a new version
-
-- **Goal:** One blueprint per newly collected family, built the same way as blueprints 1-74, then frozen.
-- **Method:** Follow `Blueprint/latency/METHOD.md` (six required parts; decision tool with a verdict line), evidence-first on the T0.3 runs; run the full false-alarm sweep of the new tools over all runs; then freeze the whole library (blueprints 1-74 and the new ones, selector, agent, scorer) as the final tagged version with its manifest. Their numbers are in-sample; the held-out test for the whole final library is T0.1.
-- **Evidence:** new blueprint folders with `RESULTS.md`; sweep table; new tag and manifest.
-- **Done when:** every collected T0.3 family has a blueprint with its own-run hit rate and false-alarm count, and the version is tagged.
-- **Files it may change (scope):** `Blueprint/latency/<new blueprint folders only>/*`, `Blueprint/latency/sweeps/*`, `Blueprint/FROZEN-*.sha256`, `Blueprint/EVALUATION-PROTOCOL.md`, `Blueprint/eval/t0_4/*`
+- **Files it may change (scope):** `Blueprint/eval/t0_4/*`, `Blueprint/eval/build_indexes.sbatch`, `Blueprint/eval/make_index_manifest.sh`
 
 ### RQ1 (tools and transfer)
 

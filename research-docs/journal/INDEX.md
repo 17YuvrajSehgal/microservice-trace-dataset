@@ -64,3 +64,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0060](0060-2026-12-10-q-013-answered-a-and-b-the-10-never-collected-cand.md) 2026-12-10 · question · Q-013 answered: A and B: the 10 never-collected candidates (A5, A6, A7,...
 - [0061](0061-2026-12-10-collection-scope-15-missing-families-a-b-t0-3-and-.md) 2026-12-10 · decision · Collection scope: 15 missing families (A + B); T0.3 and T0.4 added
 - [0062](0062-2026-12-10-order-of-work-t0-3-and-t0-4-first-then-one-final-f.md) 2026-12-10 · decision · Order of work: T0.3 and T0.4 first, then one final freeze, then held-out and RQ tasks
+- [0063](0063-2026-12-10-shared-prerequisites-renumbered-to-match-the-run-o.md) 2026-12-10 · decision · Shared prerequisites renumbered to match the run order
