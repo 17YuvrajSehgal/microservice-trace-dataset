@@ -269,5 +269,47 @@
     "options": [],
     "recommend": "",
     "after": ""
+  },
+  {
+    "id": "Q-011",
+    "text": "Should a simple trained classifier be one more baseline in RQ4?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "TAMO reports 70-88% top-1 with trained models; a reviewer may ask 'why an LLM and blueprints?'",
+    "status": "open",
+    "asked_at": "2026-12-10T14:54-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Not included as a main baseline; mention the data-size reason in threats, add a small leave-one-run-out classifier only if time allows.",
+    "found": "We have about 13 runs per problem, little for training; BARO/NSigma/fixed-threshold/random are already planned.",
+    "sources": [
+      "research-docs/notes/tamo-2025.md"
+    ],
+    "options": [],
+    "recommend": "",
+    "after": ""
+  },
+  {
+    "id": "Q-012",
+    "text": "Is the anonymised industry line-card case part of the method paper's evaluation (case study for RQ1-RQ3)?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "Q-004 said yes (anonymised), but Q-009 (the partner is named in a public preprint) is still open.",
+    "status": "open",
+    "asked_at": "2026-12-10T14:54-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Yes, as a case study, written so the partner cannot be identified; confirm with the supervisor.",
+    "found": "",
+    "sources": [],
+    "options": [],
+    "recommend": "",
+    "after": "Q-009"
   }
 ]

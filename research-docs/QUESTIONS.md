@@ -34,6 +34,17 @@ None.
   _What was found:_ inject_defects.py lines 335-339: 'while (Date.now() < _t) {}' for 40 ms; DrAsync (ICSE'22) defines await-in-loop as the loop idling while I/O happens one call at a time.
   _Where it comes from:_ [dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py](../dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py); [research-docs/notes/drasync-2022.md](notes/drasync-2022.md); [Blueprint/latency/17_event_loop_block/RESULTS.md](../Blueprint/latency/17_event_loop_block/RESULTS.md)
   _Deferred. Default for now:_ Keep the runs; in the paper describe code_serial_awaits as a blocking variant of event_loop_block and do not claim it as a serialized-await problem. Log it in CAMPAIGN-ISSUES.md.
+- **Q-011** (needs: owner; asked 2026-12-10 by claude)
+  Should a simple trained classifier be one more baseline in RQ4?
+  _Why it matters:_ TAMO reports 70-88% top-1 with trained models; a reviewer may ask 'why an LLM and blueprints?'
+  _What was found:_ We have about 13 runs per problem, little for training; BARO/NSigma/fixed-threshold/random are already planned.
+  _Where it comes from:_ [research-docs/notes/tamo-2025.md](notes/tamo-2025.md)
+  _Deferred. Default for now:_ Not included as a main baseline; mention the data-size reason in threats, add a small leave-one-run-out classifier only if time allows.
+- **Q-012** (needs: owner; asked 2026-12-10 by claude)
+  Is the anonymised industry line-card case part of the method paper's evaluation (case study for RQ1-RQ3)?
+  _Why it matters:_ Q-004 said yes (anonymised), but Q-009 (the partner is named in a public preprint) is still open.
+  _Comes after:_ Q-009
+  _Deferred. Default for now:_ Yes, as a case study, written so the partner cannot be identified; confirm with the supervisor.
 
 ## Answered or skipped (newest first)
 

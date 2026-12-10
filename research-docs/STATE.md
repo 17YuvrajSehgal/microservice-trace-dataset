@@ -9,7 +9,7 @@
 - **Active task:** none
 - **Task scope:** -
 - **Next step:** Draft PLAN.md sections 1-3 (problem, objective, RQs) from the gap, then request G1
-- **Open questions:** 0 blocking, 6 other (see research-docs/QUESTIONS.md)
+- **Open questions:** 0 blocking, 8 other (see research-docs/QUESTIONS.md)
 - **Papers:** 169 registered: 160 read, 8 downloaded and not read yet, 0 candidates, 0 waiting for manual download, 1 unreadable, 0 unavailable
 - **Papers waiting for you to download:** 0 (see research-docs/literature/MISSING.md)
 - **Waiting for approval:** nothing

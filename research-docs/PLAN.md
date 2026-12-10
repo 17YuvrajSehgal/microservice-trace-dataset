@@ -4,16 +4,27 @@ Version 0 (draft). This file is locked after G2. To change it later, the user ty
 
 ## 1. Problem and motivation
 
-(Plain words: what is the problem, who has it, why it matters now.)
+When a service slows down, engineers must find the root cause. Today they use metrics, logs and request traces. Many performance problems leave these quiet: a CPU cap on one container, lock waits, scheduler starvation, memory reclaim, a full file-descriptor table. The cause is visible only at the operating-system level, in kernel events such as scheduler switches, futex waits and block I/O (`notes/giraldeau-2016.md`, `notes/sigelman-2010-dapper.md`). In practice, engineers read such traces by hand with visual tools and their own expertise (`notes/li-2022-enjoy-observability.md`).
+
+LLM agents are now used for root-cause analysis, but they do worst exactly on these problems. On held-out faults below the service level they are right 2-4% of the time (`notes/beyond-fault-localization-2026.md`); they fail on OS-level and silent resource-cap problems (`notes/clark-2026-sregym.md`). A kernel trace of a few minutes holds millions of events, far more than an agent can read. Experts know which events to look at for each problem, but that knowledge is not written in a form an agent can use and test.
+
+Written procedures help agents (`notes/flow-of-action-2025.md`, `notes/zhao-2026-oscope.md`), but it is disputed whether they beat a free agent (`notes/bi-2026-free-to-look.md`), and no work tests them on kernel data, on held-out runs, or when the procedure is wrong (section 4).
+
+This matters now because kernel tracing is cheap enough to record (LTTng about 92 ns per event, `notes/gebai-2018-tracer-survey.md`), and industry already wants RCA tools that work on such traces: our industry partner's line-card traces are such a case.
 
 ## 2. Objective
 
-(One or two sentences.)
+Show that kernel-trace expertise can be written as per-problem blueprints (a procedure plus decision tools with a verdict), that an LLM agent guided by a blueprint, and by a selector that picks the blueprint, diagnoses performance problems more accurately than free agents and metric methods, and measure this honestly on held-out runs.
 
 ## 3. Research questions
 
-- **RQ1:** ...
-- **RQ2:** ...
+- **RQ1 (tools):** How well do the blueprints' decision tools find their own problem in kernel traces, and how often do they fire on other problems and healthy runs? Measured per application and language, on development runs and on a held-out test set collected after the freeze.
+- **RQ2 (agent with blueprint):** Does giving the agent the correct blueprint improve diagnosis (problem type, culprit, time window, mechanism) compared with a free agent, a tools-only agent and an agent with blueprints as optional reading? Does the agent reject a wrong blueprint?
+- **RQ3 (selector and end to end):** Can the selector pick the right blueprint when the problem is unknown, and how much of the end-to-end error comes from selection versus from the agent?
+- **RQ4 (where kernel traces matter):** On which problem types do kernel-trace blueprints succeed where metric baselines (BARO, NSigma, a fixed-threshold rule, a random floor) fail, and the other way round?
+- **RQ5 (cost and stability):** What does a diagnosis cost (tokens, time, tool calls), and how stable are answers across repeated runs and two models (one API model, one open model)?
+
+Each RQ is answered on Sock Shop, Train Ticket and the controlled programs (C, Go, Java, Python, Node.js), reported per environment, with development and held-out numbers in separate columns (`Blueprint/EVALUATION-PROTOCOL.md`). The anonymised industry line-card traces serve as a case study for RQ1-RQ3.
 
 ## 4. Position against prior work (gap)
 
