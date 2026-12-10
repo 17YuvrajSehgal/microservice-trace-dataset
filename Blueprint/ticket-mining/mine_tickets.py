@@ -2,7 +2,7 @@
 """Mine partner Jira tickets into generic, shareable problem records (plan task T0.0).
 
 The ticket file is under NDA. This script reads it ONLY on this machine and sends ticket
-text ONLY to a local LLM server (LM Studio, OpenAI-compatible, default localhost:1234).
+text ONLY to a local LLM server (LM Studio, OpenAI-compatible, default localhost:1235).
 It refuses any non-local server unless --allow-remote is given.
 
 Per ticket:
@@ -26,12 +26,17 @@ Usage:
 deny.txt: one word or phrase per line that must never appear in a shared record
 (company name, product, card and chip names, site names). Keep that file local too.
 
+Load the model first (measured on the RTX 5060 8 GB laptop with Gemma 4 E4B Q4_K_M: about 5-6 GB VRAM):
+  lms load google/gemma-4-e4b --gpu max -c 16384 --parallel 2 -y
+Measured: about 19 s per ticket with thinking, 8 s with --no-reasoning; 2 workers run side by side.
+
 Model and GPU (8 GB VRAM laptop): a 7-9B model at Q4 (about 5-6 GB) with context 16k fits.
 A 14B+ model at Q4 will not fit fully on the GPU and gets very slow; use Nibi for that.
 One ticket is about 2-4k tokens in and 400 out: expect 10-30 s per kept ticket on the laptop.
 """
 import argparse
 import collections
+import concurrent.futures
 import json
 import os
 import re
@@ -41,7 +46,7 @@ import urllib.error
 import urllib.request
 
 MAX_CHARS = 14000  # ticket text sent to the model (about 4k tokens); head of description + tail of comments
-NGRAM = 7          # this many consecutive words copied from the ticket -> quarantined
+NGRAM = 10         # this many consecutive words copied from the ticket -> quarantined (7 flagged generic phrases)
 
 KEYWORDS = re.compile(
     r"\b(?:slow|latency|delay|time[- ]?out|hang|hung|stuck|freez|frozen|deadlock|livelock|watchdog|crash|reboot|"
@@ -81,7 +86,8 @@ NEVER include, in any field:
 Use generic words instead: "a line card", "a control board", "the packet-forwarding thread",
 "a management daemon", "an engineer". If unsure whether a word is confidential, leave it out.
 Public technology names ARE allowed (Linux, kernel, TCP, CFS scheduler, futex, cgroup, ext4, systemd, Java).
-Keep the numbers that describe the problem ("waits of 30 ms", "CPU at 95%", "after about 2 hours").
+Keep the numbers that describe the problem: times, percentages, counts and priority values
+("waits of 30 ms", "CPU at 95%", "about 70 threads", "nice 0", "after about 2 hours").
 
 Fields:
 - is_problem: true only if the ticket describes a performance or reliability problem of running software
@@ -107,7 +113,7 @@ Output only the JSON object.
 
 TICKET:
 <<<
-%s
+{TICKET}
 >>>"""
 
 # ---------- reading tickets ----------
@@ -233,11 +239,13 @@ def http_json(url, payload=None, timeout=300):
         return json.loads(r.read().decode("utf-8", errors="replace"))
 
 
-def ask_model(base, model, text, timeout, retries=3):
-    body = {"model": model, "temperature": 0, "max_tokens": 1200,
-            "messages": [{"role": "user", "content": PROMPT % text}],
+def ask_model(base, model, text, timeout, retries=3, reasoning=True):
+    body = {"model": model, "temperature": 0, "max_tokens": 2000,
+            "messages": [{"role": "user", "content": PROMPT.replace("{TICKET}", text)}],
             "response_format": {"type": "json_schema",
                                 "json_schema": {"name": "ticket_record", "strict": True, "schema": SCHEMA}}}
+    if not reasoning:
+        body["reasoning_effort"] = "none"  # about 2x faster, but drops details (measured)
     last = None
     for attempt in range(retries):
         try:
@@ -279,13 +287,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("tickets", nargs="?", help="path to the ticket JSON file (stays on this machine)")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"))
-    ap.add_argument("--base-url", default="http://localhost:1234/v1", help="LM Studio server")
+    ap.add_argument("--base-url", default="http://localhost:1235/v1", help="LM Studio server")
     ap.add_argument("--model", default="", help="model id; default: the first model the server lists")
     ap.add_argument("--deny-file", help="words/phrases that must never appear in a shared record, one per line")
     ap.add_argument("--limit", type=int, default=0, help="stop after this many tickets sent to the model")
     ap.add_argument("--no-prefilter", action="store_true", help="send every ticket to the model")
     ap.add_argument("--dry-run", action="store_true", help="parse and prefilter only; no model call")
     ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--no-reasoning", action="store_true",
+                    help="turn the model's thinking off: about 2x faster, less detail in the records")
+    ap.add_argument("--workers", type=int, default=2,
+                    help="tickets sent to the model at the same time; keep it <= the model's parallel setting")
     ap.add_argument("--allow-remote", action="store_true", help="allow a non-local server (e.g. an ssh tunnel)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -323,7 +335,7 @@ def main():
         print("model: %s" % model, file=sys.stderr)
 
     c = collections.Counter()
-    sent = 0
+    sent, work = 0, []
     f_map = open(p_map, "a", encoding="utf-8")
     f_ok = open(os.path.join(a.out, "records_shareable.jsonl"), "a", encoding="utf-8")
     f_q = open(os.path.join(a.out, "quarantine_local.jsonl"), "a", encoding="utf-8")
@@ -341,18 +353,24 @@ def main():
         if tid in done:
             c["already done: " + done[tid]] += 1
             continue
-        if a.limit and sent >= a.limit:
+        if a.limit and len(work) >= a.limit:
             break
-        sent += 1
-        rid = "R-%05d" % next_id
+        work.append(("R-%05d" % next_id, tid, t, text))
         next_id += 1
+
+    def call(item):
         try:
-            rec = ask_model(a.base_url, model, text, a.timeout)
+            return ask_model(a.base_url, model, item[3], a.timeout, reasoning=not a.no_reasoning)
         except RuntimeError as e:
-            status = "model_error"
-            print("%s: model error (%s)" % (rid, e), file=sys.stderr)
-        else:
-            if not rec["is_problem"]:
+            return e
+
+    with concurrent.futures.ThreadPoolExecutor(max(1, a.workers)) as ex:
+        for (rid, tid, t, text), rec in zip(work, ex.map(call, work)):
+            sent += 1
+            if isinstance(rec, RuntimeError):
+                status = "model_error"
+                print("%s: model error (%s)" % (rid, rec), file=sys.stderr)
+            elif not rec["is_problem"]:
                 status = "not_a_problem"
             else:
                 why = leak_reasons(" ".join(str(rec[f]) for f in TEXT_FIELDS), text, sensitive_terms(t) | deny)
@@ -366,11 +384,13 @@ def main():
                     c["layer: " + rec["layer"]] += 1
                     f_ok.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     f_ok.flush()
-        c[status] += 1
-        f_map.write("%s\t%s\t%s\n" % (rid, tid, status))
-        f_map.flush()
-        if sent % 10 == 0:
-            print("%d sent to the model, %.0f s per ticket" % (sent, (time.time() - t0) / sent), file=sys.stderr)
+            c[status] += 1
+            f_map.write("%s\t%s\t%s\n" % (rid, tid, status))
+            f_map.flush()
+            if sent % 10 == 0:
+                el = time.time() - t0
+                print("%d of %d done, %.1f s per ticket, about %.0f min left" %
+                      (sent, len(work), el / sent, el / sent * (len(work) - sent) / 60), file=sys.stderr)
 
     if not a.dry_run:
         json.dump(dict(sorted(c.items())), open(os.path.join(a.out, "summary_shareable.json"), "w"), indent=1)
