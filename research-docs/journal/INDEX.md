@@ -39,3 +39,6 @@ One line per entry. Read this first, then open only the entries you need.
 - [0035](0035-2026-12-10-classic-rca-reading-set-started-24-papers-user-cho.md) 2026-12-10 · note · Classic RCA reading set started (24 papers, user choice)
 - [0036](0036-2026-12-10-classic-rca-set-about-half-the-notes-written.md) 2026-12-10 · note · Classic RCA set: about half the notes written
 - [0037](0037-2026-12-10-classic-rca-set-read-24-papers-spot-checked-baseli.md) 2026-12-10 · note · Classic RCA set read: 24 papers, spot-checked; baseline choice
+- [0038](0038-2026-12-10-read-all-remaining-papers-in-4-batches-skip-8-over.md) 2026-12-10 · decision · Read all remaining papers in 4 batches; skip 8 over 100 pages
+- [0039](0039-2026-12-10-batch-1-in-progress-known-limits-found-in-blueprin.md) 2026-12-10 · lesson · Batch 1 in progress; known limits found in blueprints 21 and 14
+- [0040](0040-2026-12-10-remaining-papers-batch-1-of-4-done-19-mechanism-re.md) 2026-12-10 · note · Remaining papers, batch 1 of 4 done (19 mechanism references)

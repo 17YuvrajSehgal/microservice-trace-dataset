@@ -124,3 +124,29 @@ All need metrics, traces or labels; none reads kernel data or names the mechanis
 | [yao-2023-react](yao-2023-react.md) | (Yao et al., 2023) | Base agent loop; prompts alone move results 48 to 71 (best picked on test): wording-sensitivity threat for blueprints. |
 | [deshpande-2025-trail](deshpande-2025-trail.md) | (Deshpande et al., 2025) | 20-category error taxonomy for agent runs; LLM judges score poorly, so human-check any LLM labelling of our transcripts. |
 | [zhang-2025-which-agent-fails](zhang-2025-which-agent-fails.md) | (Zhang et al., 2025) | Failure attribution to agent and step; our correct/wrong/no-blueprint reruns do the fix-and-rerun test it only defines. |
+
+## Mechanism references for blueprints, batch 1 (added 10-12-2026)
+
+Each note lists the kernel events and signals the paper implies for its blueprint (marked as our inference where the paper does not trace).
+
+| Notes | Cite | Blueprint | Why it matters |
+|---|---|---|---|
+| [lozi-2016-wasted-cores](lozi-2016-wasted-cores.md) | (Lozi et al., 2016) | anomaly_cpu | Idle CPUs while threads wait = placement/balancing bug, not saturation. |
+| [ugedal-2022-cfs-throttling](ugedal-2022-cfs-throttling.md) | (Ugedal & Kumar, 2022) | svc_cpu_cap | CFS can throttle below quota; healthy runs show some throttling (6.8% of periods), so use a tolerance. |
+| [weiner-2022-tmo](weiner-2022-tmo.md) | (Weiner et al., 2022) | svc_mem_cap | Memory cap can appear as file refault IO stalls in Java; start-up faults are not a cap. |
+| [zhang-2013-cpi2](zhang-2013-cpi2.md) | (Zhang et al., 2013) | noisy_neighbor | Interference mostly via cache (CPI); our traces see only the run-queue form; suspect-scoring formula usable as a tool. |
+| [lo-2016-heracles](lo-2016-heracles.md) | (Lo et al., 2016) | noisy_neighbor | Interference channels; LLC and DRAM bandwidth are blind spots for LTTng. |
+| [arzani-2016-netpoirot](arzani-2016-netpoirot.md) | (Arzani et al., 2016) | svc_net / anomaly_net | Each network fault bends TCP differently at the client (RTT, bytes, dup ACKs, zero window). |
+| [gunawi-2016-cloud-outages](gunawi-2016-cloud-outages.md) | (Gunawi et al., 2016) | several | Outage causes; we cover network and load storms, not upgrades (16%). |
+| [yang-2020-dns-failures](yang-2020-dns-failures.md) | (Yang et al., 2020) | dns_delay | Weak background (answers without records); lost queries are outside its view. |
+| [franke-2002-futexes](franke-2002-futexes.md) | (Franke et al., 2002) | deadlock, lock_contention | Kernel sees futexes only when contended and cannot name the holder. |
+| [lu-2008-concurrency-bugs](lu-2008-concurrency-bugs.md) | (Lu et al., 2008) | deadlock | 30 of 31 deadlocks need at most 2 threads/2 locks; self-deadlock and spin hangs escape our rule. |
+| [tu-2019-go-concurrency](tu-2019-go-concurrency.md) | (Tu et al., 2019) | deadlock | Most Go blocking bugs are channel-based; goroutines are invisible to kernel traces. |
+| [rezazadeh-2020-lock-contention](rezazadeh-2020-lock-contention.md) | (Rezazadeh et al., 2020) | lock_contention | Futex + scheduler events for lock analysis; reports 25% overhead with all kernel events. |
+| [bronson-2021-metastable](bronson-2021-metastable.md) | (Bronson et al., 2021) | dependency_outage, retry_storm | Metastable = stays bad after trigger removal; our blueprints do not test persistence. |
+| [dai-2018-timeout-problems](dai-2018-timeout-problems.md) | (Dai et al., 2018) | conn_pool, dependency_outage | 156 timeout bugs; fixed-length waits and retries as signals. |
+| [timeout-problems-extended](timeout-problems-extended.md) | (Dai et al., 2018) | dependency_outage | Slide deck of the same study; cite the paper instead. |
+| [ghanavati-2020-resource-leaks](ghanavati-2020-resource-leaks.md) | (Ghanavati et al., 2019) | fd_exhaustion, conn_pool | Leak causes in Java; fd and socket-state signals. |
+| [patent-11750692-conn-pool](patent-11750692-conn-pool.md) | (US 11,750,692 B2, 2023) | conn_pool | Detection rules without numbers or evaluation. |
+| [gassais-2020-host-ids](gassais-2020-host-ids.md) | (Gassais et al., 2020) | data_exfiltration | Read-then-send check idea; scores inflated by circular labels. |
+| [replicawatcher-2024](replicawatcher-2024.md) | (El Khairi et al., 2024) | data_exfiltration | Replica comparison of "new names"; complements our volume rule. |
