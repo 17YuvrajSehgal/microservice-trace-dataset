@@ -1,14 +1,5 @@
 [
   {
-    "id": "P-001",
-    "title": "2016 Giraldeau Wait analysis distributed systems using",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/1 host-cpu-saturation (anomaly_cpu)/2016_Giraldeau_Wait_analysis_distributed_systems_using.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-002",
     "title": "The Linux Scheduler- a Decade of Wasted Cores",
     "url": "",
@@ -81,15 +72,6 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-010",
-    "title": "2016 Giraldeau Wait analysis distributed systems using",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/2 network-path-degradation (anomaly_net, svc_net)/2016_Giraldeau_Wait_analysis_distributed_systems_using.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-011",
     "title": "Taking the Blame Game out of Data Centers Operations with NetPoirot",
     "url": "",
@@ -103,15 +85,6 @@
     "title": "Why Does the Cloud Stop Computing",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/2 network-path-degradation (anomaly_net, svc_net)/Why Does the Cloud Stop Computing.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-013",
-    "title": "2016 Giraldeau Wait analysis distributed systems using",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/2016_Giraldeau_Wait_analysis_distributed_systems_using.pdf",
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00"
@@ -166,15 +139,6 @@
     "title": "US Patent 11,750,692 Connection pool anomaly detection mechanism (Salesforce)",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/3 connection-pool-exhaustion (conn_pool_exhaustion)/US Patent 11,750,692 Connection pool anomaly detection mechanism (Salesforce).pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-020",
-    "title": "DepGraph Localizing Performance Bottlenecks in Multi-Core",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/4 deadlock-lock-order (deadlock)/DepGraph Localizing Performance Bottlenecks in Multi-Core.pdf",
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00"
@@ -252,24 +216,6 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-029",
-    "title": "2016 Giraldeau Wait analysis distributed systems using",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/7 cpu-contention-co-tenant (noisy_neighbor)/2016_Giraldeau_Wait_analysis_distributed_systems_using.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-030",
-    "title": "Combining Distributed and Kernel Tracing for Performance Analysis of Cloud Applications",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/7 cpu-contention-co-tenant (noisy_neighbor)/Combining Distributed and Kernel Tracing for Performance Analysis of Cloud Applications.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-031",
     "title": "CPI2- CPU performance isolation for shared compute clusters",
     "url": "",
@@ -301,15 +247,6 @@
     "title": "Priority Inheritance Protocols- An Approach to Real-Time Synchronization",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/8 priority-inversion-nice (priority_inversion)/Priority Inheritance Protocols- An Approach to Real-Time Synchronization.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-035",
-    "title": "2016 Giraldeau Wait analysis distributed systems using",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/2016_Giraldeau_Wait_analysis_distributed_systems_using.pdf",
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00"
@@ -513,37 +450,10 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-058",
-    "title": "AIOpsLab - A Holistic Framework to Evaluate AI Agents for Enabling Autonomous Clouds",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/AIOpsLab - A Holistic Framework to Evaluate AI Agents for Enabling Autonomous Clouds.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-059",
     "title": "Anomaly detection in microservice environments using distributed tracing data analysis and NLP",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Anomaly detection in microservice environments using distributed tracing data analysis and NLP.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-060",
-    "title": "Automatic Root Cause Analysis via Large Language Models for Cloud Incidents (RCACopilot)",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Automatic Root Cause Analysis via Large Language Models for Cloud Incidents (RCACopilot).pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-061",
-    "title": "AutoTSG - Learning and Synthesis for Incident Troubleshooting",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/AutoTSG - Learning and Synthesis for Incident Troubleshooting.pdf",
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00"
@@ -576,28 +486,10 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-065",
-    "title": "From General Agents to RCA Experts - A Self-Evolving Harness for Root Cause Analysis",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/From General Agents to RCA Experts - A Self-Evolving Harness for Root Cause Analysis.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-066",
     "title": "Mining root cause knowledge from cloud service incident investigations for AIOps",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Mining root cause knowledge from cloud service incident investigations for AIOps.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-067",
-    "title": "Nissist - An Incident Mitigation Copilot based on Troubleshooting Guides",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Nissist - An Incident Mitigation Copilot based on Troubleshooting Guides.pdf",
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00"
@@ -630,15 +522,6 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-071",
-    "title": "StepFly - Agentic Troubleshooting Guide Automation for Incident Diagnosis",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/StepFly - Agentic Troubleshooting Guide Automation for Incident Diagnosis.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-072",
     "title": "System Performance Anomaly Detection using Tracing Data Analysis (PhD thesis)",
     "url": "",
@@ -661,15 +544,6 @@
     "title": "Understanding the Issues, Their Causes and Solutions in Microservices Systems",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Understanding the Issues, Their Causes and Solutions in Microservices Systems.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-075",
-    "title": "Xpert - Empowering Incident Management with Query Recommendations via LLMs",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Xpert - Empowering Incident Management with Query Recommendations via LLMs.pdf",
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00"
@@ -760,9 +634,12 @@
     "title": "13411 OpenRCA Can Large Langua",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/13411_OpenRCA_Can_Large_Langua.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/openrca-2025.md"
   },
   {
     "id": "P-086",
@@ -832,24 +709,18 @@
     "title": "2018 wPerf-Generic-Off-CPU-Analysis-to-Identify-Bottleneck-Waiting-Events",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2018_wPerf-Generic-Off-CPU-Analysis-to-Identify-Bottleneck-Waiting-Events.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/wperf-2018.md"
   },
   {
     "id": "P-094",
     "title": "2019 Tools-and-Benchmarks-for-Automated-Log-Parsing",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2019_Tools-and-Benchmarks-for-Automated-Log-Parsing.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-095",
-    "title": "2020 DepGraph-Localizing-Performance-Bottlenecks-in-Multi-Core-Applications",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2020_DepGraph-Localizing-Performance-Bottlenecks-in-Multi-Core-Applications.pdf",
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00"
@@ -990,15 +861,6 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-111",
-    "title": "2024 Automatic-Root-Cause-Analysis-via-Large-Language-Models-for-Cloud-Inci",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_Automatic-Root-Cause-Analysis-via-Large-Language-Models-for-Cloud-Inci.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-112",
     "title": "2024 BARO-Robust-Root-Cause-Analysis-for-Microservices-via-Multivariate-Bay",
     "url": "",
@@ -1012,9 +874,12 @@
     "title": "2024 Exploring-LLM-based-Agents-for-Root-Cause-Analysis",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_Exploring-LLM-based-Agents-for-Root-Cause-Analysis.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/roy-2024-llm-agents-rca.md"
   },
   {
     "id": "P-114",
@@ -1030,9 +895,12 @@
     "title": "2024 mABC-Multi-Agent-Blockchain-Inspired-Collaboration-for-Root-Cause-Anal",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_mABC-Multi-Agent-Blockchain-Inspired-Collaboration-for-Root-Cause-Anal.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/mabc-2024.md"
   },
   {
     "id": "P-116",
@@ -1048,9 +916,12 @@
     "title": "2024 RCAgent-Cloud-Root-Cause-Analysis-by-Autonomous-Agents-with-Tool-Augme",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_RCAgent-Cloud-Root-Cause-Analysis-by-Autonomous-Agents-with-Tool-Augme.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/rcagent-2024.md"
   },
   {
     "id": "P-118",
@@ -1075,9 +946,12 @@
     "title": "2024 X-lifecycle-Learning-for-Cloud-Incident-Management-using-LLMs",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_X-lifecycle-Learning-for-Cloud-Incident-Management-using-LLMs.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/x-lifecycle-2024.md"
   },
   {
     "id": "P-121",
@@ -1098,31 +972,28 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-123",
-    "title": "2025 AIOpsLab-A-Holistic-Framework-to-Evaluate-AI-Agents-for-Enabling-Auton",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_AIOpsLab-A-Holistic-Framework-to-Evaluate-AI-Agents-for-Enabling-Auton.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-124",
     "title": "2025 Flow-of-Action-SOP-Enhanced-LLM-Based-Multi-Agent-System-for-Root-Caus",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_Flow-of-Action-SOP-Enhanced-LLM-Based-Multi-Agent-System-for-Root-Caus.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "file": "archive/old-tracks/DOCS/reading-papers/sources/flow-of-action-2025/paper.pdf",
+    "status": "read",
+    "note": "Round 1; real PDF (arXiv 2502.08224); spot-checked 90, 64.01/35.50, 15.39/54.06 against the text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:29-05:00",
+    "note_file": "research-docs/notes/flow-of-action-2025.md"
   },
   {
     "id": "P-125",
     "title": "2025 ITBench-Evaluating-AI-Agents-across-Diverse-Real-World-IT-Automation-T",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_ITBench-Evaluating-AI-Agents-across-Diverse-Real-World-IT-Automation-T.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/itbench-2025.md"
   },
   {
     "id": "P-126",
@@ -1134,22 +1005,16 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-127",
-    "title": "2025 RCAEval-A-Benchmark-for-Root-Cause-Analysis-of-Microservice-Systems-wi",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_RCAEval-A-Benchmark-for-Root-Cause-Analysis-of-Microservice-Systems-wi.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-128",
     "title": "2025 TN-AutoRCA-Benchmark-Construction-and-Agentic-Framework-for-Alarm-Base",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_TN-AutoRCA-Benchmark-Construction-and-Agentic-Framework-for-Alarm-Base.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/tn-autorca-2025.md"
   },
   {
     "id": "P-129",
@@ -1201,27 +1066,36 @@
     "title": "2026 Pooled-Leaderboards-Hide-System-Specific-Winners-A-Reporting-Protocol",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_Pooled-Leaderboards-Hide-System-Specific-Winners-A-Reporting-Protocol.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/pooled-leaderboards-2026.md"
   },
   {
     "id": "P-135",
     "title": "2026 Stalled-Biased-and-Confused-Uncovering-Reasoning-Failures-in-LLMs-for",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_Stalled-Biased-and-Confused-Uncovering-Reasoning-Failures-in-LLMs-for.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/stalled-biased-confused-2026.md"
   },
   {
     "id": "P-136",
     "title": "2026 TORAI-Multi-source-Root-Cause-Analysis-for-Blind-Spots-in-Microservice",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_TORAI-Multi-source-Root-Cause-Analysis-for-Blind-Spots-in-Microservice.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/torai-2026.md"
   },
   {
     "id": "P-137",
@@ -1359,24 +1233,6 @@
     "added": "2026-12-10T00:08-05:00"
   },
   {
-    "id": "P-152",
-    "title": "e68a0405d1f66f504c125171f7973d3db532",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/e68a0405d1f66f504c125171f7973d3db532.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
-    "id": "P-153",
-    "title": "electronics-10-02610",
-    "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/electronics-10-02610.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
-  },
-  {
     "id": "P-154",
     "title": "Fault Analysis and Debugging of Microservice Systems Industrial Survey Benchmark System and Empirical Study",
     "url": "",
@@ -1462,9 +1318,16 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/aiopslab-2025/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/aiopslab-2025.md",
+    "merged": [
+      "P-058",
+      "P-123"
+    ]
   },
   {
     "id": "P-164",
@@ -1480,9 +1343,15 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/autotsg-2022/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/autotsg-2022.md",
+    "merged": [
+      "P-061"
+    ]
   },
   {
     "id": "P-166",
@@ -1552,9 +1421,16 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/ezzati-2020-depgraph/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/depgraph-2020.md",
+    "merged": [
+      "P-020",
+      "P-095"
+    ]
   },
   {
     "id": "P-174",
@@ -1597,9 +1473,17 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/gelle-2021-combining-tracing/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/gelle-2021.md",
+    "merged": [
+      "P-030",
+      "P-152",
+      "P-153"
+    ]
   },
   {
     "id": "P-179",
@@ -1624,9 +1508,19 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/giraldeau-2016-wait-analysis/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/giraldeau-2016.md",
+    "merged": [
+      "P-001",
+      "P-010",
+      "P-013",
+      "P-029",
+      "P-035"
+    ]
   },
   {
     "id": "P-182",
@@ -1660,9 +1554,12 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/kohyarnejadfard-2022-anomaly/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/kohyarnejadfard-2022.md"
   },
   {
     "id": "P-186",
@@ -1732,9 +1629,15 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/nissist-2024/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/nissist-2024.md",
+    "merged": [
+      "P-067"
+    ]
   },
   {
     "id": "P-194",
@@ -1750,18 +1653,31 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/pham-2024-rcaeval/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/rcaeval-2025.md",
+    "merged": [
+      "P-127"
+    ]
   },
   {
     "id": "P-196",
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/rcacopilot-2024/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/rcacopilot-2024.md",
+    "merged": [
+      "P-060",
+      "P-111"
+    ]
   },
   {
     "id": "P-197",
@@ -1795,9 +1711,15 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/self-evolving-rca-harness/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/self-evolving-rca-harness.md",
+    "merged": [
+      "P-065"
+    ]
   },
   {
     "id": "P-201",
@@ -1813,9 +1735,12 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/shahedi-2026-performance-archetypes/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/shahedi-2026.md"
   },
   {
     "id": "P-203",
@@ -1840,9 +1765,15 @@
     "title": "paper",
     "url": "",
     "file": "archive/old-tracks/DOCS/reading-papers/sources/stepfly-2026/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "status": "read",
+    "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:28-05:00",
+    "note_file": "research-docs/notes/stepfly-2026.md",
+    "merged": [
+      "P-071"
+    ]
   },
   {
     "id": "P-206",
@@ -1959,7 +1890,10 @@
     "file": "archive/old-tracks/DOCS/reading-papers/sources/xpert-2023/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "merged": [
+      "P-075"
+    ]
   },
   {
     "id": "P-219",
@@ -1996,5 +1930,338 @@
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00"
+  },
+  {
+    "id": "P-223",
+    "title": "RunbookFX: type and effect safe LLM synthesis of executable runbooks (Xiao, Li, Ge, PACMPL 10(ICFP), 2026)",
+    "url": "https://dl.acm.org/doi/10.1145/3828675",
+    "added": "2026-12-10T00:23-05:00",
+    "note": "",
+    "status": "missing",
+    "was_missing": true
+  },
+  {
+    "id": "P-224",
+    "title": "OScope: When LLMs Listen to Experts: Accurate Failure Diagnosis in Operating Systems (Zhao et al., ICSE-SEIP 2026)",
+    "url": "https://doi.org/10.1145/3786583.3786852",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 1
+  },
+  {
+    "id": "P-225",
+    "title": "TraceAssist: Let Code Measure, Let the LLM Explain (Patel et al., 2026)",
+    "url": "https://arxiv.org/abs/2612.12143",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 1
+  },
+  {
+    "id": "P-226",
+    "title": "TAAF: Trace Abstraction and Analysis Framework Synergizing Knowledge Graphs and LLMs (Ezaz et al., ICSE Companion 2026)",
+    "url": "https://doi.org/10.1145/3744916.3787832",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 1
+  },
+  {
+    "id": "P-227",
+    "title": "Argus: Agentic, Reference-Calibrated, Tree-Guided, System-Software-Level Bottleneck Localization (Nitu et al., 2026)",
+    "url": "https://arxiv.org/abs/2609.35508",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 1
+  },
+  {
+    "id": "P-228",
+    "title": "Free to Look, Free to Reason: Simple LLM Harnesses Outdiagnose Hand-Crafted RCA Agents (Bi et al., 2026)",
+    "url": "https://arxiv.org/abs/2610.35767",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 1
+  },
+  {
+    "id": "P-229",
+    "title": "A Self-Defining Operator for Distributed Applications (Li et al., 2026)",
+    "url": "https://arxiv.org/abs/2610.14547",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 1
+  },
+  {
+    "id": "P-230",
+    "title": "RCAFlow: Workflow-Informed Hierarchical Planning Multi-Agent System for RCA (Gao et al., AAAI 2026)",
+    "url": "https://doi.org/10.1609/aaai.v40i1.36991",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 1
+  },
+  {
+    "id": "P-231",
+    "title": "DrP: Meta's Efficient Investigations Platform at Scale (Somani et al., 2025)",
+    "url": "https://arxiv.org/abs/2512.04250",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-232",
+    "title": "TSGuard: Automated User-Centric Incident Diagnosis for AI Workloads (Yang et al., FSE 2026)",
+    "url": "https://doi.org/10.1145/3797149",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-233",
+    "title": "Cloud Intelligence/AIOps 2.0: Knowledge-Anchored Agentic AIOps (Zhang et al., FSE 2026)",
+    "url": "https://doi.org/10.1145/3803437.3806091",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-234",
+    "title": "TSGen: Automated Troubleshooting Guide Generation (Xiao et al., FSE 2026)",
+    "url": "https://doi.org/10.1145/3803437.3805239",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-235",
+    "title": "LLexus: an AI agent system for incident management (Las-Casas et al., 2024)",
+    "url": "https://doi.org/10.1145/3689051.3689056",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-236",
+    "title": "TSG Suggester: Tree-Structured KG Retrieval for TSG Recommendation (Pan et al., 2026)",
+    "url": "https://arxiv.org/abs/2609.35780",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-237",
+    "title": "HERO: Hypothesis-Centered Root-Cause Analysis for Microservice Incidents (Lyu et al., ASE 2026)",
+    "url": "https://doi.org/10.1145/3832783.3837509",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-238",
+    "title": "E4: Agentic RCA for Internet-Scale Services Using Constrained Creativity (Sinha et al., 2026)",
+    "url": "https://arxiv.org/abs/2610.08622",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-239",
+    "title": "KernelDiag: Agent-Based Root Cause Diagnosis for Kernel Crashes (Wang et al., 2026)",
+    "url": "https://arxiv.org/abs/2607.17722",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-240",
+    "title": "IOAgent: Trustworthy HPC I/O Performance Diagnosis via LLMs (Egersdoerfer et al., IPDPS 2025)",
+    "url": "https://doi.org/10.1109/ipdps64566.2025.00036",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-241",
+    "title": "Cloud-OpsBench: Reproducible Benchmark for Agentic RCA (Wang et al., 2026)",
+    "url": "https://arxiv.org/abs/2603.00468",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-242",
+    "title": "Why Do AI Agents Systematically Fail at Cloud Root Cause Analysis? (Kim et al., 2026)",
+    "url": "https://arxiv.org/abs/2602.09937",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-243",
+    "title": "Where Root Cause Analysis Fails: A Retrieval-Reranking Decomposition (Muhammad et al., 2026)",
+    "url": "https://arxiv.org/abs/2609.36686",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-244",
+    "title": "SREGym: A Live Benchmark for AI SRE Agents (Clark et al., 2026)",
+    "url": "https://arxiv.org/abs/2605.07161",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-245",
+    "title": "Agent Skills Can Be Harmful: Skill-Induced Failures (Dong et al., 2026)",
+    "url": "https://arxiv.org/abs/2608.11888",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-246",
+    "title": "SOPBench: Evaluating Language Agents at Following SOPs and Constraints (Li et al., EMNLP 2026)",
+    "url": "https://doi.org/10.18653/2026.emnlp-main.936",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-247",
+    "title": "Agentic Memory Enhanced Recursive Reasoning for Root Cause Localization in Microservices (ICSE-SEIP 2026)",
+    "url": "https://doi.org/10.1145/3786583.3786853",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-248",
+    "title": "OpsAgent: Evolving Multi-agent System for Incident Management in Microservices (Luo et al., 2025)",
+    "url": "https://arxiv.org/abs/2510.24145",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-249",
+    "title": "HybridRCA: critical-path RCA for microservices (Ekhlasi et al., ICSME 2025) - URL to find",
+    "url": "",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 2
+  },
+  {
+    "id": "P-250",
+    "title": "TAMO: Tool-Assisted LLM Agent with Multi-Modality Observation Data (IEEE TSC 2025)",
+    "url": "https://doi.org/10.1109/tsc.2025.3629066",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-251",
+    "title": "COCA: Generative RCA for Distributed Systems with Code Knowledge (ICSE Companion 2025)",
+    "url": "https://doi.org/10.1109/icse55347.2025.00234",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-252",
+    "title": "LLMRCA: Multilevel RCA for LLM Applications (TOSEM 2026)",
+    "url": "https://doi.org/10.1145/3806200",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-253",
+    "title": "GALA: Graph-Augmented LLM Agents for RCA and Incident Response (Tian et al., ASE 2026)",
+    "url": "https://doi.org/10.1145/3832783.3834335",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-254",
+    "title": "KRCA: Efficient RCA in Hyper-scale Microservice Systems via Agentic AI (ASE 2026) - DOI unconfirmed",
+    "url": "",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-255",
+    "title": "DistDebug-Bench: Can LLM Agents Diagnose Bugs in Distributed Systems? (Jiang et al., 2026)",
+    "url": "https://arxiv.org/abs/2611.03523",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-256",
+    "title": "CloudIR-Bench: Benchmark for RCA and Mitigation of Cloud Incidents (Tran et al., 2026)",
+    "url": "https://arxiv.org/abs/2610.29185",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-257",
+    "title": "FunPilot: Runtime Performance Diagnosis for Serverless Applications with LLMs (Lin et al., APSys 2026)",
+    "url": "https://doi.org/10.1145/3838177.3841720",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-258",
+    "title": "DiagDBench: Evaluating Agentic LLMs on Interactive Database Diagnosis (Zhao et al., 2026)",
+    "url": "https://arxiv.org/abs/2611.07339",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
+  },
+  {
+    "id": "P-259",
+    "title": "SoK: Agentic Skills - Beyond Tool Use in LLM Agents (2026)",
+    "url": "https://doi.org/10.48550/arxiv.2602.20867",
+    "added": "2026-12-10T00:31-05:00",
+    "note": "",
+    "status": "candidate",
+    "tier": 3
   }
 ]

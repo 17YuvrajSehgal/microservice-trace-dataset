@@ -38,5 +38,155 @@
     "options": [],
     "recommend": "",
     "after": ""
+  },
+  {
+    "id": "Q-003",
+    "text": "Which paper does this plan (PLAN.md) cover first?",
+    "blocking": true,
+    "needs": "owner",
+    "context": "The engine holds one plan with its RQs and tasks. Other papers become later plans or projects.",
+    "status": "answered",
+    "asked_at": "2026-12-10T00:17-05:00",
+    "asked_by": "claude",
+    "answer": "A: the method paper (blueprints + selector + agent, held-out test). B (dataset) and C (RCA Studio) become later plans.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-10T00:20-05:00",
+    "issue": null,
+    "default": "",
+    "found": "Three papers are possible from the current work: (A) the blueprint-guided RCA method, with 74 blueprints, a selector and an agent; tool sweeps are done, agent tests 2-7 are not; a frozen dev/test protocol exists. (B) the StrataTrace dataset: 1079 runs, 79 problems, realistic plus controlled tiers, kernel traces. (C) RCA Studio: the product used with the partner.",
+    "sources": [
+      "Blueprint/MONTREAL-RESULTS.md",
+      "Blueprint/EVALUATION-PROTOCOL.md",
+      "Blueprint/ICSE-INDUSTRY-PLAN.md",
+      "rca-studio/README.md"
+    ],
+    "options": [
+      {
+        "label": "A",
+        "tradeoff": "method paper (blueprints + selector + agent, held-out test). Most work is done; the agent tests and a held-out collection are missing. Fits ICSE/FSE industry or a Transactions journal."
+      },
+      {
+        "label": "B",
+        "tradeoff": "dataset paper first. Data is nearly complete; needs a datasheet, baselines, release packaging. Weaker novelty alone."
+      },
+      {
+        "label": "C",
+        "tradeoff": "RCA Studio experience paper. Needs partner use and feedback, plus NDA approval. Earliest to start, latest to finish."
+      }
+    ],
+    "recommend": "A, because the evidence is closest to complete and B and C both build on its results.",
+    "after": ""
+  },
+  {
+    "id": "Q-004",
+    "text": "May the partner traces and the partner case results appear in a paper (anonymised)?",
+    "blocking": true,
+    "needs": "owner",
+    "context": "Blueprints 0 and 8-11 were built on partner traces under NDA. An industry-track paper is much stronger with a real partner case.",
+    "status": "answered",
+    "asked_at": "2026-12-10T00:17-05:00",
+    "asked_by": "claude",
+    "answer": "Yes, anonymised: the plan includes a partner case study on the line-card traces.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-10T00:20-05:00",
+    "issue": null,
+    "default": "",
+    "found": "The partner results reproduce three engineers' root causes on five line-card traces; they are not in git (NDA).",
+    "sources": [
+      "progress-notes/03-11-2026/decisions.md",
+      "Blueprint/MONTREAL-RESULTS.md"
+    ],
+    "options": [
+      {
+        "label": "Yes, anonymised",
+        "tradeoff": "a partner case study section."
+      },
+      {
+        "label": "Not yet known",
+        "tradeoff": "plan without it; add it if approval comes."
+      },
+      {
+        "label": "No",
+        "tradeoff": "our own data only."
+      }
+    ],
+    "recommend": "Not yet known, so the plan does not depend on it.",
+    "after": ""
+  },
+  {
+    "id": "Q-005",
+    "text": "Which models and budget can the agent tests use?",
+    "blocking": true,
+    "needs": "owner",
+    "context": "Tests 2-7 are about 700 agent runs per model; a top venue expects at least 2 models and repeats.",
+    "status": "answered",
+    "asked_at": "2026-12-10T00:17-05:00",
+    "asked_by": "claude",
+    "answer": "One API model plus one open model (Qwen) on DRAC GPUs.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-10T00:20-05:00",
+    "issue": null,
+    "default": "",
+    "found": "The pilot used gpt-6-luna on the OpenAI API (0.4-1.6M tokens in per run). A local Qwen on DRAC GPUs is free but lower quality; about 10-15 GPU-hours for 700 runs.",
+    "sources": [
+      "Blueprint/MONTREAL-RESULTS.md",
+      "progress-notes/02-12-2026/decisions.md"
+    ],
+    "options": [
+      {
+        "label": "One API model + one open model on DRAC (recommended for a top venue).",
+        "tradeoff": ""
+      },
+      {
+        "label": "Open models only on DRAC (no API cost, weaker headline).",
+        "tradeoff": ""
+      },
+      {
+        "label": "API only.",
+        "tradeoff": ""
+      }
+    ],
+    "recommend": "One API model + one open model, because reviewers ask for a second model and an open model makes results reproducible.",
+    "after": ""
+  },
+  {
+    "id": "Q-006",
+    "text": "What did the supervisor last say about the paper direction?",
+    "blocking": false,
+    "needs": "supervisor",
+    "context": "",
+    "status": "open",
+    "asked_at": "2026-12-10T00:18-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "No new supervisor input since the Montreal presentation (03-12-2026); follow ICSE-INDUSTRY-PLAN.md and EVALUATION-PROTOCOL.md.",
+    "found": "",
+    "sources": [],
+    "options": [],
+    "recommend": "",
+    "after": ""
+  },
+  {
+    "id": "Q-007",
+    "text": "Which folder holds this plan's LaTeX paper?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "",
+    "status": "open",
+    "asked_at": "2026-12-10T00:18-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "A new folder paper/ at the repo root. Blueprint/research-paper is the OS-noise paper, which moved to its own repo.",
+    "found": "",
+    "sources": [],
+    "options": [],
+    "recommend": "",
+    "after": "Q-003"
   }
 ]

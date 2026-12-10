@@ -15,7 +15,46 @@ None.
 - **Q-002** (needs: owner; asked 2026-12-10 by claude)
   Which paper does the engine track after Blueprint/research-paper?
   _Deferred. Default for now:_ Blueprint/research-paper/paper.tex. Switch with init --adopt --dir-map paper=<folder> when the next paper starts.
+- **Q-006** (needs: supervisor; asked 2026-12-10 by claude)
+  What did the supervisor last say about the paper direction?
+  _Deferred. Default for now:_ No new supervisor input since the Montreal presentation (03-12-2026); follow ICSE-INDUSTRY-PLAN.md and EVALUATION-PROTOCOL.md.
+- **Q-007** (needs: owner; asked 2026-12-10 by claude)
+  Which folder holds this plan's LaTeX paper?
+  _Comes after:_ Q-003
+  _Deferred. Default for now:_ A new folder paper/ at the repo root. Blueprint/research-paper is the OS-noise paper, which moved to its own repo.
 
 ## Answered or skipped (newest first)
 
-None.
+- **Q-005** [blocking] (needs: owner; asked 2026-12-10 by claude)
+  Which models and budget can the agent tests use?
+  _Why it matters:_ Tests 2-7 are about 700 agent runs per model; a top venue expects at least 2 models and repeats.
+  _What was found:_ The pilot used gpt-6-luna on the OpenAI API (0.4-1.6M tokens in per run). A local Qwen on DRAC GPUs is free but lower quality; about 10-15 GPU-hours for 700 runs.
+  _Where it comes from:_ [Blueprint/MONTREAL-RESULTS.md](../Blueprint/MONTREAL-RESULTS.md); [progress-notes/02-12-2026/decisions.md](../progress-notes/02-12-2026/decisions.md)
+  - option **One API model + one open model on DRAC (recommended for a top venue).**
+  - option **Open models only on DRAC (no API cost, weaker headline).**
+  - option **API only.**
+  _Recommendation:_ One API model + one open model, because reviewers ask for a second model and an open model makes results reproducible.
+  **Answer:** One API model plus one open model (Qwen) on DRAC GPUs.  
+  _by Yuvraj Sehgal on 2026-12-10T00:20_
+- **Q-004** [blocking] (needs: owner; asked 2026-12-10 by claude)
+  May the partner traces and the partner case results appear in a paper (anonymised)?
+  _Why it matters:_ Blueprints 0 and 8-11 were built on partner traces under NDA. An industry-track paper is much stronger with a real partner case.
+  _What was found:_ The partner results reproduce three engineers' root causes on five line-card traces; they are not in git (NDA).
+  _Where it comes from:_ [progress-notes/03-11-2026/decisions.md](../progress-notes/03-11-2026/decisions.md); [Blueprint/MONTREAL-RESULTS.md](../Blueprint/MONTREAL-RESULTS.md)
+  - option **Yes, anonymised**: a partner case study section.
+  - option **Not yet known**: plan without it; add it if approval comes.
+  - option **No**: our own data only.
+  _Recommendation:_ Not yet known, so the plan does not depend on it.
+  **Answer:** Yes, anonymised: the plan includes a partner case study on the line-card traces.  
+  _by Yuvraj Sehgal on 2026-12-10T00:20_
+- **Q-003** [blocking] (needs: owner; asked 2026-12-10 by claude)
+  Which paper does this plan (PLAN.md) cover first?
+  _Why it matters:_ The engine holds one plan with its RQs and tasks. Other papers become later plans or projects.
+  _What was found:_ Three papers are possible from the current work: (A) the blueprint-guided RCA method, with 74 blueprints, a selector and an agent; tool sweeps are done, agent tests 2-7 are not; a frozen dev/test protocol exists. (B) the StrataTrace dataset: 1079 runs, 79 problems, realistic plus controlled tiers, kernel traces. (C) RCA Studio: the product used with the partner.
+  _Where it comes from:_ [Blueprint/MONTREAL-RESULTS.md](../Blueprint/MONTREAL-RESULTS.md); [Blueprint/EVALUATION-PROTOCOL.md](../Blueprint/EVALUATION-PROTOCOL.md); [Blueprint/ICSE-INDUSTRY-PLAN.md](../Blueprint/ICSE-INDUSTRY-PLAN.md); [rca-studio/README.md](../rca-studio/README.md)
+  - option **A**: method paper (blueprints + selector + agent, held-out test). Most work is done; the agent tests and a held-out collection are missing. Fits ICSE/FSE industry or a Transactions journal.
+  - option **B**: dataset paper first. Data is nearly complete; needs a datasheet, baselines, release packaging. Weaker novelty alone.
+  - option **C**: RCA Studio experience paper. Needs partner use and feedback, plus NDA approval. Earliest to start, latest to finish.
+  _Recommendation:_ A, because the evidence is closest to complete and B and C both build on its results.
+  **Answer:** A: the method paper (blueprints + selector + agent, held-out test). B (dataset) and C (RCA Studio) become later plans.  
+  _by Yuvraj Sehgal on 2026-12-10T00:20_

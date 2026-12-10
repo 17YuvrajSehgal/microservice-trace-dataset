@@ -21,3 +21,9 @@ One line per entry. Read this first, then open only the entries you need.
 - [0017](0017-2026-12-10-08-12-2026-full-kernel-profile-on-every-future-col.md) 2026-12-10 · decision · (08-12-2026) Full kernel profile on every future collection
 - [0018](0018-2026-12-10-09-12-2026-engine-journal-kept-apart-from-progress.md) 2026-12-10 · decision · (09-12-2026) Engine journal kept apart from progress-notes
 - [0019](0019-2026-12-10-correction-to-0018.md) 2026-12-10 · amend · correction to 0018
+- [0020](0020-2026-12-10-q-003-answered-a-the-method-paper-blueprints-selec.md) 2026-12-10 · question · Q-003 answered: A: the method paper (blueprints + selector + agent,...
+- [0021](0021-2026-12-10-q-004-answered-yes-anonymised-the-plan-includes-a-.md) 2026-12-10 · question · Q-004 answered: Yes, anonymised: the plan includes a partner case study...
+- [0022](0022-2026-12-10-q-005-answered-one-api-model-plus-one-open-model-q.md) 2026-12-10 · question · Q-005 answered: One API model plus one open model (Qwen) on DRAC GPUs.
+- [0023](0023-2026-12-10-literature-round-1-started-24-readers-on-existing-.md) 2026-12-10 · note · Literature round 1 started: 24 readers on existing papers, one new search
+- [0024](0024-2026-12-10-round-1-23-papers-read-and-spot-checked-flow-of-ac.md) 2026-12-10 · note · Round 1: 23 papers read and spot-checked; Flow-of-Action PDF was the wrong paper
+- [0025](0025-2026-12-10-literature-round-1-done-24-papers-read-36-new-cand.md) 2026-12-10 · note · Literature round 1 done: 24 papers read, 36 new candidates found
