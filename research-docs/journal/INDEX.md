@@ -34,3 +34,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0030](0030-2026-12-10-round-1-candidate-notes-in-progress-9-of-19-writte.md) 2026-12-10 · note · Round-1 candidate notes in progress (9 of 19 written)
 - [0031](0031-2026-12-10-round-1-candidate-notes-15-of-19-confirmed-rest-be.md) 2026-12-10 · note · Round-1 candidate notes: 15 of 19 confirmed, rest being written
 - [0032](0032-2026-12-10-round-1-candidates-read-19-papers-spot-checked-key.md) 2026-12-10 · note · Round-1 candidates read: 19 papers, spot-checked; key threats and baselines for the plan
+- [0033](0033-2026-12-10-publisher-pdfs-pushed-to-the-public-repo-by-mistak.md) 2026-12-10 · lesson · Publisher PDFs pushed to the public repo by mistake; ignore rule added
