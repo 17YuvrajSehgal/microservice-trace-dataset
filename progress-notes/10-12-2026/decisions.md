@@ -135,3 +135,19 @@
 - **Evaluation design points for PLAN.md:** fixed-threshold baseline per problem (triviality); BARO + NSigma +
   random floor; free-agent and tools-only arms (Free-to-Look, E4); no point-adjust or best-F1 thresholds; equal-length
   fault and baseline windows; check LTTng lost-event counts in disk-fault runs (trace on the same disk can lose events).
+
+## Plan stage 2: task tree (research-docs/PLAN.md section 6, 24 tasks)
+
+- **Missing collections first (Q-013).** Collect the 10 never-collected and 5 parked candidates (T0.1). The catalog
+  showed 10 candidates listed as "left" in CANDIDATE-PROBLEMS.md were already collected in v4 on 10-12.
+  Why: the problem list must be final before the blueprint library is frozen.
+- **One final freeze, one held-out set.** Everything that changes blueprints or the agent comes before the freeze:
+  compact format (T0.2), authoring agent (T0.3), self-evolution loop (T0.4), new blueprints (T0.5). Held-out runs
+  (T0.6) come only after it. Why: two freezes would mean two held-out campaigns and two versions to report.
+- **Model study (T5.3).** 3-4 LLMs (1-2 open-weight, 1-2 commercial); "equally well" = within 5 points by a paired
+  equivalence test, fixed before the runs. Why: a result on one model is weak; open weights make it reproducible.
+- **Partner feedback goes in this paper (Q-006, Q-014).** RQ8 AI-assisted authoring (AI draft committed unchanged,
+  then the expert finishes it; compare draft vs expert vs none, and effort). RQ9 self-evolving blueprints (evolve on
+  the first part of the held-out runs, test on the rest; gate vs no gate). Ground truth stands in for engineer review.
+- **Competitors (Q-011).** T4.2 adapts 2-4 closest published methods (e.g. TAMO-style classifier, SOP agent).
+- **Ciena may be named (Q-009, Q-012).** Never card names, ticket ids, internal names or trace data in git or paper.

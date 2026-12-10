@@ -12,42 +12,26 @@ None.
 - **Q-001** (needs: owner; asked 2026-12-10 by claude)
   Which venue(s) do the papers target?
   _Deferred. Default for now:_ Not decided. Likely several papers and venues: top journals (Transactions) and top conferences (FSE industry track, ICSE next year). Not MSR.
-- **Q-002** (needs: owner; asked 2026-12-10 by claude)
-  Which paper does the engine track after Blueprint/research-paper?
-  _Deferred. Default for now:_ Blueprint/research-paper/paper.tex. Switch with init --adopt --dir-map paper=<folder> when the next paper starts.
-- **Q-006** (needs: supervisor; asked 2026-12-10 by claude)
-  What did the supervisor last say about the paper direction?
-  _Deferred. Default for now:_ No new supervisor input since the Montreal presentation (03-12-2026); follow ICSE-INDUSTRY-PLAN.md and EVALUATION-PROTOCOL.md.
-- **Q-007** (needs: owner; asked 2026-12-10 by claude)
-  Which folder holds this plan's LaTeX paper?
-  _Comes after:_ Q-003
-  _Deferred. Default for now:_ A new folder paper/ at the repo root. Blueprint/research-paper is the OS-noise paper, which moved to its own repo.
-- **Q-009** (needs: owner; asked 2026-12-10 by claude)
-  How do we keep the industry case anonymous when the TraceAssist preprint (same lab, public on arXiv) names the partner company?
-  _Why it matters:_ Decides how the partner case is described in the method paper (Q-004 = yes, anonymised).
-  _What was found:_ TraceAssist (arXiv 2612.12143, same lab, user co-author) names the partner and says it is not yet tested on the partner's traces (p. 3). A reviewer reading both papers can link our anonymised line-card case to that company.
-  _Where it comes from:_ [research-docs/notes/patel-2026-traceassist.md](notes/patel-2026-traceassist.md)
-  _Deferred. Default for now:_ Keep the case anonymous in our paper and ask the supervisor and the partner whether naming them is allowed or whether the case should be described more generically.
 - **Q-010** (needs: owner; asked 2026-12-10 by claude)
   code_serial_awaits is injected as a 40 ms busy-wait (an event-loop block), not as true serialized awaits. Relabel it, describe it as a blocking variant, or re-collect it with a real await-in-loop fault?
   _Why it matters:_ Affects problem labels in the dataset and any result on code_serial_awaits (blueprint 17 fires 5/5 on it).
   _What was found:_ inject_defects.py lines 335-339: 'while (Date.now() < _t) {}' for 40 ms; DrAsync (ICSE'22) defines await-in-loop as the loop idling while I/O happens one call at a time.
   _Where it comes from:_ [dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py](../dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py); [research-docs/notes/drasync-2022.md](notes/drasync-2022.md); [Blueprint/latency/17_event_loop_block/RESULTS.md](../Blueprint/latency/17_event_loop_block/RESULTS.md)
   _Deferred. Default for now:_ Keep the runs; in the paper describe code_serial_awaits as a blocking variant of event_loop_block and do not claim it as a serialized-await problem. Log it in CAMPAIGN-ISSUES.md.
-- **Q-011** (needs: owner; asked 2026-12-10 by claude)
-  Should a simple trained classifier be one more baseline in RQ4?
-  _Why it matters:_ TAMO reports 70-88% top-1 with trained models; a reviewer may ask 'why an LLM and blueprints?'
-  _What was found:_ We have about 13 runs per problem, little for training; BARO/NSigma/fixed-threshold/random are already planned.
-  _Where it comes from:_ [research-docs/notes/tamo-2025.md](notes/tamo-2025.md)
-  _Deferred. Default for now:_ Not included as a main baseline; mention the data-size reason in threats, add a small leave-one-run-out classifier only if time allows.
-- **Q-012** (needs: owner; asked 2026-12-10 by claude)
-  Is the anonymised industry line-card case part of the method paper's evaluation (case study for RQ1-RQ3)?
-  _Why it matters:_ Q-004 said yes (anonymised), but Q-009 (the partner is named in a public preprint) is still open.
-  _Comes after:_ Q-009
-  _Deferred. Default for now:_ Yes, as a case study, written so the partner cannot be identified; confirm with the supervisor.
 
 ## Answered or skipped (newest first)
 
+- **Q-014** [blocking] (needs: owner; asked 2026-12-10 by claude)
+  Where do AI-assisted blueprint authoring and self-evolving blueprints (Q-006 feedback) go: this method paper or a follow-up?
+  _Why it matters:_ Decides the RQs and tasks before G2, and the evaluation design (self-evolution changes blueprints, so it needs its own fair test).
+  _What was found:_ Partner feedback (Q-006): smaller, easy-to-maintain blueprints; AI creates new blueprints following METHOD.md; blueprints fix themselves after a failed run. Literature: OpsHarness (self-evolving, dual non-regression gate), Voyager (verified skill library), TSGen/FixItFlow (AI-made guides, untested or rated 2.92/5). T0.2 already builds 15 new blueprints, a natural test of AI authoring.
+  _Where it comes from:_ [research-docs/notes/self-evolving-rca-harness.md](notes/self-evolving-rca-harness.md); [research-docs/notes/wang-2023-voyager.md](notes/wang-2023-voyager.md); [research-docs/notes/fixitflow.md](notes/fixitflow.md); [research-docs/notes/xiao-2026-tsgen.md](notes/xiao-2026-tsgen.md)
+  - option **A**: both in this paper as RQ8 (AI authoring) and RQ9 (self-evolving)
+  - option **B**: AI authoring in this paper (RQ8, tested on the 15 new families in T0.2); self-evolving as a follow-up paper
+  - option **C**: both as a follow-up paper; this paper keeps RQ1-RQ7
+  _Recommendation:_ A or B. B keeps this paper focused and uses T0.2 as a natural experiment; A gives a stronger story but a much bigger paper.
+  **Answer:** A: both in this paper, as RQ8 (AI-assisted authoring and maintainable blueprints) and RQ9 (self-evolving blueprints).  
+  _by Yuvraj Sehgal on 2026-12-10T16:16_
 - **Q-013** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Which missing problem families should the new collection (task T0.3) include?
   _Why it matters:_ Decides the size of the collection campaign before G2, and how many new blueprints (development data) the paper needs.
@@ -61,6 +45,26 @@ None.
   _Recommendation:_ A (the 6 without blockers: A6, B7, C6, C8, E4, E9) plus D for a few families, together with the T0.1 held-out campaign on one VM; leave B and the blocked A items as future work.
   **Answer:** A and B: the 10 never-collected candidates (A5, A6, A7, B7, C6, C8, E4, E9, E14, H1) and the 5 parked ones (D7, B1, B6, E2, H5). Not C (app runs for v4-only) and not D (Train Ticket for Sock Shop-only) for now.  
   _by Yuvraj Sehgal on 2026-12-10T15:21_
+- **Q-012** (needs: owner; asked 2026-12-10 by claude)
+  Is the anonymised industry line-card case part of the method paper's evaluation (case study for RQ1-RQ3)?
+  _Why it matters:_ Q-004 said yes (anonymised), but Q-009 (the partner is named in a public preprint) is still open.
+  _Comes after:_ Q-009
+  **Answer:** yes, We just need to make sure we are not releasing any information such as card name, or any proprietary information as this dataset we have got from them is under NDA - so we are good to release the problems they have faced, but not anything that will disclose their data, internal information, etc.  
+  _by Yuvraj Sehgal on 2026-12-10T16:06_
+- **Q-011** (needs: owner; asked 2026-12-10 by claude)
+  Should a simple trained classifier be one more baseline in RQ4?
+  _Why it matters:_ TAMO reports 70-88% top-1 with trained models; a reviewer may ask 'why an LLM and blueprints?'
+  _What was found:_ We have about 13 runs per problem, little for training; BARO/NSigma/fixed-threshold/random are already planned.
+  _Where it comes from:_ [research-docs/notes/tamo-2025.md](notes/tamo-2025.md)
+  **Answer:** Yes we can have some baselines other than our planned baselines if you find some work that will be our competition, we can use and adapt their work according to our dataset and we can treat them as baselines. Not only TAMO, but i am also open to other similar works  
+  _by Yuvraj Sehgal on 2026-12-10T16:08_
+- **Q-009** (needs: owner; asked 2026-12-10 by claude)
+  How do we keep the industry case anonymous when the TraceAssist preprint (same lab, public on arXiv) names the partner company?
+  _Why it matters:_ Decides how the partner case is described in the method paper (Q-004 = yes, anonymised).
+  _What was found:_ TraceAssist (arXiv 2612.12143, same lab, user co-author) names the partner and says it is not yet tested on the partner's traces (p. 3). A reviewer reading both papers can link our anonymised line-card case to that company.
+  _Where it comes from:_ [research-docs/notes/patel-2026-traceassist.md](notes/patel-2026-traceassist.md)
+  **Answer:** We will name Ciena, that is not a problem. We just need to make sure we are not releasing any information such as card name, or any proprietary information as this dataset we have got from them is under NDA - so we are good to release the problems they have faced, but not anything that will disclose their data, internal information, etc.  
+  _by Yuvraj Sehgal on 2026-12-10T16:05_
 - **Q-008** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Which round-1 candidates to fetch and read?
   _Why it matters:_ Decides what is read next, before the gap analysis and PLAN.md draft.
@@ -72,6 +76,15 @@ None.
   _Recommendation:_ Tier 1 now, Tier 2 later: the 7 decide the novelty claim; Tier 2 mostly supports related-work sentences.
   **Answer:** Tier 1 + 2 now: 26 papers (P-224 to P-249).  
   _by Yuvraj Sehgal on 2026-12-10T00:35_
+- **Q-007** (needs: owner; asked 2026-12-10 by claude)
+  Which folder holds this plan's LaTeX paper?
+  _Comes after:_ Q-003
+  **Answer:** There is no paper for this work so far. You may create one if required.  
+  _by Yuvraj Sehgal on 2026-12-10T16:03_
+- **Q-006** (needs: supervisor; asked 2026-12-10 by claude)
+  What did the supervisor last say about the paper direction?
+  **Answer:** So far everything is aligned with professor and he agrees with the direction. There are couple of things I got as feedback from ciena: to make the blueprints easy to maintain, right now they are big files, and if someone needs to make a blueprints -> they should be able to make it using AI, instead of them typing each and everything manually and creating blueprints by hand. Also we need to make our blueprints self-evolving -> so that if it sees it failed over a run, it should be able to fix that problem  and add it in a new section that will help it next time with same problem, and this is a new part of work -> so maybe we will need to create tasks, RQs, sub problems for it as well to prove this work. Moreover, we will need to update our agent to utlize this and work on this part as well. For the new blueprint idea -> i am not sure yet how will we create new blueprints using AI, shall we have a separate agent for it, or something existing. It should follow the way we make our current blueprints, in an organized way.  
+  _by Yuvraj Sehgal on 2026-12-10T16:13_
 - **Q-005** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Which models and budget can the agent tests use?
   _Why it matters:_ Tests 2-7 are about 700 agent runs per model; a top venue expects at least 2 models and repeats.
@@ -105,3 +118,7 @@ None.
   _Recommendation:_ A, because the evidence is closest to complete and B and C both build on its results.
   **Answer:** A: the method paper (blueprints + selector + agent, held-out test). B (dataset) and C (RCA Studio) become later plans.  
   _by Yuvraj Sehgal on 2026-12-10T00:20_
+- **Q-002** (needs: owner; asked 2026-12-10 by claude)
+  Which paper does the engine track after Blueprint/research-paper?
+  **Answer:** This plan's paper goes in a new paper/ folder at the repo root (see Q-007); Blueprint/research-paper is the OS-noise paper.  
+  _by Yuvraj Sehgal on 2026-12-10T16:16_

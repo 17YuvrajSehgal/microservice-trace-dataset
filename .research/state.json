@@ -20,18 +20,12 @@
       ]
     },
     "T0.2": {
-      "title": "Blueprints for the new families, final frozen version",
+      "title": "Compact, modular blueprint format",
       "status": "todo",
       "scope": [
-        "Blueprint/latency/75_*/*",
-        "Blueprint/latency/76_*/*",
-        "Blueprint/latency/77_*/*",
-        "Blueprint/latency/78_*/*",
-        "Blueprint/latency/79_*/*",
-        "Blueprint/latency/8[0-9]_*/*",
-        "Blueprint/latency/sweeps/*",
-        "Blueprint/FROZEN-*.sha256",
-        "Blueprint/EVALUATION-PROTOCOL.md",
+        "Blueprint/latency/METHOD.md",
+        "Blueprint/latency/*/BLUEPRINT.md",
+        "Blueprint/latency/*/blueprint.yaml",
         "Blueprint/eval/t0_2/*"
       ]
     },
@@ -122,29 +116,27 @@
       ]
     },
     "T8.1": {
-      "title": "Industry line-card case study",
+      "title": "AI-drafted vs hand-written blueprints",
       "status": "todo",
       "scope": [
         "Blueprint/eval/t8_1/*"
       ]
     },
     "T0.3": {
-      "title": "Held-out test collection (after the final freeze)",
+      "title": "Blueprint authoring agent",
       "status": "todo",
       "scope": [
-        "Blueprint/EVALUATION-PROTOCOL.md",
-        "dataset/catalog/*",
-        "dataset/preparation/*",
+        "Blueprint/authoring/*",
         "Blueprint/eval/t0_3/*"
       ]
     },
     "T0.4": {
-      "title": "Trace indexes for all agent runs",
+      "title": "Self-evolution mechanism and agent update",
       "status": "todo",
       "scope": [
-        "Blueprint/eval/t0_4/*",
-        "Blueprint/eval/build_indexes.sbatch",
-        "Blueprint/eval/make_index_manifest.sh"
+        "Blueprint/agent/*",
+        "Blueprint/evolve/*",
+        "Blueprint/eval/t0_4/*"
       ]
     },
     "T5.3": {
@@ -152,6 +144,62 @@
       "status": "todo",
       "scope": [
         "Blueprint/eval/t5_3/*"
+      ]
+    },
+    "T0.5": {
+      "title": "Blueprints for the new families, then the final freeze",
+      "status": "todo",
+      "scope": [
+        "Blueprint/latency/75_*/*",
+        "Blueprint/latency/76_*/*",
+        "Blueprint/latency/77_*/*",
+        "Blueprint/latency/78_*/*",
+        "Blueprint/latency/79_*/*",
+        "Blueprint/latency/8[0-9]_*/*",
+        "Blueprint/latency/sweeps/*",
+        "Blueprint/FROZEN-*.sha256",
+        "Blueprint/EVALUATION-PROTOCOL.md",
+        "Blueprint/eval/t0_5/*"
+      ]
+    },
+    "T0.6": {
+      "title": "Held-out test collection (after the final freeze)",
+      "status": "todo",
+      "scope": [
+        "Blueprint/EVALUATION-PROTOCOL.md",
+        "dataset/catalog/*",
+        "dataset/preparation/*",
+        "Blueprint/eval/t0_6/*"
+      ]
+    },
+    "T0.7": {
+      "title": "Trace indexes for all agent runs",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t0_7/*",
+        "Blueprint/eval/build_indexes.sbatch",
+        "Blueprint/eval/make_index_manifest.sh"
+      ]
+    },
+    "T4.2": {
+      "title": "Competing methods adapted to our data",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t4_2/*"
+      ]
+    },
+    "T9.1": {
+      "title": "Does self-evolution help on later runs?",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t9_1/*"
+      ]
+    },
+    "T10.1": {
+      "title": "Ciena line-card traces (case study)",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t10_1/*"
       ]
     }
   },

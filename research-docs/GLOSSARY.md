@@ -34,4 +34,9 @@ Each technical term used in this project, explained in plain words. Keep entries
 | TSG (troubleshooting guide) | Microsoft's name for a written guide engineers follow to diagnose an incident; Nissist, StepFly and AutoTSG automate them. |
 | Verdict line | The fixed output line of a blueprint tool that says whether its decision rule fired, so a run can be scored without an LLM. |
 | Wait-for graph | A graph whose edges say which thread or resource made another thread wait; wPerf and DepGraph build one from kernel events. |
+| Authoring agent | Our planned agent that drafts a new blueprint (text and decision tool) by following `METHOD.md` on fault and healthy runs, so an engineer only reviews and edits. |
+| Leave-one-out (authoring) | Hide the hand-written blueprint of one problem, let the authoring agent rebuild it, and compare the two. |
+| Non-inferiority test | A test that a new version is "not worse than" the old one by more than a margin fixed in advance (here 5 points), rather than a test that it is better. |
+| Non-regression gate | A check that a blueprint change is kept only if every run that passed before still passes and no new false alarm appears. |
+| Self-evolving blueprint | A blueprint that gets a new "lesson" after a failed diagnosis, kept only if it passes the non-regression gate. |
 | Wrong-blueprint test | Our check that the agent says "not this" when given the blueprint for a different problem; without it, an agent that always confirms would look perfect. |
