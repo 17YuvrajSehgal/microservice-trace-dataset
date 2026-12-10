@@ -107,3 +107,8 @@ research-docs/papers/*.pdf
 
 # No PDF anywhere under research-docs/ (public repo; papers are copyrighted). Added 10-12-2026 after 7 were committed by mistake.
 research-docs/**/*.pdf
+
+# Partner ticket data (NDA): never commit, even anonymised samples
+ciena*.json
+Blueprint/ticket-mining/data/
+Blueprint/ticket-mining/out/
