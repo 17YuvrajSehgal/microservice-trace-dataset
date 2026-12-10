@@ -48,6 +48,19 @@ None.
 
 ## Answered or skipped (newest first)
 
+- **Q-013** [blocking] (needs: owner; asked 2026-12-10 by claude)
+  Which missing problem families should the new collection (task T0.3) include?
+  _Why it matters:_ Decides the size of the collection campaign before G2, and how many new blueprints (development data) the paper needs.
+  _What was found:_ Catalog (10-12, 1079 runs) vs CANDIDATE-PROBLEMS.md (08-12): 10 candidates never collected (A5,A6,A7,B7,C6,C8,E4,E9,E14,H1), 5 parked (D7,B1,B6,E2,H5), 18 problems only in controlled programs, about 32 Sock Shop families with no Train Ticket runs, swap_thrash only in Go, few subtle settings. New families need new blueprints (in-sample) and their own later held-out set.
+  _Where it comes from:_ [Blueprint/latency/CANDIDATE-PROBLEMS.md](../Blueprint/latency/CANDIDATE-PROBLEMS.md); [dataset/catalog/runs.csv](../dataset/catalog/runs.csv)
+  - option **A**: the 10 never-collected (those without blockers first)
+  - option **B**: the 5 parked (needs a fix for each blocker)
+  - option **C**: app runs for the 18 controlled-only problems
+  - option **D**: Train Ticket runs for Sock Shop-only families
+  - option **E**: subtle settings and more languages
+  _Recommendation:_ A (the 6 without blockers: A6, B7, C6, C8, E4, E9) plus D for a few families, together with the T0.1 held-out campaign on one VM; leave B and the blocked A items as future work.
+  **Answer:** A and B: the 10 never-collected candidates (A5, A6, A7, B7, C6, C8, E4, E9, E14, H1) and the 5 parked ones (D7, B1, B6, E2, H5). Not C (app runs for v4-only) and not D (Train Ticket for Sock Shop-only) for now.  
+  _by Yuvraj Sehgal on 2026-12-10T15:21_
 - **Q-008** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Which round-1 candidates to fetch and read?
   _Why it matters:_ Decides what is read next, before the gap analysis and PLAN.md draft.

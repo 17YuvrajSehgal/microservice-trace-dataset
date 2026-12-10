@@ -120,6 +120,32 @@
       "scope": [
         "Blueprint/eval/t8_1/*"
       ]
+    },
+    "T0.3": {
+      "title": "Collect the 15 missing problem families",
+      "status": "todo",
+      "scope": [
+        "dataset/preparation/*",
+        "dataset/catalog/*",
+        "Blueprint/latency/CANDIDATE-PROBLEMS.md",
+        "Blueprint/eval/t0_3/*"
+      ]
+    },
+    "T0.4": {
+      "title": "Blueprints for the new families, new frozen version",
+      "status": "todo",
+      "scope": [
+        "Blueprint/latency/75_*/*",
+        "Blueprint/latency/76_*/*",
+        "Blueprint/latency/77_*/*",
+        "Blueprint/latency/78_*/*",
+        "Blueprint/latency/79_*/*",
+        "Blueprint/latency/8[0-9]_*/*",
+        "Blueprint/latency/sweeps/*",
+        "Blueprint/FROZEN-*.sha256",
+        "Blueprint/EVALUATION-PROTOCOL.md",
+        "Blueprint/eval/t0_4/*"
+      ]
     }
   },
   "active": null,

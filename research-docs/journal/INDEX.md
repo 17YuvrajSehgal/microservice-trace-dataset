@@ -61,3 +61,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0057](0057-2026-12-10-g1-approved.md) 2026-12-10 · gate · G1 approved
 - [0058](0058-2026-12-10-moved-to-stage-2-scope.md) 2026-12-10 · stage · moved to stage 2 Scope
 - [0059](0059-2026-12-10-stage-2-15-task-contracts-drafted-for-rq1-rq7.md) 2026-12-10 · decision · Stage 2: 15 task contracts drafted for RQ1-RQ7
+- [0060](0060-2026-12-10-q-013-answered-a-and-b-the-10-never-collected-cand.md) 2026-12-10 · question · Q-013 answered: A and B: the 10 never-collected candidates (A5, A6, A7,...
+- [0061](0061-2026-12-10-collection-scope-15-missing-families-a-b-t0-3-and-.md) 2026-12-10 · decision · Collection scope: 15 missing families (A + B); T0.3 and T0.4 added
