@@ -11,11 +11,11 @@ None.
 
 | id | title | status | saved as |
 |---|---|---|---|
-| P-223 | RunbookFX: type and effect safe LLM synthesis of executable runbooks (Xiao, Li, Ge, PACMPL 10(ICFP), 2026) | got | Xiao_2026_RunbookFX.pdf |
-| P-224 | OScope: When LLMs Listen to Experts: Accurate Failure Diagnosis in Operating Systems (Zhao et al., ICSE-SEIP 2026) | got | Zhao_2026_OScope.pdf |
-| P-230 | RCAFlow: Workflow-Informed Hierarchical Planning Multi-Agent System for RCA (Gao et al., AAAI 2026) | got | Gao_2026_RCAFlow.pdf |
-| P-233 | Cloud Intelligence/AIOps 2.0: Knowledge-Anchored Agentic AIOps (Zhang et al., FSE 2026) | got | Zhang_2026_AIOps2.pdf |
-| P-234 | TSGen: Automated Troubleshooting Guide Generation (Xiao et al., FSE 2026) | got | Xiao_2026_TSGen.pdf |
-| P-235 | LLexus: an AI agent system for incident management (Las-Casas et al., 2024) | got | LasCasas_2024_LLexus.pdf |
-| P-237 | HERO: Hypothesis-Centered Root-Cause Analysis for Microservice Incidents (Lyu et al., ASE 2026) | got | Lyu_2026_HERO.pdf |
-| P-249 | HybridRCA: critical-path RCA for microservices (Ekhlasi et al., ICSME 2025) - URL to find | got | Ekhlasi_2025_HybridRCA.pdf |
+| P-223 | RunbookFX: type and effect safe LLM synthesis of executable runbooks (Xiao, Li, Ge, PACMPL 10(ICFP), 2026) | read | Xiao_2026_RunbookFX.pdf |
+| P-224 | OScope: When LLMs Listen to Experts: Accurate Failure Diagnosis in Operating Systems (Zhao et al., ICSE-SEIP 2026) | read | Zhao_2026_OScope.pdf |
+| P-230 | RCAFlow: Workflow-Informed Hierarchical Planning Multi-Agent System for RCA (Gao et al., AAAI 2026) | read | Gao_2026_RCAFlow.pdf |
+| P-233 | Cloud Intelligence/AIOps 2.0: Knowledge-Anchored Agentic AIOps (Zhang et al., FSE 2026) | read | Zhang_2026_AIOps2.pdf |
+| P-234 | TSGen: Automated Troubleshooting Guide Generation (Xiao et al., FSE 2026) | read | Xiao_2026_TSGen.pdf |
+| P-235 | LLexus: an AI agent system for incident management (Las-Casas et al., 2024) | read | LasCasas_2024_LLexus.pdf |
+| P-237 | HERO: Hypothesis-Centered Root-Cause Analysis for Microservice Incidents (Lyu et al., ASE 2026) | read | Lyu_2026_HERO.pdf |
+| P-249 | HybridRCA: critical-path RCA for microservices (Ekhlasi et al., ICSME 2025) - URL to find | read | Ekhlasi_2025_HybridRCA.pdf |

@@ -49,6 +49,7 @@ One row per paper. Read this first, then open only the notes you need. Round 1 (
 | [patel-2026-traceassist](patel-2026-traceassist.md) | (Patel et al., 2026) | Same lab, user co-author. Analyzers measure, LLM answers yes/no on 9 small programs; not held out. Names the partner (see Q-009). |
 | [nitu-2026-argus](nitu-2026-argus.md) | (Nitu et al., 2026) | Agent writes eBPF probes; a fixed threshold rule decides, cutting wrong diagnoses 19/60 to 1/60. Supports verdict tools. |
 | [egersdoerfer-2025-ioagent](egersdoerfer-2025-ioagent.md) | (Egersdoerfer et al., 2025) | LLM I/O-trace diagnosis with RAG over 66 papers; raises "why not RAG instead of blueprints?". |
+| [ekhlasi-2025-hybridrca](ekhlasi-2025-hybridrca.md) | (Ekhlasi et al., 2025) | Same tracing community: spans trigger targeted LTTng kernel tracing; RCA ranks spans; the kernel-to-cause step is left to a human; kernel part never scored for accuracy. |
 | [wang-2026-kerneldiag](wang-2026-kerneldiag.md) | (Wang et al., 2026) | Kernel crash localisation, not performance and no tracing; baselines got less data. Background. |
 
 ## Round 1 search: procedure-guided agents and selection (added 10-12-2026)
@@ -65,6 +66,14 @@ One row per paper. Read this first, then open only the notes you need. Round 1 (
 | [luo-2025-opsagent](luo-2025-opsagent.md) | (Luo et al., 2025) | Self-evolving multi-agent RCA; "+46.63%" is relative (about +5 points). |
 | [dong-2026-skills-harmful](dong-2026-skills-harmful.md) | (Dong et al., 2026) | Paired runs show loaded skills cause failures; method for our wrong-blueprint test, which they did not force. |
 | [li-2026-sopbench](li-2026-sopbench.md) | (Li et al., 2026) | Agents given every verdict still fail 12-38%; a checklist raised unsafe actions 21 to 74. Matches our pilot. |
+
+| [zhao-2026-oscope](zhao-2026-oscope.md) | (Zhao et al., 2026) | Closest competitor (ICSE-SEIP): SOP text matched by title embedding for Linux OS failures at Alibaba. Reads metrics, logs and sampled stacks, no kernel event traces; no selector accuracy, no wrong/missing SOP test, no held-out split. |
+| [gao-2026-rcaflow](gao-2026-rcaflow.md) | (Gao et al., 2026) | TSGs/SOPs turned into behavior-tree workflows picked by embedding; no-knowledge ablation 40.44 to 12.50; no wrong-workflow test, tuned on test data. |
+| [lyu-2026-hero](lyu-2026-hero.md) | (Lyu et al., 2026) | Counter-position: SOP coverage is low (9%, undefined); keeps 3 hypotheses and asks the separating question. Suggests our selector return top 3 and decide by verdict tools. |
+| [xiao-2026-runbookfx](xiao-2026-runbookfx.md) | (Xiao et al., 2026) | LLM writes typed, safety-checked runbooks per incident; checks safety, not diagnosis; 33% of failures from missing low-level telemetry. |
+| [xiao-2026-tsgen](xiao-2026-tsgen.md) | (Xiao et al., 2026) | LLM generates TSGs from incident text; never executes a guide to check its diagnosis. Relevant to "why hand-write blueprints?". |
+| [lascasas-2024-llexus](lascasas-2024-llexus.md) | (Las-Casas et al., 2024) | Early agent that executes TSGs at Microsoft; 3 case studies and a cost model, no accuracy evaluation. |
+| [zhang-2026-aiops2](zhang-2026-aiops2.md) | (Zhang et al., 2026) | Position paper: operational knowledge as versioned artifacts; open problems (checking procedures, wrong knowledge, drift) that our work answers or must list as threats. |
 
 ## Round 1 search: evaluation and failure analysis (added 10-12-2026)
 
