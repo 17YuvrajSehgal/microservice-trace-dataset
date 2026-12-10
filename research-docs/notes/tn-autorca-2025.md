@@ -4,7 +4,7 @@
 
 - **APA:** Wu, K., Yu, Q., Mei, M., Liu, R., Wang, J., Zhang, K., Bao, Y., Wan, W., Ye, R., He, B., Liao, J., Du, Y., Yang, Z., Liu, K., Huang, L., Song, Z., Gao, Y., Tan, F., Yang, J., & Gu, N. (2025). TN-AutoRCA: Benchmark construction and agentic framework for self-improving alarm-based root cause analysis in telecommunication networks. *arXiv preprint* arXiv:2507.18190v2.
 - **In-text:** (Wu et al., 2025)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_TN-AutoRCA-Benchmark-Construction-and-Agentic-Framework-for-Alarm-Base.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2025_TN-AutoRCA-Benchmark-Construction-and-Agentic-Framework-for-Alarm-Base.pdf`
 - **Version:** preprint. arXiv:2507.18190v2 [cs.CL], 28 Jul 2025 (p. 1, side stamp). The layout looks like an AAAI-style template, but no venue is printed. If a published version exists, page numbers may differ.
 - **Cite key:** wu2025tnautorca
 

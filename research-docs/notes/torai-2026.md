@@ -4,7 +4,7 @@
 
 - **APA:** Pham, L., Ha, H., Zhang, X., & Zhang, H. (2026). TORAI: Multi-source Root Cause Analysis for Blind Spots in Microservice Service Call Graph. *Proceedings of the ACM on Software Engineering*, 3(FSE), Article FSE130, 23 pages. https://doi.org/10.1145/3808137
 - **In-text:** (Pham et al., 2026)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_TORAI-Multi-source-Root-Cause-Analysis-for-Blind-Spots-in-Microservice.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2026_TORAI-Multi-source-Root-Cause-Analysis-for-Blind-Spots-in-Microservice.pdf`
 - **Version:** arXiv copy (arXiv:2604.13522v2, 18 Apr 2026, p. 1) in the final ACM layout of the accepted FSE 2026 paper ("Received 2026-02-16; accepted 2026-03-24", p. 23). Page numbers below are the PDF pages 1-23, which match the printed FSE130:1 to FSE130:23. The ACM Digital Library version may differ slightly.
 - **Cite key:** pham2026torai
 

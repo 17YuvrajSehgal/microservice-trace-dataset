@@ -4,7 +4,7 @@
 
 - **APA:** Hu, L., Liu, T., & Fu, Y. (2026). Pooled leaderboards hide system-specific winners: A reporting-protocol audit of offline root-cause analysis benchmarks. *arXiv preprint* arXiv:2606.29159v1.
 - **In-text:** (Hu et al., 2026)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_Pooled-Leaderboards-Hide-System-Specific-Winners-A-Reporting-Protocol.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2026_Pooled-Leaderboards-Hide-System-Specific-Winners-A-Reporting-Protocol.pdf`
 - **Version:** Preprint (arXiv:2606.29159v1 [cs.AI], 28 Jun 2026, p. 1; page footer says "Preprint."). Not peer reviewed as far as the PDF shows. The artifact link is an anonymous 4open.science link (p. 17), so it was likely prepared for a double-blind venue. Page numbers may differ in any published version.
 - **Cite key:** hu2026pooled
 

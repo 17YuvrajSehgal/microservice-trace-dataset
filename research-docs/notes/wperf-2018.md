@@ -4,7 +4,7 @@
 
 - **APA:** Zhou, F., Gan, Y., Ma, S., & Wang, Y. (2018). wPerf: Generic off-CPU analysis to identify bottleneck waiting events. In *Proceedings of the 13th USENIX Symposium on Operating Systems Design and Implementation (OSDI '18)* (pp. 527–543). USENIX Association. https://www.usenix.org/conference/osdi18/presentation/zhou
 - **In-text:** (Zhou et al., 2018)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2018_wPerf-Generic-Off-CPU-Analysis-to-Identify-Bottleneck-Waiting-Events.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2018_wPerf-Generic-Off-CPU-Analysis-to-Identify-Bottleneck-Waiting-Events.pdf`
 - **Version:** Published (USENIX open-access proceedings copy, with the USENIX cover page). Page numbers in these notes are the printed proceedings pages (527–543). Printed page = PDF page + 525 (PDF page 1 is the cover sheet).
 - **Cite key:** zhou2018wperf
 

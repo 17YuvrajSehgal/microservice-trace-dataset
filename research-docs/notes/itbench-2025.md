@@ -4,7 +4,7 @@
 
 - **APA:** Jha, S., Arora, R., Watanabe, Y., Yanagawa, T., Chen, Y., Clark, J., Bhavya, B., Verma, M., Kumar, H., Kitahara, H., Zheutlin, N., Takano, S., Pathak, D., George, F., Wu, X., Turkkan, B. O., Vanloo, G., Nidd, M., Dai, T., ... Puri, R. (2025). ITBench: Evaluating AI agents across diverse real-world IT automation tasks. *arXiv preprint* arXiv:2502.05352v1. (45 authors in total, full list on p. 1.)
 - **In-text:** (Jha et al., 2025)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_ITBench-Evaluating-AI-Agents-across-Diverse-Real-World-IT-Automation-T.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2025_ITBench-Evaluating-AI-Agents-across-Diverse-Real-World-IT-Automation-T.pdf`
 - **Version:** Preprint, arXiv:2502.05352v1 [cs.AI], 7 Feb 2025 (p. 1). The layout is ICML-style. A published version may exist (possibly ICML 2025); page numbers below are for this arXiv v1 and may differ in the published version. To verify.
 - **Cite key:** jha2025itbench
 

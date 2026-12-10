@@ -4,7 +4,7 @@
 
 - **APA:** Gelle, L., Ezzati-Jivan, N., & Dagenais, M. R. (2021). Combining distributed and kernel tracing for performance analysis of cloud applications. *Electronics*, 10, 2610. https://doi.org/10.3390/electronics10212610
 - **In-text:** (Gelle et al., 2021)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/gelle-2021-combining-tracing/paper.pdf`
+- **PDF:** `research-docs/papers/sources/gelle-2021-combining-tracing/paper.pdf`
 - **Version:** Published version (MDPI *Electronics*, open access, CC BY). Received 10 Sep 2021, accepted 13 Oct 2021, published 26 Oct 2021 (p. 1). Page numbers below are the journal's "X of 24".
 - **Cite key:** gelle2021combining
 

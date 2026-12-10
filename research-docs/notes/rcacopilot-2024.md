@@ -4,7 +4,7 @@
 
 - **APA:** Chen, Y., Xie, H., Ma, M., Kang, Y., Gao, X., Shi, L., Cao, Y., Gao, X., Fan, H., Wen, M., Zeng, J., Ghosh, S., Zhang, X., Zhang, C., Lin, Q., Rajmohan, S., Zhang, D., & Xu, T. (2024). Automatic root cause analysis via large language models for cloud incidents. In *EuroSys '24, April 22–25, 2024, Athens, Greece*. ACM. https://doi.org/10.1145/3627703.3629553
 - **In-text:** (Chen et al., 2024)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/rcacopilot-2024/paper.pdf`
+- **PDF:** `research-docs/papers/sources/rcacopilot-2024/paper.pdf`
 - **Version:** Preprint. arXiv:2305.15778v4 [cs.SE], 13 Nov 2023 (p. 1 margin). It is typeset in the EuroSys '24 format with the ACM DOI, so it looks like the camera-ready text, but page numbers in the proceedings may differ (this PDF has pages 1-15). The proceedings title and page range are not printed in the PDF.
 - **Cite key:** chen2024rcacopilot
 

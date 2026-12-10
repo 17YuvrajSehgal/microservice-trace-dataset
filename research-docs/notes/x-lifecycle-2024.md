@@ -4,7 +4,7 @@
 
 - **APA:** Goel, D., Husain, F., Singh, A., Ghosh, S., Parayil, A., Bansal, C., Zhang, X., & Rajmohan, S. (2024). X-lifecycle learning for cloud incident management using LLMs. *arXiv preprint arXiv:2404.03662*.
 - **In-text:** (Goel et al., 2024)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_X-lifecycle-Learning-for-Cloud-Incident-Management-using-LLMs.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2024_X-lifecycle-Learning-for-Cloud-Incident-Management-using-LLMs.pdf`
 - **Version:** Preprint. arXiv:2404.03662v1 [cs.NI], dated 15 Feb 2024 (p. 1). It uses the ACM template but prints no venue, no DOI, no page range. A published version (if one exists) may have different page numbers. All page numbers below are for this arXiv PDF (12 pages).
 - **Cite key:** goel2024xlifecycle
 

@@ -27,3 +27,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0023](0023-2026-12-10-literature-round-1-started-24-readers-on-existing-.md) 2026-12-10 · note · Literature round 1 started: 24 readers on existing papers, one new search
 - [0024](0024-2026-12-10-round-1-23-papers-read-and-spot-checked-flow-of-ac.md) 2026-12-10 · note · Round 1: 23 papers read and spot-checked; Flow-of-Action PDF was the wrong paper
 - [0025](0025-2026-12-10-literature-round-1-done-24-papers-read-36-new-cand.md) 2026-12-10 · note · Literature round 1 done: 24 papers read, 36 new candidates found
+- [0026](0026-2026-12-10-existing-material-at-adoption.md) 2026-12-10 · note · existing material at adoption
+- [0027](0027-2026-12-10-papers-folder-moved-to-research-docs-papers-user-r.md) 2026-12-10 · decision · Papers folder moved to research-docs/papers (user request)

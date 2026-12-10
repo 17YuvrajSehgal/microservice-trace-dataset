@@ -4,7 +4,7 @@
 
 - **APA:** An, K., Yang, F., Lu, J., Li, L., Ren, Z., Huang, H., Wang, L., Zhao, P., Zheng, L., Kang, Y., Ding, H., Lin, Q., Rajmohan, S., Zhang, D., & Zhang, Q. (2024). Nissist: An incident mitigation copilot based on troubleshooting guides. *arXiv preprint* arXiv:2402.17531v2.
 - **In-text:** (An et al., 2024)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/nissist-2024/paper.pdf`
+- **PDF:** `research-docs/papers/sources/nissist-2024/paper.pdf`
 - **Version:** preprint (arXiv:2402.17531v2 [cs.SE], 10 May 2024, p. 1). The paper calls itself "Work in progress, code will be released later" (p. 1, footnote). The page layout looks like a conference demo track, but no venue is printed. If a published version exists, page numbers may differ.
 - **Cite key:** an2024nissist
 

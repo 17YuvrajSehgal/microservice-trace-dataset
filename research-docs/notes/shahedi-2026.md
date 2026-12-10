@@ -4,7 +4,7 @@
 
 - **APA:** Shahedi, K., Li, H., Lamothe, M., & Khomh, F. (2026). Discovering performance archetypes: Critical-path-aware pattern analysis and regression detection. In *Proceedings of the 41st IEEE/ACM International Conference on Automated Software Engineering (ASE '26)*, Munich, Germany, October 12-16, 2026. ACM. https://doi.org/10.1145/3832783.3834426
 - **In-text:** (Shahedi et al., 2026)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/shahedi-2026-performance-archetypes/paper.pdf`
+- **PDF:** `research-docs/papers/sources/shahedi-2026-performance-archetypes/paper.pdf`
 - **Version:** arXiv preprint arXiv:2609.17179v1 [cs.PF], 15 Sep 2026 (p. 1), in the ASE '26 camera-ready layout (13 pages, "Received 2026-03-26; accepted 2026-06-18", p. 13). Page numbers here are the PDF pages 1-13. The page range in the ACM proceedings is not printed, so it may differ.
 - **Cite key:** shahedi2026archetypes
 

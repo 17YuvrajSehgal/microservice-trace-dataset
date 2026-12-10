@@ -4,7 +4,7 @@
 
 - **APA:** Pei, C., Wang, Z., Liu, F., Li, Z., Liu, Y., He, X., Kang, R., Zhang, T., Chen, J., Li, J., Xie, G., & Pei, D. (2025). Flow-of-Action: SOP enhanced LLM-based multi-agent system for root cause analysis. In *Companion Proceedings of the ACM Web Conference 2025 (WWW Companion '25)*. ACM. https://doi.org/10.1145/3701716.3715225 (arXiv:2502.08224v1)
 - **In-text:** (Pei et al., 2025)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/flow-of-action-2025/paper.pdf`
+- **PDF:** `research-docs/papers/sources/flow-of-action-2025/paper.pdf`
 - **Version:** arXiv preprint 2502.08224v1 [cs.SE], 12 Feb 2025 (p. 1). The PDF prints the published WWW Companion '25 header and the DOI 10.1145/3701716.3715225 (p. 1), so it looks like the camera-ready text. Page numbers below are the PDF's 1-10. Page numbers in the ACM proceedings will differ.
 - **Cite key:** pei2025flowofaction
 

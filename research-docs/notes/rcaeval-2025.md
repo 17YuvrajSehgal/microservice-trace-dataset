@@ -4,7 +4,7 @@
 
 - **APA:** Pham, L., Zhang, H., Ha, H., Salim, F., & Zhang, X. (2025). RCAEval: A Benchmark for Root Cause Analysis of Microservice Systems with Telemetry Data. In *Companion Proceedings of the ACM Web Conference 2025 (WWW Companion '25)*, April 28-May 2, 2025, Sydney, NSW, Australia. ACM, New York, NY, USA, 4 pages. https://doi.org/10.1145/3701716.3715290
 - **In-text:** (Pham et al., 2025)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/pham-2024-rcaeval/paper.pdf`
+- **PDF:** `research-docs/papers/sources/pham-2024-rcaeval/paper.pdf`
 - **Version:** arXiv preprint arXiv:2412.17015v5 [cs.SE], 3 Feb 2025 (p. 1, side margin). It carries the WWW Companion '25 reference block and DOI, so it is probably the camera-ready text. Page numbers here are 1-4 of the PDF; the published page range in the proceedings is not printed and may differ.
 - **Cite key:** pham2025rcaeval
 

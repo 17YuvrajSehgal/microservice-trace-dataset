@@ -4,7 +4,7 @@
 
 - **APA:** {Authors (Year). Title. *Venue*, vol(issue), pages. https://doi.org/...}
 - **In-text:** (Author, Year) / (Author & Author, Year) / (Author et al., Year)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/{file}.pdf`
+- **PDF:** `research-docs/papers/{file}.pdf`
 - **Version:** {published / working paper / preprint / report}. {If not the final version, say so and where page numbers may differ.}
 - **Cite key:** {firstauthorYEARkeyword} <!-- citation tooling comes later; keep the key stable -->
 

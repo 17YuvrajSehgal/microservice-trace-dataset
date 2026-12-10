@@ -3,7 +3,7 @@
 **For:** writing the motivation / related-work section of the thesis, the
 proposal, or the "why this matters" slides. Written 19 October 2026.
 
-**Sources:** the curated library at `DOCS/reading-papers/` (111 sources,
+**Sources:** the curated library at `research-docs/papers/` (111 sources,
 `table.md`, `index.yaml`), the repo's own analysis in `DOCS/thesis/PROPOSAL.md` §3,
 `non-llm-baseline.md`, `DOCS/msr-research.md`,
 `blueprints/REFERENCE-PACK-FOR-KERNEL-TRACE.md`, and the measured comparisons in
@@ -44,12 +44,12 @@ The two sets do not coincide:
   **`denys-2023-distributed-critical-path`, which has no file on disk at all.**
 
 > ## The rule
-> **Cite a source only if `DOCS/reading-papers/sources/<slug>/paper.md` exists.**
+> **Cite a source only if `research-docs/papers/sources/<slug>/paper.md` exists.**
 > That is 55 sources. Everything else needs reading first.
 
 ### The second library is entirely unread
 
-`DOCS/reading-papers/claude-recommendations/` holds 77 PDFs and a 72-row themed
+`research-docs/papers/claude-recommendations/` holds 77 PDFs and a 72-row themed
 `reading_tracker.csv`. **Every row reads `Status: Not Started`.** It is a useful
 map of the field; it is not a bibliography.
 
@@ -297,7 +297,7 @@ supervisor's own recommendation folder.
 | **Cryptomining Detection in Container Clouds** | **Karn et al., IEEE TPDS 32(3), 2021** | **[S]** detects miners from **syscalls not CPU**, because *"CPU usage is a good first-order metric"* that false-alarms on busy workloads |
 
 > ⚠ **Three OS-noise PDFs sit unregistered at the root of
-> `DOCS/reading-papers/`** — *Operating System Noise in the Linux Kernel*,
+> `research-docs/papers/`** — *Operating System Noise in the Linux Kernel*,
 > *OS noise mitigations for benchmarking…*, and *Resource Life-Cycle Aware Noise
 > Detection via Kernel Event Monitoring*. **They have no slug, no metadata, no
 > summary, and are referenced nowhere in the repo.** Given that the agentic leg
@@ -584,7 +584,7 @@ is really 2021. **Trust `table.md`'s corrections over `index.yaml` and
 ## 8. Where everything lives
 
 ```
-DOCS/reading-papers/
+research-docs/papers/
 ├── sources/<slug>/
 │   ├── paper.md               ← CITE ONLY IF THIS EXISTS (55 of 111)
 │   └── meta.yaml              status: is STALE — see §0
@@ -600,7 +600,7 @@ DOCS/reading-papers/
 | File | What |
 |---|---|
 | `blueprints/REFERENCE-PACK-FOR-KERNEL-TRACE.md` | **the only citation-quality related-work review in the repo.** 75 KB |
-| `DOCS/reading-papers/table.md` | per-source positioning notes, corrections, do-not-quote warnings |
+| `research-docs/papers/table.md` | per-source positioning notes, corrections, do-not-quote warnings |
 | `non-llm-baseline.md` | why BARO was chosen over causal-discovery methods |
 | `DOCS/thesis/PROPOSAL.md` §3 | background and the three-part gap |
 | `DOCS/msr-research.md` §2 | the dataset comparison table |

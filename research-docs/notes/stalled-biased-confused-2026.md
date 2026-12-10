@@ -4,7 +4,7 @@
 
 - **APA:** Riddell, E., Riddell, J., Sun, G., Antkiewicz, M., & Czarnecki, K. (2026). Stalled, Biased, and Confused: Uncovering Reasoning Failures in LLMs for Cloud-Based Root Cause Analysis. In *2026 IEEE/ACM Third International Conference on AI Foundation Models and Software Engineering (FORGE '26)*, April 12–13, 2026, Rio de Janeiro, Brazil. ACM, New York, NY, USA, 19 pages. https://doi.org/10.1145/3793655.3793732
 - **In-text:** (Riddell et al., 2026)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_Stalled-Biased-and-Confused-Uncovering-Reasoning-Failures-in-LLMs-for.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2026_Stalled-Biased-and-Confused-Uncovering-Reasoning-Failures-in-LLMs-for.pdf`
 - **Version:** The PDF is the arXiv copy (arXiv:2601.22208v1 [cs.SE], 29 Jan 2026, p. 1 margin) of the FORGE '26 paper. It carries the ACM footer and DOI, so it looks like the camera-ready text, but page numbers may differ from the ACM Digital Library version. 19 pages incl. appendix.
 - **Cite key:** riddell2026stalled
 

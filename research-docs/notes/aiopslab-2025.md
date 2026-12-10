@@ -4,7 +4,7 @@
 
 - **APA:** Chen, Y., Shetty, M., Somashekar, G., Ma, M., Simmhan, Y., Mace, J., Bansal, C., Wang, R., & Rajmohan, S. (2025). AIOpsLab: A holistic framework to evaluate AI agents for enabling autonomous clouds. *arXiv preprint arXiv:2501.06706* (v1).
 - **In-text:** (Chen et al., 2025)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/aiopslab-2025/paper.pdf`
+- **PDF:** `research-docs/papers/sources/aiopslab-2025/paper.pdf`
 - **Version:** preprint (arXiv:2501.06706v1 [cs.AI], 12 Jan 2025, printed on p. 1). The PDF has no venue line. A later published version may exist; page numbers and numbers in tables may differ there.
 - **Cite key:** chen2025aiopslab
 

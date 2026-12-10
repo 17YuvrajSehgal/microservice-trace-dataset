@@ -4,7 +4,7 @@
 
 - **APA:** Xu, J., Zhang, Q., Zhong, Z., He, S., Zhang, C., Lin, Q., Pei, D., He, P., Zhang, D., & Zhang, Q. (2025). OpenRCA: Can large language models locate the root cause of software failures? *International Conference on Learning Representations (ICLR 2025)*. (DOI / URL: to verify)
 - **In-text:** (Xu et al., 2025)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/13411_OpenRCA_Can_Large_Langua.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/13411_OpenRCA_Can_Large_Langua.pdf`
 - **Version:** Published conference paper. Every page header says "Published as a conference paper at ICLR 2025" (p. 1). ICLR has no proceedings page numbers, so page numbers below are PDF pages 1-29. The file name ("13411_...") suggests it is the OpenReview camera-ready (to verify).
 - **Cite key:** xu2025openrca
 

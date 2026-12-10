@@ -10,6 +10,6 @@
 - **Task scope:** -
 - **Next step:** - (set it with `stage next-step "..."`)
 - **Open questions:** 0 blocking, 4 other (see research-docs/QUESTIONS.md)
-- **Papers:** 239 registered: 24 read, 178 downloaded and not read yet, 36 candidates, 1 waiting for manual download, 0 unreadable, 0 unavailable
+- **Papers:** 240 registered: 24 read, 178 downloaded and not read yet, 36 candidates, 1 waiting for manual download, 1 unreadable, 0 unavailable
 - **Papers waiting for you to download:** 1 (see research-docs/literature/MISSING.md)
 - **Waiting for approval:** nothing

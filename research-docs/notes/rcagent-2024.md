@@ -4,7 +4,7 @@
 
 - **APA:** Wang, Z., Liu, Z., Zhang, Y., Zhong, A., Wang, J., Yin, F., Fan, L., Wu, L., & Wen, Q. (2024). RCAgent: Cloud root cause analysis by autonomous agents with tool-augmented large language models. In *Proceedings of the 33rd ACM International Conference on Information and Knowledge Management (CIKM '24)*. ACM. https://doi.org/10.1145/3627673.3680016
 - **In-text:** (Wang et al., 2024)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_RCAgent-Cloud-Root-Cause-Analysis-by-Autonomous-Agents-with-Tool-Augme.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2024_RCAgent-Cloud-Root-Cause-Analysis-by-Autonomous-Agents-with-Tool-Augme.pdf`
 - **Version:** arXiv preprint arXiv:2310.16340v3 (2 Aug 2024), set in the CIKM '24 camera-ready format (p. 1). The page numbers below are the 1-9 of the PDF. Page numbers in the ACM proceedings will differ. The ACM reference on p. 1 gives no page range.
 - **Cite key:** wang2024rcagent
 

@@ -4,7 +4,7 @@
 
 - **APA:** Giraldeau, F., & Dagenais, M. (2016). Wait analysis of distributed systems using kernel tracing. *IEEE Transactions on Parallel and Distributed Systems*, 27(8), 2450-2461. https://doi.org/10.1109/TPDS.2015.2488629
 - **In-text:** (Giraldeau & Dagenais, 2016)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/giraldeau-2016-wait-analysis/paper.pdf`
+- **PDF:** `research-docs/papers/sources/giraldeau-2016-wait-analysis/paper.pdf`
 - **Version:** Published version (publisher PDF from the PolyPublie repository, p. 1 of the PDF is a repository cover sheet). Page numbers below are the printed journal pages 2450-2461. PDF page = journal page minus 2448 (journal p. 2450 = PDF p. 2).
 - **Cite key:** giraldeau2016wait
 

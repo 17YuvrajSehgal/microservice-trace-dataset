@@ -3,1933 +3,2309 @@
     "id": "P-002",
     "title": "The Linux Scheduler- a Decade of Wasted Cores",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/1 host-cpu-saturation (anomaly_cpu)/The Linux Scheduler- a Decade of Wasted Cores.pdf",
+    "file": "research-docs/papers/blueprint-references/1 host-cpu-saturation (anomaly_cpu)/The Linux Scheduler- a Decade of Wasted Cores.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-003",
     "title": "CPU bandwidth control for CFS (in Proceedings of the Linux Symposium 2010)",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/10 service-cpu-throttle (svc_cpu_cap)/CPU bandwidth control for CFS (in Proceedings of the Linux Symposium 2010).pdf",
+    "file": "research-docs/papers/blueprint-references/10 service-cpu-throttle (svc_cpu_cap)/CPU bandwidth control for CFS (in Proceedings of the Linux Symposium 2010).pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-004",
     "title": "Mitigating Unnecessary Throttling in Linux CFS Bandwidth Control",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/10 service-cpu-throttle (svc_cpu_cap)/Mitigating Unnecessary Throttling in Linux CFS Bandwidth Control.pdf",
+    "file": "research-docs/papers/blueprint-references/10 service-cpu-throttle (svc_cpu_cap)/Mitigating Unnecessary Throttling in Linux CFS Bandwidth Control.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-005",
     "title": "A Deep Dive into DNS Query Failures",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/11 dns-delay/A Deep Dive into DNS Query Failures.pdf",
+    "file": "research-docs/papers/blueprint-references/11 dns-delay/A Deep Dive into DNS Query Failures.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-006",
     "title": "Memory and Resource Leak Defects and their repairs in Java Projects",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/12 fd-exhaustion/Memory and Resource Leak Defects and their repairs in Java Projects.pdf",
+    "file": "research-docs/papers/blueprint-references/12 fd-exhaustion/Memory and Resource Leak Defects and their repairs in Java Projects.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-007",
     "title": "TMO- Transparent Memory Offloading in Datacenters",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/15 service-memory-cap/TMO- Transparent Memory Offloading in Datacenters.pdf",
+    "file": "research-docs/papers/blueprint-references/15 service-memory-cap/TMO- Transparent Memory Offloading in Datacenters.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-008",
     "title": "Multi-level host-based intrusion detection system for Internet of things",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/16 data-exfiltration/Multi-level host-based intrusion detection system for Internet of things.pdf",
+    "file": "research-docs/papers/blueprint-references/16 data-exfiltration/Multi-level host-based intrusion detection system for Internet of things.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-009",
     "title": "REPLICAWATCHER- Training-less Anomaly Detection in Containerized Microservices",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/16 data-exfiltration/REPLICAWATCHER- Training-less Anomaly Detection in Containerized Microservices.pdf",
+    "file": "research-docs/papers/blueprint-references/16 data-exfiltration/REPLICAWATCHER- Training-less Anomaly Detection in Containerized Microservices.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-011",
     "title": "Taking the Blame Game out of Data Centers Operations with NetPoirot",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/2 network-path-degradation (anomaly_net, svc_net)/Taking the Blame Game out of Data Centers Operations with NetPoirot.pdf",
+    "file": "research-docs/papers/blueprint-references/2 network-path-degradation (anomaly_net, svc_net)/Taking the Blame Game out of Data Centers Operations with NetPoirot.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-012",
     "title": "Why Does the Cloud Stop Computing",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/2 network-path-degradation (anomaly_net, svc_net)/Why Does the Cloud Stop Computing.pdf",
+    "file": "research-docs/papers/blueprint-references/2 network-path-degradation (anomaly_net, svc_net)/Why Does the Cloud Stop Computing.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-014",
     "title": "2016 SoCC COS",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/2016_SoCC_COS.pdf",
+    "file": "research-docs/papers/blueprint-references/2016_SoCC_COS.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-015",
     "title": "2025 MasoumehNourollahi",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/2025_MasoumehNourollahi.pdf",
+    "file": "research-docs/papers/blueprint-references/2025_MasoumehNourollahi.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-016",
     "title": "2412.17015v5",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/2412.17015v5.pdf",
+    "file": "research-docs/papers/blueprint-references/2412.17015v5.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-017",
     "title": "Memory and Resource Leak Defects and their repairs in Java Projects",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/3 connection-pool-exhaustion (conn_pool_exhaustion)/Memory and Resource Leak Defects and their repairs in Java Projects.pdf",
+    "file": "research-docs/papers/blueprint-references/3 connection-pool-exhaustion (conn_pool_exhaustion)/Memory and Resource Leak Defects and their repairs in Java Projects.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-018",
     "title": "Understanding Real-World Timeout Problems in Cloud Server Systems",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/3 connection-pool-exhaustion (conn_pool_exhaustion)/Understanding Real-World Timeout Problems in Cloud Server Systems.pdf",
+    "file": "research-docs/papers/blueprint-references/3 connection-pool-exhaustion (conn_pool_exhaustion)/Understanding Real-World Timeout Problems in Cloud Server Systems.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-019",
     "title": "US Patent 11,750,692 Connection pool anomaly detection mechanism (Salesforce)",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/3 connection-pool-exhaustion (conn_pool_exhaustion)/US Patent 11,750,692 Connection pool anomaly detection mechanism (Salesforce).pdf",
+    "file": "research-docs/papers/blueprint-references/3 connection-pool-exhaustion (conn_pool_exhaustion)/US Patent 11,750,692 Connection pool anomaly detection mechanism (Salesforce).pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-021",
     "title": "Fuss, Futexes and Furwocks- Fast Userlevel Locking",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/4 deadlock-lock-order (deadlock)/Fuss, Futexes and Furwocks- Fast Userlevel Locking.pdf",
+    "file": "research-docs/papers/blueprint-references/4 deadlock-lock-order (deadlock)/Fuss, Futexes and Furwocks- Fast Userlevel Locking.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-022",
     "title": "Learning from Mistakes — A Comprehensive Study on RealWorld Concurrency Bug Characteristics",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/4 deadlock-lock-order (deadlock)/Learning from Mistakes — A Comprehensive Study on RealWorld Concurrency Bug Characteristics.pdf",
+    "file": "research-docs/papers/blueprint-references/4 deadlock-lock-order (deadlock)/Learning from Mistakes — A Comprehensive Study on RealWorld Concurrency Bug Characteristics.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-023",
     "title": "Understanding Real-World Concurrency Bugs in Go",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/4 deadlock-lock-order (deadlock)/Understanding Real-World Concurrency Bugs in Go.pdf",
+    "file": "research-docs/papers/blueprint-references/4 deadlock-lock-order (deadlock)/Understanding Real-World Concurrency Bugs in Go.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-024",
     "title": "Metastable Failures in Distributed Systems",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/5 dependency-outage-retry-storm (dependency_outage)/Metastable Failures in Distributed Systems.pdf",
+    "file": "research-docs/papers/blueprint-references/5 dependency-outage-retry-storm (dependency_outage)/Metastable Failures in Distributed Systems.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-025",
     "title": "Understanding Real-World Timeout Problems in Cloud Server Systems",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/5 dependency-outage-retry-storm (dependency_outage)/Understanding Real-World Timeout Problems in Cloud Server Systems.pdf",
+    "file": "research-docs/papers/blueprint-references/5 dependency-outage-retry-storm (dependency_outage)/Understanding Real-World Timeout Problems in Cloud Server Systems.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-026",
     "title": "Understanding Real-World Timeout",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/5 dependency-outage-retry-storm (dependency_outage)/Understanding Real-World Timeout.pdf",
+    "file": "research-docs/papers/blueprint-references/5 dependency-outage-retry-storm (dependency_outage)/Understanding Real-World Timeout.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-027",
     "title": "Fuss, Futexes and Furwocks- Fast Userlevel Locking",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/6 lock-contention-futex-storm (lock_contention)/Fuss, Futexes and Furwocks- Fast Userlevel Locking.pdf",
+    "file": "research-docs/papers/blueprint-references/6 lock-contention-futex-storm (lock_contention)/Fuss, Futexes and Furwocks- Fast Userlevel Locking.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-028",
     "title": "Multi-Level Execution Trace Based Lock Contention Analysis",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/6 lock-contention-futex-storm (lock_contention)/Multi-Level_Execution_Trace_Based_Lock_Contention_Analysis.pdf",
+    "file": "research-docs/papers/blueprint-references/6 lock-contention-futex-storm (lock_contention)/Multi-Level_Execution_Trace_Based_Lock_Contention_Analysis.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-031",
     "title": "CPI2- CPU performance isolation for shared compute clusters",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/7 cpu-contention-co-tenant (noisy_neighbor)/CPI2- CPU performance isolation for shared compute clusters.pdf",
+    "file": "research-docs/papers/blueprint-references/7 cpu-contention-co-tenant (noisy_neighbor)/CPI2- CPU performance isolation for shared compute clusters.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-032",
     "title": "Heracles- Improving Resource Efficiency at Scale",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/7 cpu-contention-co-tenant (noisy_neighbor)/Heracles- Improving Resource Efficiency at Scale.pdf",
+    "file": "research-docs/papers/blueprint-references/7 cpu-contention-co-tenant (noisy_neighbor)/Heracles- Improving Resource Efficiency at Scale.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-033",
     "title": "Multi-Level Execution Trace Based Lock Contention Analysis",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/8 priority-inversion-nice (priority_inversion)/Multi-Level_Execution_Trace_Based_Lock_Contention_Analysis.pdf",
+    "file": "research-docs/papers/blueprint-references/8 priority-inversion-nice (priority_inversion)/Multi-Level_Execution_Trace_Based_Lock_Contention_Analysis.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-034",
     "title": "Priority Inheritance Protocols- An Approach to Real-Time Synchronization",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/8 priority-inversion-nice (priority_inversion)/Priority Inheritance Protocols- An Approach to Real-Time Synchronization.pdf",
+    "file": "research-docs/papers/blueprint-references/8 priority-inversion-nice (priority_inversion)/Priority Inheritance Protocols- An Approach to Real-Time Synchronization.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-036",
     "title": "Critical Path Analysis through Hierarchical Distributed Virtualized Environments Using Host Kernel Tracing",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/Critical Path Analysis through Hierarchical Distributed Virtualized Environments Using Host Kernel Tracing.pdf",
+    "file": "research-docs/papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/Critical Path Analysis through Hierarchical Distributed Virtualized Environments Using Host Kernel Tracing.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-037",
     "title": "Fault analysis and debugging of microservice systems  Industrial",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/Fault analysis and debugging of microservice systems_ Industrial.pdf",
+    "file": "research-docs/papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/Fault analysis and debugging of microservice systems_ Industrial.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-038",
     "title": "How not to Structure Your Database-Backed Web Applications- A Study of Performance Bugs in the Wild",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/How not to Structure Your Database-Backed Web Applications- A Study of Performance Bugs in the Wild.pdf",
+    "file": "research-docs/papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/How not to Structure Your Database-Backed Web Applications- A Study of Performance Bugs in the Wild.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-039",
     "title": "Understanding Real-World Timeout Problems in Cloud Server Systems",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/Understanding Real-World Timeout Problems in Cloud Server Systems.pdf",
+    "file": "research-docs/papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/Understanding Real-World Timeout Problems in Cloud Server Systems.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-040",
     "title": "Fault analysis and debugging of microservice systems  Industrial",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/Fault analysis and debugging of microservice systems_ Industrial.pdf",
+    "file": "research-docs/papers/blueprint-references/Fault analysis and debugging of microservice systems_ Industrial.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-041",
     "title": "A Sense of Time for JavaScript and Node.js - First-Class Timeouts as a Cure for Event Handler Poisoning",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/A Sense of Time for JavaScript and Node.js - First-Class Timeouts as a Cure for Event Handler Poisoning.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/A Sense of Time for JavaScript and Node.js - First-Class Timeouts as a Cure for Event Handler Poisoning.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-042",
     "title": "An Empirical Study on the Characteristics of Database Access Bugs in Java Applications",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/An Empirical Study on the Characteristics of Database Access Bugs in Java Applications.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/An Empirical Study on the Characteristics of Database Access Bugs in Java Applications.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-043",
     "title": "Cryptomining Detection in Container Clouds Using System Calls and Explainable Machine Learning",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Cryptomining Detection in Container Clouds Using System Calls and Explainable Machine Learning.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Cryptomining Detection in Container Clouds Using System Calls and Explainable Machine Learning.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-044",
     "title": "Detecting Performance Anti-patterns for Applications Developed using Object-Relational Mapping",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Detecting Performance Anti-patterns for Applications Developed using Object-Relational Mapping.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Detecting Performance Anti-patterns for Applications Developed using Object-Relational Mapping.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-045",
     "title": "DrAsync - Identifying and Visualizing Anti-Patterns in Asynchronous JavaScript",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/DrAsync - Identifying and Visualizing Anti-Patterns in Asynchronous JavaScript.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/DrAsync - Identifying and Visualizing Anti-Patterns in Asynchronous JavaScript.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-046",
     "title": "How not to Structure Your Database-Backed Web Applications- A Study of Performance Bugs in the Wild",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/How not to Structure Your Database-Backed Web Applications- A Study of Performance Bugs in the Wild.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/How not to Structure Your Database-Backed Web Applications- A Study of Performance Bugs in the Wild.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-047",
     "title": "Learning from Mistakes — A Comprehensive Study on RealWorld Concurrency Bug Characteristics",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Learning from Mistakes — A Comprehensive Study on RealWorld Concurrency Bug Characteristics.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Learning from Mistakes — A Comprehensive Study on RealWorld Concurrency Bug Characteristics.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-048",
     "title": "Memory and Resource Leak Defects and their repairs in Java Projects",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Memory and Resource Leak Defects and their repairs in Java Projects.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Memory and Resource Leak Defects and their repairs in Java Projects.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-049",
     "title": "Metastable Failures in Distributed Systems",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Metastable Failures in Distributed Systems.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Metastable Failures in Distributed Systems.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-050",
     "title": "Multi-level host-based intrusion detection system for Internet of things",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Multi-level host-based intrusion detection system for Internet of things.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Multi-level host-based intrusion detection system for Internet of things.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-051",
     "title": "Multi-Level Execution Trace Based Lock Contention Analysis",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Multi-Level_Execution_Trace_Based_Lock_Contention_Analysis.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Multi-Level_Execution_Trace_Based_Lock_Contention_Analysis.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-052",
     "title": "TMO- Transparent Memory Offloading in Datacenters",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/TMO- Transparent Memory Offloading in Datacenters.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/TMO- Transparent Memory Offloading in Datacenters.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-053",
     "title": "Understanding and Detecting Real-World Performance Bugs",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Understanding and Detecting Real-World Performance Bugs.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Understanding and Detecting Real-World Performance Bugs.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-054",
     "title": "Understanding Real-World Timeout Problems in Cloud Server Systems",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Understanding Real-World Timeout Problems in Cloud Server Systems.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Understanding Real-World Timeout Problems in Cloud Server Systems.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-055",
     "title": "Why Does the Cloud Stop Computing",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/future-blueprints/Why Does the Cloud Stop Computing.pdf",
+    "file": "research-docs/papers/blueprint-references/future-blueprints/Why Does the Cloud Stop Computing.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-056",
     "title": "2016 SoCC COS",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/2016_SoCC_COS.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/2016_SoCC_COS.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-057",
     "title": "2412.17015v5",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/2412.17015v5.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/2412.17015v5.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-059",
     "title": "Anomaly detection in microservice environments using distributed tracing data analysis and NLP",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Anomaly detection in microservice environments using distributed tracing data analysis and NLP.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/Anomaly detection in microservice environments using distributed tracing data analysis and NLP.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-062",
     "title": "Beyond Fault Localization - A Trajectory-Level Study of LLM Agents for Microservice RCA",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Beyond Fault Localization - A Trajectory-Level Study of LLM Agents for Microservice RCA.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/Beyond Fault Localization - A Trajectory-Level Study of LLM Agents for Microservice RCA.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-063",
     "title": "Exploring LLM-based Agents for Root Cause Analysis",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Exploring LLM-based Agents for Root Cause Analysis.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/Exploring LLM-based Agents for Root Cause Analysis.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-064",
     "title": "FixItFlow - Automated Troubleshooting Guide Generation from Cloud Incidents",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/FixItFlow - Automated Troubleshooting Guide Generation from Cloud Incidents.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/FixItFlow - Automated Troubleshooting Guide Generation from Cloud Incidents.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-066",
     "title": "Mining root cause knowledge from cloud service incident investigations for AIOps",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Mining root cause knowledge from cloud service incident investigations for AIOps.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/Mining root cause knowledge from cloud service incident investigations for AIOps.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-068",
     "title": "On the Nature of Issues in Five Open Source Microservices Systems- An Empirical Study",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/On the Nature of Issues in Five Open Source Microservices Systems- An Empirical Study.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/On the Nature of Issues in Five Open Source Microservices Systems- An Empirical Study.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-069",
     "title": "Rethinking the TCP Nagle Algorithm",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Rethinking the TCP Nagle Algorithm.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/Rethinking the TCP Nagle Algorithm.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-070",
     "title": "SiriusHelper - An LLM Agent-Based Operations Assistant for Big Data Platforms",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/SiriusHelper - An LLM Agent-Based Operations Assistant for Big Data Platforms.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/SiriusHelper - An LLM Agent-Based Operations Assistant for Big Data Platforms.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-072",
     "title": "System Performance Anomaly Detection using Tracing Data Analysis (PhD thesis)",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/System Performance Anomaly Detection using Tracing Data Analysis (PhD thesis).pdf",
+    "file": "research-docs/papers/blueprint-references/misc/System Performance Anomaly Detection using Tracing Data Analysis (PhD thesis).pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-073",
     "title": "Understanding and Detecting Real-World Performance Bugs",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Understanding and Detecting Real-World Performance Bugs.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/Understanding and Detecting Real-World Performance Bugs.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-074",
     "title": "Understanding the Issues, Their Causes and Solutions in Microservices Systems",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/misc/Understanding the Issues, Their Causes and Solutions in Microservices Systems.pdf",
+    "file": "research-docs/papers/blueprint-references/misc/Understanding the Issues, Their Causes and Solutions in Microservices Systems.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-076",
     "title": "1Discovering Performance Archetypes",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/1Discovering Performance Archetypes.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/1Discovering Performance Archetypes.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-077",
     "title": "2MSoFSAnomaly",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/2MSoFSAnomaly.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/2MSoFSAnomaly.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-078",
     "title": "3ASFC",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/3ASFC.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/3ASFC.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-079",
     "title": "4dynamicspotter-paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/4dynamicspotter-paper.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/4dynamicspotter-paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-080",
     "title": "5PPD paper.md",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/5PPD_paper.md.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/5PPD_paper.md.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-081",
     "title": "Encyclopedia of Crash Dump 1200pg - libgen.lc",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/Encyclopedia of Crash Dump 1200pg - libgen.lc.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/Encyclopedia of Crash Dump 1200pg - libgen.lc.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-082",
     "title": "Performance Problem Diagnostics 486pg",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/Performance_Problem_Diagnostics_486pg.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/Performance_Problem_Diagnostics_486pg.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-083",
     "title": "Sauradip Ghosh 40115287 147pg",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/Sauradip_Ghosh_40115287_147pg.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/Sauradip_Ghosh_40115287_147pg.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-084",
     "title": "Wert Alexander 300pg",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/blueprint-references/prof-recommendation/Wert_Alexander_300pg.pdf",
+    "file": "research-docs/papers/blueprint-references/prof-recommendation/Wert_Alexander_300pg.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-085",
     "title": "13411 OpenRCA Can Large Langua",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/13411_OpenRCA_Can_Large_Langua.pdf",
+    "file": "research-docs/papers/claude-recommendations/13411_OpenRCA_Can_Large_Langua.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/openrca-2025.md"
   },
   {
     "id": "P-086",
     "title": "2006 The-LTTng-Tracer-A-Low-Impact-Performance-and-Behavior-Monitor-for-GNU",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2006_The-LTTng-Tracer-A-Low-Impact-Performance-and-Behavior-Monitor-for-GNU.pdf",
+    "file": "research-docs/papers/claude-recommendations/2006_The-LTTng-Tracer-A-Low-Impact-Performance-and-Behavior-Monitor-for-GNU.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-087",
     "title": "2007 Bayesian-Online-Changepoint-Detection-BOCPD",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2007_Bayesian-Online-Changepoint-Detection-BOCPD.pdf",
+    "file": "research-docs/papers/claude-recommendations/2007_Bayesian-Online-Changepoint-Detection-BOCPD.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-088",
     "title": "2010 Dapper-a-Large-Scale-Distributed-Systems-Tracing-Infrastructure",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2010_Dapper-a-Large-Scale-Distributed-Systems-Tracing-Infrastructure.pdf",
+    "file": "research-docs/papers/claude-recommendations/2010_Dapper-a-Large-Scale-Distributed-Systems-Tracing-Infrastructure.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-089",
     "title": "2014 So-You-Want-To-Trace-Your-Distributed-System-Key-Design-Insights-from",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2014_So-You-Want-To-Trace-Your-Distributed-System-Key-Design-Insights-from.pdf",
+    "file": "research-docs/papers/claude-recommendations/2014_So-You-Want-To-Trace-Your-Distributed-System-Key-Design-Insights-from.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-090",
     "title": "2018 A-Directed-Acyclic-Graph-Approach-to-Online-Log-Parsing-Drain-DAG",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2018_A-Directed-Acyclic-Graph-Approach-to-Online-Log-Parsing-Drain-DAG.pdf",
+    "file": "research-docs/papers/claude-recommendations/2018_A-Directed-Acyclic-Graph-Approach-to-Online-Log-Parsing-Drain-DAG.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-091",
     "title": "2018 Survey-and-Analysis-of-Kernel-and-Userspace-Tracers-on-Linux",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2018_Survey-and-Analysis-of-Kernel-and-Userspace-Tracers-on-Linux.pdf",
+    "file": "research-docs/papers/claude-recommendations/2018_Survey-and-Analysis-of-Kernel-and-Userspace-Tracers-on-Linux.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-092",
     "title": "2018 Unsupervised-Anomaly-Detection-via-Variational-Auto-Encoder-for-Season",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2018_Unsupervised-Anomaly-Detection-via-Variational-Auto-Encoder-for-Season.pdf",
+    "file": "research-docs/papers/claude-recommendations/2018_Unsupervised-Anomaly-Detection-via-Variational-Auto-Encoder-for-Season.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-093",
     "title": "2018 wPerf-Generic-Off-CPU-Analysis-to-Identify-Bottleneck-Waiting-Events",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2018_wPerf-Generic-Off-CPU-Analysis-to-Identify-Bottleneck-Waiting-Events.pdf",
+    "file": "research-docs/papers/claude-recommendations/2018_wPerf-Generic-Off-CPU-Analysis-to-Identify-Bottleneck-Waiting-Events.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/wperf-2018.md"
   },
   {
     "id": "P-094",
     "title": "2019 Tools-and-Benchmarks-for-Automated-Log-Parsing",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2019_Tools-and-Benchmarks-for-Automated-Log-Parsing.pdf",
+    "file": "research-docs/papers/claude-recommendations/2019_Tools-and-Benchmarks-for-Automated-Log-Parsing.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-096",
     "title": "2021 Current-Time-Series-Anomaly-Detection-Benchmarks-are-Flawed-and-are-Cr",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2021_Current-Time-Series-Anomaly-Detection-Benchmarks-are-Flawed-and-are-Cr.pdf",
+    "file": "research-docs/papers/claude-recommendations/2021_Current-Time-Series-Anomaly-Detection-Benchmarks-are-Flawed-and-are-Cr.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-097",
     "title": "2022 Anomaly-Detection-in-Time-Series-A-Comprehensive-Evaluation-TimeEval",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2022_Anomaly-Detection-in-Time-Series-A-Comprehensive-Evaluation-TimeEval.pdf",
+    "file": "research-docs/papers/claude-recommendations/2022_Anomaly-Detection-in-Time-Series-A-Comprehensive-Evaluation-TimeEval.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-098",
     "title": "2022 CIRCA-Causal-Inference-Based-Root-Cause-Analysis-for-Online-Service-Sy",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2022_CIRCA-Causal-Inference-Based-Root-Cause-Analysis-for-Online-Service-Sy.pdf",
+    "file": "research-docs/papers/claude-recommendations/2022_CIRCA-Causal-Inference-Based-Root-Cause-Analysis-for-Online-Service-Sy.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-099",
     "title": "2022 Log-based-Anomaly-Detection-with-Deep-Learning-How-Far-Are-We",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2022_Log-based-Anomaly-Detection-with-Deep-Learning-How-Far-Are-We.pdf",
+    "file": "research-docs/papers/claude-recommendations/2022_Log-based-Anomaly-Detection-with-Deep-Learning-How-Far-Are-We.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-100",
     "title": "2022 RCD-Root-Cause-Analysis-of-Failures-in-Microservices-through-Causal-Di",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2022_RCD-Root-Cause-Analysis-of-Failures-in-Microservices-through-Causal-Di.pdf",
+    "file": "research-docs/papers/claude-recommendations/2022_RCD-Root-Cause-Analysis-of-Failures-in-Microservices-through-Causal-Di.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-101",
     "title": "2023 Eadro-An-End-to-End-Troubleshooting-Framework-for-Microservices-on-Mul",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_Eadro-An-End-to-End-Troubleshooting-Framework-for-Microservices-on-Mul.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_Eadro-An-End-to-End-Troubleshooting-Framework-for-Microservices-on-Mul.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-102",
     "title": "2023 Empowering Practical Root Cause Analysis by Large Language Models for Cloud Incidents",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_Empowering Practical Root Cause Analysis by Large Language Models for Cloud Incidents.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_Empowering Practical Root Cause Analysis by Large Language Models for Cloud Incidents.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-103",
     "title": "2023 Log-Parsing-with-Prompt-based-Few-shot-Learning-LogPPT",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_Log-Parsing-with-Prompt-based-Few-shot-Learning-LogPPT.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_Log-Parsing-with-Prompt-based-Few-shot-Learning-LogPPT.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-104",
     "title": "2023 Loghub-A-Large-Collection-of-System-Log-Datasets-for-AI-driven-Log-Ana",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_Loghub-A-Large-Collection-of-System-Log-Datasets-for-AI-driven-Log-Ana.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_Loghub-A-Large-Collection-of-System-Log-Datasets-for-AI-driven-Log-Ana.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-105",
     "title": "2023 ReAct-Synergizing-Reasoning-and-Acting-in-Language-Models",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_ReAct-Synergizing-Reasoning-and-Acting-in-Language-Models.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_ReAct-Synergizing-Reasoning-and-Acting-in-Language-Models.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-106",
     "title": "2023 Recommending-Root-Cause-and-Mitigation-Steps-for-Cloud-Incidents-using",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_Recommending-Root-Cause-and-Mitigation-Steps-for-Cloud-Incidents-using.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_Recommending-Root-Cause-and-Mitigation-Steps-for-Cloud-Incidents-using.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-107",
     "title": "2023 Robust-Failure-Diagnosis-of-Microservice-System-through-Multimodal-Dat",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_Robust-Failure-Diagnosis-of-Microservice-System-through-Multimodal-Dat.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_Robust-Failure-Diagnosis-of-Microservice-System-through-Multimodal-Dat.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-108",
     "title": "2023 The-Benefit-of-Hindsight-Tracing-Edge-Cases-in-Distributed-Systems",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_The-Benefit-of-Hindsight-Tracing-Edge-Cases-in-Distributed-Systems.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_The-Benefit-of-Hindsight-Tracing-Edge-Cases-in-Distributed-Systems.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-109",
     "title": "2023 Toolformer-Language-Models-Can-Teach-Themselves-to-Use-Tools",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_Toolformer-Language-Models-Can-Teach-Themselves-to-Use-Tools.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_Toolformer-Language-Models-Can-Teach-Themselves-to-Use-Tools.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-110",
     "title": "2023 Voyager-An-Open-Ended-Embodied-Agent-with-Large-Language-Models",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2023_Voyager-An-Open-Ended-Embodied-Agent-with-Large-Language-Models.pdf",
+    "file": "research-docs/papers/claude-recommendations/2023_Voyager-An-Open-Ended-Embodied-Agent-with-Large-Language-Models.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-112",
     "title": "2024 BARO-Robust-Root-Cause-Analysis-for-Microservices-via-Multivariate-Bay",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_BARO-Robust-Root-Cause-Analysis-for-Microservices-via-Multivariate-Bay.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_BARO-Robust-Root-Cause-Analysis-for-Microservices-via-Multivariate-Bay.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-113",
     "title": "2024 Exploring-LLM-based-Agents-for-Root-Cause-Analysis",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_Exploring-LLM-based-Agents-for-Root-Cause-Analysis.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_Exploring-LLM-based-Agents-for-Root-Cause-Analysis.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/roy-2024-llm-agents-rca.md"
   },
   {
     "id": "P-114",
     "title": "2024 LEMMA-RCA-A-Large-Multi-modal-Multi-domain-Dataset-for-Root-Cause-Anal",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_LEMMA-RCA-A-Large-Multi-modal-Multi-domain-Dataset-for-Root-Cause-Anal.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_LEMMA-RCA-A-Large-Multi-modal-Multi-domain-Dataset-for-Root-Cause-Anal.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-115",
     "title": "2024 mABC-Multi-Agent-Blockchain-Inspired-Collaboration-for-Root-Cause-Anal",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_mABC-Multi-Agent-Blockchain-Inspired-Collaboration-for-Root-Cause-Anal.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_mABC-Multi-Agent-Blockchain-Inspired-Collaboration-for-Root-Cause-Anal.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/mabc-2024.md"
   },
   {
     "id": "P-116",
     "title": "2024 Mint-Cost-Efficient-Tracing-with-All-Requests-Collection-via-Commonali",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_Mint-Cost-Efficient-Tracing-with-All-Requests-Collection-via-Commonali.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_Mint-Cost-Efficient-Tracing-with-All-Requests-Collection-via-Commonali.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-117",
     "title": "2024 RCAgent-Cloud-Root-Cause-Analysis-by-Autonomous-Agents-with-Tool-Augme",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_RCAgent-Cloud-Root-Cause-Analysis-by-Autonomous-Agents-with-Tool-Augme.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_RCAgent-Cloud-Root-Cause-Analysis-by-Autonomous-Agents-with-Tool-Augme.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/rcagent-2024.md"
   },
   {
     "id": "P-118",
     "title": "2024 Root-Cause-Analysis-for-Microservices-based-on-Causal-Inference-How-Fa",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_Root-Cause-Analysis-for-Microservices-based-on-Causal-Inference-How-Fa.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_Root-Cause-Analysis-for-Microservices-based-on-Causal-Inference-How-Fa.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-119",
     "title": "2024 Root-Cause-Analysis-in-Microservice-Using-Neural-Granger-Causal-Discov",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_Root-Cause-Analysis-in-Microservice-Using-Neural-Granger-Causal-Discov.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_Root-Cause-Analysis-in-Microservice-Using-Neural-Granger-Causal-Discov.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-120",
     "title": "2024 X-lifecycle-Learning-for-Cloud-Incident-Management-using-LLMs",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_X-lifecycle-Learning-for-Cloud-Incident-Management-using-LLMs.pdf",
+    "file": "research-docs/papers/claude-recommendations/2024_X-lifecycle-Learning-for-Cloud-Incident-Management-using-LLMs.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/x-lifecycle-2024.md"
   },
   {
     "id": "P-121",
     "title": "2025 A-Comprehensive-Study-of-Machine-Learning-Techniques-for-Log-based-Ano",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_A-Comprehensive-Study-of-Machine-Learning-Techniques-for-Log-based-Ano.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_A-Comprehensive-Study-of-Machine-Learning-Techniques-for-Log-based-Ano.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-122",
     "title": "2025 AgentSight-System-Level-Observability-for-AI-Agents-Using-eBPF",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_AgentSight-System-Level-Observability-for-AI-Agents-Using-eBPF.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_AgentSight-System-Level-Observability-for-AI-Agents-Using-eBPF.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-124",
     "title": "2025 Flow-of-Action-SOP-Enhanced-LLM-Based-Multi-Agent-System-for-Root-Caus",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/flow-of-action-2025/paper.pdf",
+    "file": "research-docs/papers/sources/flow-of-action-2025/paper.pdf",
     "status": "read",
     "note": "Round 1; real PDF (arXiv 2502.08224); spot-checked 90, 64.01/35.50, 15.39/54.06 against the text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:29-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/flow-of-action-2025.md"
   },
   {
     "id": "P-125",
     "title": "2025 ITBench-Evaluating-AI-Agents-across-Diverse-Real-World-IT-Automation-T",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_ITBench-Evaluating-AI-Agents-across-Diverse-Real-World-IT-Automation-T.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_ITBench-Evaluating-AI-Agents-across-Diverse-Real-World-IT-Automation-T.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/itbench-2025.md"
   },
   {
     "id": "P-126",
     "title": "2025 LO2-Microservice-API-Anomaly-Dataset-of-Logs-and-Metrics",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_LO2-Microservice-API-Anomaly-Dataset-of-Logs-and-Metrics.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_LO2-Microservice-API-Anomaly-Dataset-of-Logs-and-Metrics.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-128",
     "title": "2025 TN-AutoRCA-Benchmark-Construction-and-Agentic-Framework-for-Alarm-Base",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_TN-AutoRCA-Benchmark-Construction-and-Agentic-Framework-for-Alarm-Base.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_TN-AutoRCA-Benchmark-Construction-and-Agentic-Framework-for-Alarm-Base.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/tn-autorca-2025.md"
   },
   {
     "id": "P-129",
     "title": "2025 Tracezip-Efficient-Distributed-Tracing-via-Trace-Compression",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_Tracezip-Efficient-Distributed-Tracing-via-Trace-Compression.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_Tracezip-Efficient-Distributed-Tracing-via-Trace-Compression.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-130",
     "title": "2025 TRAIL-Trace-Reasoning-and-Agentic-Issue-Localization",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_TRAIL-Trace-Reasoning-and-Agentic-Issue-Localization.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_TRAIL-Trace-Reasoning-and-Agentic-Issue-Localization.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-131",
     "title": "2025 UniSage-A-Unified-and-Post-Analysis-Aware-Sampling-for-Microservices",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_UniSage-A-Unified-and-Post-Analysis-Aware-Sampling-for-Microservices.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_UniSage-A-Unified-and-Post-Analysis-Aware-Sampling-for-Microservices.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-132",
     "title": "2025 Which-Agent-Causes-Task-Failures-and-When-Automated-Failure-Attributio",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2025_Which-Agent-Causes-Task-Failures-and-When-Automated-Failure-Attributio.pdf",
+    "file": "research-docs/papers/claude-recommendations/2025_Which-Agent-Causes-Task-Failures-and-When-Automated-Failure-Attributio.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-133",
     "title": "2026 Gleaner-A-Semantically-Rich-and-Efficient-Online-Sampler-for-Microserv",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_Gleaner-A-Semantically-Rich-and-Efficient-Online-Sampler-for-Microserv.pdf",
+    "file": "research-docs/papers/claude-recommendations/2026_Gleaner-A-Semantically-Rich-and-Efficient-Online-Sampler-for-Microserv.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-134",
     "title": "2026 Pooled-Leaderboards-Hide-System-Specific-Winners-A-Reporting-Protocol",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_Pooled-Leaderboards-Hide-System-Specific-Winners-A-Reporting-Protocol.pdf",
+    "file": "research-docs/papers/claude-recommendations/2026_Pooled-Leaderboards-Hide-System-Specific-Winners-A-Reporting-Protocol.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/pooled-leaderboards-2026.md"
   },
   {
     "id": "P-135",
     "title": "2026 Stalled-Biased-and-Confused-Uncovering-Reasoning-Failures-in-LLMs-for",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_Stalled-Biased-and-Confused-Uncovering-Reasoning-Failures-in-LLMs-for.pdf",
+    "file": "research-docs/papers/claude-recommendations/2026_Stalled-Biased-and-Confused-Uncovering-Reasoning-Failures-in-LLMs-for.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/stalled-biased-confused-2026.md"
   },
   {
     "id": "P-136",
     "title": "2026 TORAI-Multi-source-Root-Cause-Analysis-for-Blind-Spots-in-Microservice",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2026_TORAI-Multi-source-Root-Cause-Analysis-for-Blind-Spots-in-Microservice.pdf",
+    "file": "research-docs/papers/claude-recommendations/2026_TORAI-Multi-source-Root-Cause-Analysis-for-Blind-Spots-in-Microservice.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/torai-2026.md"
   },
   {
     "id": "P-137",
     "title": "2421648.2421659",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2421648.2421659.pdf",
+    "file": "research-docs/papers/claude-recommendations/2421648.2421659.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-138",
     "title": "2815400.2815415",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/2815400.2815415.pdf",
+    "file": "research-docs/papers/claude-recommendations/2815400.2815415.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-139",
     "title": "3132747.3132749",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3132747.3132749.pdf",
+    "file": "research-docs/papers/claude-recommendations/3132747.3132749.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-140",
     "title": "3133956.3134015",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3133956.3134015.pdf",
+    "file": "research-docs/papers/claude-recommendations/3133956.3134015.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-141",
     "title": "3292500.3330672",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3292500.3330672.pdf",
+    "file": "research-docs/papers/claude-recommendations/3292500.3330672.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-142",
     "title": "3297858.3304013",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3297858.3304013.pdf",
+    "file": "research-docs/papers/claude-recommendations/3297858.3304013.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-143",
     "title": "3308558.3313653",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3308558.3313653.pdf",
+    "file": "research-docs/papers/claude-recommendations/3308558.3313653.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-144",
     "title": "3357223.3362736",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3357223.3362736.pdf",
+    "file": "research-docs/papers/claude-recommendations/3357223.3362736.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-145",
     "title": "3442381.3449905",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3442381.3449905.pdf",
+    "file": "research-docs/papers/claude-recommendations/3442381.3449905.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-146",
     "title": "3510003.3510180",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3510003.3510180.pdf",
+    "file": "research-docs/papers/claude-recommendations/3510003.3510180.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-147",
     "title": "3597503.3623308",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3597503.3623308.pdf",
+    "file": "research-docs/papers/claude-recommendations/3597503.3623308.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-148",
     "title": "3611643.3613881",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3611643.3613881.pdf",
+    "file": "research-docs/papers/claude-recommendations/3611643.3613881.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-149",
     "title": "3611643.3616249",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3611643.3616249.pdf",
+    "file": "research-docs/papers/claude-recommendations/3611643.3616249.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-150",
     "title": "3663529.3663827",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/3663529.3663827.pdf",
+    "file": "research-docs/papers/claude-recommendations/3663529.3663827.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-151",
     "title": "Drain An Online Log Parsing Approach with Fixed Depth Tree",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/Drain_An_Online_Log_Parsing_Approach_with_Fixed_Depth_Tree.pdf",
+    "file": "research-docs/papers/claude-recommendations/Drain_An_Online_Log_Parsing_Approach_with_Fixed_Depth_Tree.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-154",
     "title": "Fault Analysis and Debugging of Microservice Systems Industrial Survey Benchmark System and Empirical Study",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/Fault_Analysis_and_Debugging_of_Microservice_Systems_Industrial_Survey_Benchmark_System_and_Empirical_Study.pdf",
+    "file": "research-docs/papers/claude-recommendations/Fault_Analysis_and_Debugging_of_Microservice_Systems_Industrial_Survey_Benchmark_System_and_Empirical_Study.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-155",
     "title": "Localizing Failure Root Causes in a Microservice through Causality Inference",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/Localizing_Failure_Root_Causes_in_a_Microservice_through_Causality_Inference.pdf",
+    "file": "research-docs/papers/claude-recommendations/Localizing_Failure_Root_Causes_in_a_Microservice_through_Causality_Inference.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-156",
     "title": "MicroRCA Root Cause Localization of Performance Issues in Microservices",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/MicroRCA_Root_Cause_Localization_of_Performance_Issues_in_Microservices.pdf",
+    "file": "research-docs/papers/claude-recommendations/MicroRCA_Root_Cause_Localization_of_Performance_Issues_in_Microservices.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-157",
     "title": "Practical Root Cause Localization for Microservice Systems via Trace Analysis",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/Practical_Root_Cause_Localization_for_Microservice_Systems_via_Trace_Analysis.pdf",
+    "file": "research-docs/papers/claude-recommendations/Practical_Root_Cause_Localization_for_Microservice_Systems_via_Trace_Analysis.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-158",
     "title": "s10664-021-10063-9",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/s10664-021-10063-9.pdf",
+    "file": "research-docs/papers/claude-recommendations/s10664-021-10063-9.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-159",
     "title": "The quamoco tool chain for quality modeling and assessment",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/claude-recommendations/The_quamoco_tool_chain_for_quality_modeling_and_assessment.pdf",
+    "file": "research-docs/papers/claude-recommendations/The_quamoco_tool_chain_for_quality_modeling_and_assessment.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-160",
     "title": "Operating System Noise in the Linux Kernel",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/Operating_System_Noise_in_the_Linux_Kernel.pdf",
+    "file": "research-docs/papers/Operating_System_Noise_in_the_Linux_Kernel.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-161",
     "title": "Os noise mitigations for benchmarking web browser execution environment performance",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/Os noise mitigations for benchmarking web browser execution environment performance.pdf",
+    "file": "research-docs/papers/Os noise mitigations for benchmarking web browser execution environment performance.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-162",
     "title": "Resource Life-Cycle Aware Noise Detection via Kernel Event Monitoring",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/Resource_Life-Cycle_Aware_Noise_Detection_via_Kernel_Event_Monitoring.pdf",
+    "file": "research-docs/papers/Resource_Life-Cycle_Aware_Noise_Detection_via_Kernel_Event_Monitoring.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-163",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/aiopslab-2025/paper.pdf",
+    "file": "research-docs/papers/sources/aiopslab-2025/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/aiopslab-2025.md",
     "merged": [
       "P-058",
-      "P-123"
+      "P-123",
+      "P-267",
+      "P-276"
     ]
   },
   {
     "id": "P-164",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/arzani-2016-netpoirot/paper.pdf",
+    "file": "research-docs/papers/sources/arzani-2016-netpoirot/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-165",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/autotsg-2022/paper.pdf",
+    "file": "research-docs/papers/sources/autotsg-2022/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/autotsg-2022.md",
     "merged": [
-      "P-061"
+      "P-061",
+      "P-269"
     ]
   },
   {
     "id": "P-166",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/beyond-fault-localization/paper.pdf",
+    "file": "research-docs/papers/sources/beyond-fault-localization/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-167",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/bronson-2021-metastable/paper.pdf",
+    "file": "research-docs/papers/sources/bronson-2021-metastable/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-168",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/chen-2014-orm-antipatterns/paper.pdf",
+    "file": "research-docs/papers/sources/chen-2014-orm-antipatterns/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-169",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/dai-2018-timeout/paper.pdf",
+    "file": "research-docs/papers/sources/dai-2018-timeout/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-170",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/davis-2018-first-class-timeouts/paper.pdf",
+    "file": "research-docs/papers/sources/davis-2018-first-class-timeouts/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-171",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/db-access-bugs-java-2024/paper.pdf",
+    "file": "research-docs/papers/sources/db-access-bugs-java-2024/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-172",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/drasync-2022/paper.pdf",
+    "file": "research-docs/papers/sources/drasync-2022/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-173",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/ezzati-2020-depgraph/paper.pdf",
+    "file": "research-docs/papers/sources/ezzati-2020-depgraph/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/depgraph-2020.md",
     "merged": [
       "P-020",
-      "P-095"
+      "P-095",
+      "P-263",
+      "P-274"
     ]
   },
   {
     "id": "P-174",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/fixitflow/paper.pdf",
+    "file": "research-docs/papers/sources/fixitflow/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-175",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/franke-2002-futexes/paper.pdf",
+    "file": "research-docs/papers/sources/franke-2002-futexes/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-176",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/fu-2025-msofsanomaly/paper.pdf",
+    "file": "research-docs/papers/sources/fu-2025-msofsanomaly/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-177",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/gassais-2020-host-ids/paper.pdf",
+    "file": "research-docs/papers/sources/gassais-2020-host-ids/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-178",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/gelle-2021-combining-tracing/paper.pdf",
+    "file": "research-docs/papers/sources/gelle-2021-combining-tracing/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/gelle-2021.md",
     "merged": [
       "P-030",
       "P-152",
-      "P-153"
+      "P-153",
+      "P-265",
+      "P-278",
+      "P-279"
     ]
   },
   {
     "id": "P-179",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/ghanavati-2020-resource-leaks/paper.pdf",
+    "file": "research-docs/papers/sources/ghanavati-2020-resource-leaks/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-180",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/ghosh-tracing-patterns-thesis/paper.pdf",
+    "file": "research-docs/papers/sources/ghosh-tracing-patterns-thesis/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-181",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/giraldeau-2016-wait-analysis/paper.pdf",
+    "file": "research-docs/papers/sources/giraldeau-2016-wait-analysis/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/giraldeau-2016.md",
     "merged": [
       "P-001",
       "P-010",
       "P-013",
       "P-029",
-      "P-035"
+      "P-035",
+      "P-260",
+      "P-261",
+      "P-262",
+      "P-264",
+      "P-266"
     ]
   },
   {
     "id": "P-182",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/gunawi-2016-cloud-outages/paper.pdf",
+    "file": "research-docs/papers/sources/gunawi-2016-cloud-outages/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-183",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/gunawi-2016-socc-root/paper.pdf",
+    "file": "research-docs/papers/sources/gunawi-2016-socc-root/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-184",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/jin-2012-performance-bugs/paper.pdf",
+    "file": "research-docs/papers/sources/jin-2012-performance-bugs/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-185",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/kohyarnejadfard-2022-anomaly/paper.pdf",
+    "file": "research-docs/papers/sources/kohyarnejadfard-2022-anomaly/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/kohyarnejadfard-2022.md"
   },
   {
     "id": "P-186",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/kohyarnejadfard-2022-thesis/paper.pdf",
+    "file": "research-docs/papers/sources/kohyarnejadfard-2022-thesis/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-187",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/lo-2016-heracles/paper.pdf",
+    "file": "research-docs/papers/sources/lo-2016-heracles/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-188",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/lozi-2016-wasted-cores/paper.pdf",
+    "file": "research-docs/papers/sources/lozi-2016-wasted-cores/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-189",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/lu-2008-concurrency-bugs/paper.pdf",
+    "file": "research-docs/papers/sources/lu-2008-concurrency-bugs/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-190",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/mining-root-cause-knowledge-2022/paper.pdf",
+    "file": "research-docs/papers/sources/mining-root-cause-knowledge-2022/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-191",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/mogul-2001-nagle/paper.pdf",
+    "file": "research-docs/papers/sources/mogul-2001-nagle/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-192",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/nemati-2022-critical-path/paper.pdf",
+    "file": "research-docs/papers/sources/nemati-2022-critical-path/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-193",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/nissist-2024/paper.pdf",
+    "file": "research-docs/papers/sources/nissist-2024/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/nissist-2024.md",
     "merged": [
-      "P-067"
+      "P-067",
+      "P-271"
     ]
   },
   {
     "id": "P-194",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/patent-11750692-conn-pool/paper.pdf",
+    "file": "research-docs/papers/sources/patent-11750692-conn-pool/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-195",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/pham-2024-rcaeval/paper.pdf",
+    "file": "research-docs/papers/sources/pham-2024-rcaeval/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/rcaeval-2025.md",
     "merged": [
-      "P-127"
+      "P-127",
+      "P-277"
     ]
   },
   {
     "id": "P-196",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/rcacopilot-2024/paper.pdf",
+    "file": "research-docs/papers/sources/rcacopilot-2024/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/rcacopilot-2024.md",
     "merged": [
       "P-060",
-      "P-111"
+      "P-111",
+      "P-268",
+      "P-275"
     ]
   },
   {
     "id": "P-197",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/replicawatcher-2024/paper.pdf",
+    "file": "research-docs/papers/sources/replicawatcher-2024/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-198",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/rezazadeh-2020-lock-contention/paper.pdf",
+    "file": "research-docs/papers/sources/rezazadeh-2020-lock-contention/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-199",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/roy-2024-llm-agents-rca/paper.pdf",
+    "file": "research-docs/papers/sources/roy-2024-llm-agents-rca/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-200",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/self-evolving-rca-harness/paper.pdf",
+    "file": "research-docs/papers/sources/self-evolving-rca-harness/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/self-evolving-rca-harness.md",
     "merged": [
-      "P-065"
+      "P-065",
+      "P-270"
     ]
   },
   {
     "id": "P-201",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/sha-1990-priority-inheritance/paper.pdf",
+    "file": "research-docs/papers/sources/sha-1990-priority-inheritance/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-202",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/shahedi-2026-performance-archetypes/paper.pdf",
+    "file": "research-docs/papers/sources/shahedi-2026-performance-archetypes/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/shahedi-2026.md"
   },
   {
     "id": "P-203",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/siriushelper/paper.pdf",
+    "file": "research-docs/papers/sources/siriushelper/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-204",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/song-2024-asfc/paper.pdf",
+    "file": "research-docs/papers/sources/song-2024-asfc/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-205",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/stepfly-2026/paper.pdf",
+    "file": "research-docs/papers/sources/stepfly-2026/paper.pdf",
     "status": "read",
     "note": "Round 1; spot-checked 3 numbers against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:28-05:00",
+    "confirmed_at": "2026-12-10T00:32-05:00",
     "note_file": "research-docs/notes/stepfly-2026.md",
     "merged": [
-      "P-071"
+      "P-071",
+      "P-272"
     ]
   },
   {
     "id": "P-206",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/suneja-2020-cryptomining-containers/paper.pdf",
+    "file": "research-docs/papers/sources/suneja-2020-cryptomining-containers/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-207",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/tu-2019-go-concurrency/paper.pdf",
+    "file": "research-docs/papers/sources/tu-2019-go-concurrency/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-208",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/turner-2010-cpu-bandwidth/paper.pdf",
+    "file": "research-docs/papers/sources/turner-2010-cpu-bandwidth/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-209",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/ugedal-2022-unnecessary-throttling/paper.pdf",
+    "file": "research-docs/papers/sources/ugedal-2022-unnecessary-throttling/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-210",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/vostokov-crash-dump-encyclopedia/paper.pdf",
+    "file": "research-docs/papers/sources/vostokov-crash-dump-encyclopedia/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-211",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/waseem-2021-issues-five-microservices/paper.pdf",
+    "file": "research-docs/papers/sources/waseem-2021-issues-five-microservices/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-212",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/waseem-2023-issues-causes-solutions/paper.pdf",
+    "file": "research-docs/papers/sources/waseem-2023-issues-causes-solutions/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-213",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/weiner-2022-tmo/paper.pdf",
+    "file": "research-docs/papers/sources/weiner-2022-tmo/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-214",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/wert-2013-ppd/paper.pdf",
+    "file": "research-docs/papers/sources/wert-2013-ppd/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-215",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/wert-2015-dynamicspotter/paper.pdf",
+    "file": "research-docs/papers/sources/wert-2015-dynamicspotter/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-216",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/wert-thesis-book/paper.pdf",
+    "file": "research-docs/papers/sources/wert-thesis-book/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-217",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/wert-thesis-dissertation/paper.pdf",
+    "file": "research-docs/papers/sources/wert-thesis-dissertation/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-218",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/xpert-2023/paper.pdf",
+    "file": "research-docs/papers/sources/xpert-2023/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
     "added": "2026-12-10T00:08-05:00",
     "merged": [
-      "P-075"
-    ]
+      "P-075",
+      "P-273"
+    ],
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-219",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/yang-2018-db-perf-bugs/paper.pdf",
+    "file": "research-docs/papers/sources/yang-2018-db-perf-bugs/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-220",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/yang-2020-dns-failures/paper.pdf",
+    "file": "research-docs/papers/sources/yang-2020-dns-failures/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-221",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/zhang-2013-cpi2/paper.pdf",
+    "file": "research-docs/papers/sources/zhang-2013-cpi2/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-222",
     "title": "paper",
     "url": "",
-    "file": "archive/old-tracks/DOCS/reading-papers/sources/zhou-2018-train-ticket/paper.pdf",
+    "file": "research-docs/papers/sources/zhou-2018-train-ticket/paper.pdf",
     "status": "got",
     "note": "registered from existing files",
-    "added": "2026-12-10T00:08-05:00"
+    "added": "2026-12-10T00:08-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:32-05:00"
   },
   {
     "id": "P-223",
@@ -2263,5 +2639,16 @@
     "note": "",
     "status": "candidate",
     "tier": 3
+  },
+  {
+    "id": "P-280",
+    "title": "MISLABELED 2024 Frequency-aware-Graph-Signal-Processing-for-Collaborative-Filtering",
+    "url": "",
+    "file": "research-docs/papers/claude-recommendations/MISLABELED_2024_Frequency-aware-Graph-Signal-Processing-for-Collaborative-Filtering.pdf",
+    "status": "unreadable",
+    "note": "Not Flow-of-Action: a recommender-systems paper (FaGSP, arXiv 2402.08426) saved under the wrong name. Kept only as a record; Flow-of-Action is P-124.",
+    "added": "2026-12-10T00:33-05:00",
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:33-05:00"
   }
 ]

@@ -4,7 +4,7 @@
 
 - **APA:** Shetty, M., Bansal, C., Upadhyayula, S. P., Radhakrishna, A., & Gupta, A. (2022). AutoTSG: Learning and Synthesis for Incident Troubleshooting. *arXiv preprint arXiv:2205.13457*.
 - **In-text:** (Shetty et al., 2022)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/autotsg-2022/paper.pdf`
+- **PDF:** `research-docs/papers/sources/autotsg-2022/paper.pdf`
 - **Version:** preprint, arXiv:2205.13457v1 [cs.SE], 26 May 2022 (p. 1, side stamp). The PDF has no venue, no DOI and no page range. If a published version exists, its page numbers may differ from the 12-page arXiv PDF used here.
 - **Cite key:** shetty2022autotsg
 

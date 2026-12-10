@@ -4,7 +4,7 @@
 
 - **APA:** Ezzati-Jivan, N., Fournier, Q., Dagenais, M. R., & Hamou-Lhadj, A. (2020). DepGraph: Localizing performance bottlenecks in multi-core applications using waiting dependency graphs and software tracing. In *2020 IEEE 20th International Working Conference on Source Code Analysis and Manipulation (SCAM)*, pp. {to verify}. https://doi.org/10.1109/SCAM51674.2020.00022
 - **In-text:** (Ezzati-Jivan et al., 2020)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/ezzati-2020-depgraph/paper.pdf`
+- **PDF:** `research-docs/papers/sources/ezzati-2020-depgraph/paper.pdf`
 - **Version:** arXiv preprint copy (arXiv:2103.04933v1 [cs.SE], 8 Mar 2021, p. 1) of the SCAM 2020 paper. The DOI 10.1109/SCAM51674.2020.00022 is printed on p. 1. Page numbers below are the arXiv PDF pages (1 to 11). They will differ from the IEEE proceedings pages.
 - **Cite key:** ezzatijivan2020depgraph
 

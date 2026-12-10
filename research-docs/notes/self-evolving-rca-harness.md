@@ -4,7 +4,7 @@
 
 - **APA:** Huang, H., Lyu, J., Jiang, Z., Liu, J., He, X., Zhang, T., Xiang, W., & Lyu, M. (2026). From general agents to RCA experts: A self-evolving harness for root cause analysis. *arXiv preprint* arXiv:2608.25661v1 [cs.SE].
 - **In-text:** (Huang et al., 2026)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/self-evolving-rca-harness/paper.pdf`
+- **PDF:** `research-docs/papers/sources/self-evolving-rca-harness/paper.pdf`
 - **Version:** Preprint (arXiv v1, dated 26 Aug 2026, p. 1). Not peer reviewed as far as the PDF shows. Page numbers are the 12 PDF pages and may differ in any published version.
 - **Cite key:** huang2026opsharness
 

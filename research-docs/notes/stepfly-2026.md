@@ -4,7 +4,7 @@
 
 - **APA:** Mao, J., Li, L., Gao, Y., Peng, Z., He, S., Zhang, C., Qin, S., Khalid, S., Lin, Q., Rajmohan, S., Lanka, S., & Zhang, D. (2026). StepFly: Agentic troubleshooting guide automation for incident diagnosis. *Proceedings of the ACM on Software Engineering*, 3(FSE), Article FSE136. https://doi.org/10.1145/3808143
 - **In-text:** (Mao et al., 2026)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/stepfly-2026/paper.pdf`
+- **PDF:** `research-docs/papers/sources/stepfly-2026/paper.pdf`
 - **Version:** The PDF is arXiv:2510.10074v2 (21 Apr 2026), but it carries the final PACMSE/FSE 2026 layout (article FSE136, 23 pages, "Received 2026-01-23; accepted 2026-03-24", p. 1, p. 23). Page numbers FSE136:1 to FSE136:23 should match the published version. To verify against the ACM DL copy.
 - **Cite key:** mao2026stepfly
 

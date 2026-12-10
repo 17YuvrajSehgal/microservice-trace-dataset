@@ -4,7 +4,7 @@
 
 - **APA:** Kohyarnejadfard, I., Aloise, D., Azhari, S. V., & Dagenais, M. R. (2022). Anomaly detection in microservice environments using distributed tracing data analysis and NLP. *Journal of Cloud Computing, 11*, 25. https://doi.org/10.1186/s13677-022-00296-4
 - **In-text:** (Kohyarnejadfard et al., 2022)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/sources/kohyarnejadfard-2022-anomaly/paper.pdf`
+- **PDF:** `research-docs/papers/sources/kohyarnejadfard-2022-anomaly/paper.pdf`
 - **Version:** Published, open access (CC BY 4.0). Journal of Cloud Computing: Advances, Systems and Applications (Springer Open). Received 17 March 2022, accepted 13 July 2022 (p. 15). Page numbers are the article's own "Page X of 16".
 - **Cite key:** kohyarnejadfard2022anomaly
 

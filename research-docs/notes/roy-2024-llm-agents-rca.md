@@ -4,7 +4,7 @@
 
 - **APA:** Roy, D., Zhang, X., Bhave, R., Bansal, C., Las-Casas, P., Fonseca, R., & Rajmohan, S. (2024). Exploring LLM-based Agents for Root Cause Analysis. *arXiv preprint* arXiv:2403.04123v1 [cs.SE].
 - **In-text:** (Roy et al., 2024)
-- **PDF:** `archive/old-tracks/DOCS/reading-papers/claude-recommendations/2024_Exploring-LLM-based-Agents-for-Root-Cause-Analysis.pdf`
+- **PDF:** `research-docs/papers/claude-recommendations/2024_Exploring-LLM-based-Agents-for-Root-Cause-Analysis.pdf`
 - **Version:** Preprint, arXiv v1, 7 Mar 2024 (p. 1, side stamp). The PDF still has the ACM template placeholders ("Conference'17, July 2017, Washington, DC, USA", DOI "XXXXXXX.XXXXXXX", p. 1). So no real venue is printed. A later published version may exist (possibly an FSE 2024 companion/industry paper; to verify). Page numbers below are the arXiv PDF pages and may differ from any published version.
 - **Cite key:** roy2024llmagentsrca
 
