@@ -1,105 +1,74 @@
-# How a blueprint is organized: an explainer for first-time readers
+# How a blueprint is organized
 
-Written 10-12-2026 for review before the blueprint format is locked (plan task T0.2).
-It explains what a blueprint is, how we build it, how its parts are organized, and how the
-agent uses each part. The last section says what the structure does **not** have yet, and
-asks for input.
+For review before the blueprint format is locked. Example to read alongside:
+blueprint 8 ([readable view](../../Blueprint/latency/8_cpu_starvation/BLUEPRINT.md), [source file](../../Blueprint/latency/8_cpu_starvation/blueprint.yaml)).
 
-Best read next to one real blueprint, for example blueprint 8 (the case from the Montreal slides):
-- human view: [`8_cpu_starvation/BLUEPRINT.md`](../../Blueprint/latency/8_cpu_starvation/BLUEPRINT.md)
-- the structured source: [`8_cpu_starvation/blueprint.yaml`](../../Blueprint/latency/8_cpu_starvation/blueprint.yaml)
+## 1. What it is
 
-## 1. What a blueprint is, in one paragraph
+A blueprint is a tested method for checking **one root cause** in a kernel trace: a checklist
+plus small tools that measure the trace and print a yes/no **verdict line**
+(e.g. `VERDICT: STARVED BY CROWD`). An AI agent follows the checklist, runs the tools and writes
+the report. We have 75 blueprints, one per problem.
 
-A blueprint is a **tested recipe for checking one root cause in a kernel trace**. Think of a
-doctor's checklist for one disease, plus the lab tests that go with it. The checklist says
-what to look at and in what order. The lab tests (our small Python tools) measure the trace
-and print a clear answer, called the **verdict line** (for example `VERDICT: STARVED BY CROWD`).
-An AI agent follows the checklist, runs the tests, and writes the report. One blueprint answers
-one question only: "is it this cause, yes or no?" We have 75 blueprints (0 to 74), one per
-problem, such as a CPU quota on a container, a thread starved of CPU, or a full disk.
+Why: expert knowledge of where to look in a trace stays in engineers' heads, and a general AI
+agent does badly on kernel-level faults without it.
 
-Why we need it: a senior engineer knows where to look in a huge kernel trace, but that
-knowledge stays in their head. A general AI agent without it does badly on kernel-level
-faults. The blueprint writes the expert's method down in a form both a person and an agent
-can follow.
+## 2. How we build one
 
-## 2. How we build one (the short version of `Blueprint/latency/METHOD.md`)
+1. **Mechanism:** what the fault does in the kernel, and which events show it.
+2. **Contrast:** measure that signal in one run, inside and before the fault.
+3. **Tool:** write a tool that prints one verdict line.
+4. **Own runs:** run it on every run of this problem.
+5. **False alarms:** run it on all other runs, including healthy ones.
+6. **Text:** write the blueprint in the fixed structure below.
+7. **Agent check:** the agent runs it; errors are fixed in the text, never in the tool.
 
-Every number in a blueprint comes from a measurement on our labelled runs, never from memory.
+Every number in a blueprint comes from these measurements.
 
-1. **Mechanism.** Write down what the fault does inside the kernel and which trace events should show it.
-2. **Contrast.** In one labelled run, measure that signal inside the fault and before it. If there is no clear difference, we stop.
-3. **Decision tool.** Write a small tool that measures the signal and prints one verdict line. All thresholds are named constants.
-4. **Own-family check.** Run the tool on every run of this problem. Each miss must be explained.
-5. **False-alarm sweep.** Run the same tool on every other run (other problems and healthy runs). Each false alarm is either fixed (the rule was too loose) or documented as a real look-alike.
-6. **Write the text** in the fixed structure below.
-7. **Agent check.** The agent runs the blueprint on labelled runs. When it goes wrong, we fix the text, never the tool.
+## 3. Structure
 
-## 3. How a blueprint is organized
+One folder per blueprint: `blueprint.yaml` (the source), `BLUEPRINT.md` (generated from it),
+`tools/`, and `RESULTS.md` (evidence per run). The yaml has six parts in every blueprint:
 
-Each blueprint is one folder:
-
-| File | What it is |
-|---|---|
-| `blueprint.yaml` | **The one source.** Every section below lives here, in a fixed structure |
-| `BLUEPRINT.md` | The human-readable view, generated from the yaml (`agent/bp_render.py`). Never edited by hand |
-| `tools/` | The blueprint's measurement tools |
-| `RESULTS.md` | The evidence: per-run results of steps 4 and 5, and the history of every rule change |
-
-The yaml has the same sections in all 75 blueprints. They fall into six groups:
-
-| Group | Sections | What it holds (example from blueprint 8) | Who uses it, and why it exists |
-|---|---|---|---|
-| **A. Identity / definition** | `id`, `title`, `problem_class`, `confirms`, `when_to_use`, `status` | The one root cause it checks ("a thread waits for its CPU because too many equal-priority threads share its core"); when it applies ("bare-metal box, no containers"); how well tested it is | The **selector** and the person reading it: to know if this is the right blueprint. `status` keeps us honest about how much it was tested |
-| **B. Background knowledge** | `background`, `lookalikes` | How the Linux scheduler shares a CPU, how to read a priority in the trace; other faults that look similar and the check that tells them apart (e.g. "whole host busy: go to blueprint 2") | The **agent**, to understand what it sees. Look-alikes exist because agents (and people) confuse similar faults most often |
-| **C. Inputs / dependencies** | `evidence`, `not_used`, `tools`, `vars` | Needs a kernel trace only; does not use logs or metrics; the six tools it calls and how to call them; the event lists to cut | The **harness** (the code around the agent): what data must be present and which tools to give the agent |
-| **D. Procedure** | `facts`, `start`, `steps` | A small flowchart of 3-4 steps (check the trace, find candidates, measure the waits, rule out look-alikes). Each step has a goal, suggested commands, reading guidance, a step budget, and **outcomes**: which verdict line leads to which next step, a stop, or a **handoff** to another blueprint | The **agent and harness** together, one step at a time (section 4) |
-| **E. Report** | `report` | What the final answer must contain: fault type, culprit, numbers, the verdict line word for word, what was ruled out | The **agent**, so every answer can be scored the same way |
-| **F. Limits** | `measured` | What it cannot see (e.g. "cannot read the nice setting, only the priority in the trace"; "thresholds come from four traces") | The **reader and the agent**, so nobody claims more than was tested |
+| Part | Holds | Used by |
+|---|---|---|
+| **A. Definition** | The root cause it checks, when to use it, how well tested it is | Selector, reader |
+| **B. Background** | How the kernel mechanism works; look-alike faults and how to tell them apart | Agent |
+| **C. Dependencies** | Data it needs, tools and how to call them, events to cut | Harness |
+| **D. Procedure** | 3-4 steps; each step's verdict decides the next step, a stop, or a handoff to another blueprint | Agent + harness |
+| **E. Report** | What the final answer must contain | Agent, scoring |
+| **F. Limits** | What it cannot see or was not tested on | Reader, agent |
 
 ## 4. How the agent uses it
 
 ```
-trace ──> selector ──> picks one blueprint (or "normal")
-                          │
-                          ▼
-            harness walks the steps of blueprint.yaml, one at a time
-              ┌──────────────────────────────────────────────┐
-              │ gives the agent: this step's goal, suggested │
-              │ commands, reading guidance, a short case file│
-              │ agent: runs the tools, reads the output      │
-              │ tool prints the VERDICT line                 │
-              │ harness: matches it to an outcome ──> next   │
-              │ step / stop / handoff to another blueprint   │
-              └──────────────────────────────────────────────┘
-                          │
-                          ▼
-              report (fixed fields) ──> scored against ground truth
+trace -> selector picks a blueprint (or "normal")
+      -> harness gives the agent one step at a time
+      -> agent runs the tools; the tool prints the verdict
+      -> verdict decides: next step / stop / handoff
+      -> report -> scored against ground truth
 ```
 
-Important details:
-- The agent never gets the whole blueprint pasted in. It sees **one step at a time**, so its context stays small and focused.
-- The decision is made by the **tool**, not guessed by the model. The model may disagree, but must give a reason, and that is logged.
-- A "no" counts only for the part of the trace it was measured on. A rejection after one slice is sent back once.
-- `agent/bp_check.py` checks every blueprint mechanically: steps link correctly, tools exist, every verdict line in the text is really printed by a tool, and every number in the text appears in the results.
+- The agent sees one step at a time, not the whole blueprint.
+- The tool makes the decision; the agent may disagree only with a logged reason.
+- A script checks every blueprint: steps link, tools exist, verdict lines match the tools.
 
-## 5. What the structure does not have yet (where your idea fits)
+## 5. What is missing
 
-| Your idea | What exists today | What is missing |
+| Idea | Today | Missing |
 |---|---|---|
-| **Definition** | Group A, in all 75 blueprints | `problem_class` is free text: 64 different values for 75 blueprints. There is no shared list of categories in the blueprint, although the dataset has 8 (CPU, memory, disk, network, dependency, code defect, security, kernel/host) |
-| **Dependencies** | Group C lists each blueprint's tools and events | The tools are **copied** into every folder: 585 tool files, only 92 different tools (e.g. `extract_slice.sh` 75 times). Fixing a tool means fixing many copies. There is no explicit "needs these trace events" list that can be checked against a trace before running |
-| **Knowledge graph** | Links between blueprints exist only inside text (`lookalikes`), plus formal `handoff` links in 13 blueprints | No machine-readable graph. A graph would connect: blueprint → category, blueprint → look-alike (with the check that separates them), blueprint → handoff, blueprint → tools → trace events, blueprint → evidence runs. The selector could walk it ("is it CPU? then which CPU problem?") instead of reading a hand-written list, and a new blueprint (written by people or by the planned authoring agent) would be checked for its place in the graph |
+| **Definition** | Part A in all blueprints | No fixed category: 64 different labels for 75 blueprints |
+| **Dependencies** | Part C lists tools and events | Tools are copied per folder (585 files, 92 unique); events needed are not checkable before a run |
+| **Knowledge graph** | Links only in text; handoffs in 13 blueprints | No graph linking blueprints to categories, look-alikes, handoffs, tools and events |
 
-Our proposal, for discussion:
-1. Keep the six groups above as the fixed compartments.
-2. Add a fixed **category** (one of the 8) and sub-category to group A.
-3. Move tools into **one shared tool library**; each blueprint lists the tools and the trace events it depends on, with versions.
-4. Make look-alikes and handoffs **structured links**, and build the knowledge graph from all blueprints automatically, so it never goes out of date.
-5. Split each blueprint into a short **core** the agent always reads (groups A, D, E) and parts read only when needed (B, F, evidence). This also keeps blueprints small and easier to maintain, which the industry partner asked for.
+**Proposal:**
+1. Keep the six parts as fixed compartments.
+2. Add a fixed category (one of 8: CPU, memory, disk, network, dependency, code, security, kernel/host).
+3. One shared tool library; each blueprint declares its tools and events.
+4. Structured look-alike and handoff links; a knowledge graph generated from all blueprints. The selector could walk it (CPU problem? which one?).
+5. A short core the agent always reads (A, D, E); B and F read only when needed.
 
-Questions for you:
-- Are these the compartments you had in mind, or would you add or merge any?
-- For the knowledge graph: should it only link blueprints (categories, look-alikes, handoffs, tools), or also hold general knowledge (kernel concepts such as "scheduler", "page cache", and which events show them)?
-- Anything a first-time reader still finds unclear in a blueprint?
+**Questions:**
+- Are these the compartments you had in mind?
+- Should the graph link only blueprints, or also kernel concepts (scheduler, page cache) and the events that show them?
+- Is anything unclear for a first-time reader?
