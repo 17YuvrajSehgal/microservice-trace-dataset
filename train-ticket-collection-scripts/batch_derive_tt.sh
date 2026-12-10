@@ -14,8 +14,8 @@ export STRATATRACE_APP=trainticket
 export PYTHONPATH="$STRATA_REPO:${PYTHONPATH:-}"
 # gunzipped CTF temp lands here - route to the big data disk, NOT the smaller root /tmp.
 export TMPDIR="${TMPDIR:-/mnt/data/tmp}"; mkdir -p "$TMPDIR"
-L1="$STRATA_REPO/stratatrace/derive_kernel_l1.py"
-L3="$STRATA_REPO/stratatrace/derive_kernel_l3.py"
+L1="$STRATA_REPO/archive/old-tracks/stratatrace/derive_kernel_l1.py"
+L3="$STRATA_REPO/archive/old-tracks/stratatrace/derive_kernel_l3.py"
 LOG="$HOME/tt_derive.log"
 CONCURRENCY="${CONCURRENCY:-3}"
 TRACES_GLOB="${TRACES_GLOB:-/mnt/data/traces/*/tt_*/}"

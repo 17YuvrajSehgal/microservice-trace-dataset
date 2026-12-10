@@ -58,8 +58,8 @@ shared `mysql:8` + `tt-init.sql` per-service databases + normalized `<PREFIX>_MY
 
 ## Analysis (profile-driven, no per-app copies)
 ```bash
-STRATATRACE_APP=trainticket python3 ../stratatrace/derive_kernel_l1.py <run_dir> --reader cli
-STRATATRACE_APP=trainticket python3 ../stratatrace/derive_kernel_l2.py <run_dir>
+STRATATRACE_APP=trainticket python3 ../archive/old-tracks/stratatrace/derive_kernel_l1.py <run_dir> --reader cli
+STRATATRACE_APP=trainticket python3 ../archive/old-tracks/stratatrace/derive_kernel_l2.py <run_dir>
 ```
 `service_map`/L2 pick the trainticket profile (68 containers → `trainticket_<svc>`).
 

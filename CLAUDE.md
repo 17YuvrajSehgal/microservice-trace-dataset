@@ -104,7 +104,9 @@ applies to chat replies AND to any document/report written for the user.
 | `fault_catalog.md` | Pre-registered predictions, scoring rules, H1–H4 |
 | `progress-notes/` | Daily decision log — **read latest day first** |
 | `microservice-lttng-data-collection-scripts/` | All collection tooling: collect_trace.sh, overlays, faults/, audit_alignment.py, download_metrics*.sh, load_generator.py |
-| `agentic-rca/` | **Agent research harness** (config.py + agent/tools/degrade/evaluate) — the primary track. Agent code only. |
+| `Blueprint/` | **The primary track**: the blueprint RCA agent (`agent/`), blueprints and their tools (`latency/<N>_<name>/`), evaluation (`eval/`), the frozen-version protocol (`EVALUATION-PROTOCOL.md`) |
+| `dataset/`, `v4/` | Dataset catalog + `runs.py` (find runs, never by hand); the v4 controlled-tier programs, problems and collection scripts |
+| `archive/old-tracks/` | Retired tracks (10-12-2026): the v1 agent harness `agentic-rca/` + the `stratatrace` loader package it imported, `DOCS/`, `paper/`, `release/`, `agent-first-mvp/` and more; `archive/old-notes/` = stale top-level notes |
 | `transfer/` | Dataset staging/derivation/transfer scripts: extract_working_set, derive_l2_*, env.sh (cluster env), push/extract/fetch |
 | `archive/lmat/` | Archived LMAT/JSS modeling stack (microservice/, vendored models/, dataset/, JSS review docs) — not used by current work |
 | `archive/progress-snapshots/` | Superseded dated progress/update files (progress-notes/ is the live log) |

@@ -70,3 +70,7 @@
   (README, manifest, checksums, provenance) are saved in archive/stratatrace-v1-release/.
 - Update: the user deleted stratatrace-v1 (local partial v1 copy), research_notes/ and reports/ themselves. The v1 release
   docs that were not in git survive in archive/stratatrace-v1-release/. Left: the untracked kernel_events.txt.
+- agentic-rca/ and stratatrace/ archived too (user): nothing current imports stratatrace (only agentic-rca, the old
+  blueprints/ scripts and Aug-Sep derivation jobs, whose paths now point into the archive). The one live link -
+  smoke_pilot's leak audit - moved to Blueprint/eval/audit_leakage.py (same file, import path fixed); protocol
+  section 9 notes it.

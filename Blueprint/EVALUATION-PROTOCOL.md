@@ -133,3 +133,7 @@ is expected and is reported, not explained away. Test numbers are never mixed in
   - **What the batch-3/4 runs are:** development data for 65-74. For blueprints 1-64 they are new runs collected
     after `blueprints-v1.0`, but they were not registered in section 8 before collection, so they are NOT the
     held-out test set; a result of 1-64 on them may be reported only as out-of-sample, not as the test.
+- **10-12-2026, after the v1.2 tag: repo clean-up.** `agentic-rca/` (the retired v1 harness) moved to
+  `archive/old-tracks/`. Its leak audit `audit_leakage.py`, which `Blueprint/eval/smoke_pilot.py` runs before agent
+  runs, is now `Blueprint/eval/audit_leakage.py` - the same file, only its import path changed - and smoke_pilot's
+  import path no longer lists agentic-rca. No tool, bar, blueprint text or agent code changed.

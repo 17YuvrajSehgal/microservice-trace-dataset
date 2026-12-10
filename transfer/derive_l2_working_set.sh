@@ -26,7 +26,7 @@ export PYTHONPATH="$REPO/stratatrace:${PYTHONPATH:-}"
 export TZ=UTC                       # ground_truth is UTC; babeltrace2 must window-match in UTC
 MAXSEC="${MAXSEC:-0}"               # attribution window cap (s); 0 = full injection window
 export TMPDIR="${TMPDIR:-${SLURM_TMPDIR:-/scratch/yuvraj17/stratatrace/tmp_l2}/bt}"; mkdir -p "$TMPDIR"
-L2="$REPO/stratatrace/derive_kernel_l2.py"
+L2="$REPO/archive/old-tracks/stratatrace/derive_kernel_l2.py"
 UNZ="pigz -dc"; command -v pigz >/dev/null 2>&1 || UNZ="zcat"
 [ -d "$SRC" ] || { echo "FATAL: no archive dir $SRC"; exit 1; }
 command -v babeltrace2 >/dev/null || { echo "FATAL: babeltrace2 not on PATH"; exit 1; }

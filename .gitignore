@@ -7,7 +7,7 @@ microservice-lttng-data-collection-scripts/otlp-out/__pycache__/
 # agentic-rca harness
 .venv/
 dev-runs/
-agentic-rca/dev-runs/
+archive/old-tracks/agentic-rca/dev-runs/
 *.dev-sample.tar.gz
 dev-sample-*.tar.gz
 # python build artifacts
@@ -16,7 +16,7 @@ __pycache__/
 *.pyc
 
 # agentic-rca sweep outputs (regenerable on /scratch)
-agentic-rca/results/
+archive/old-tracks/agentic-rca/results/
 
 # secrets — never commit (keep .env.example, ignore real .env)
 .env

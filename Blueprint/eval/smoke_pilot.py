@@ -6,7 +6,7 @@ For each run of test_lists/montreal-v1/pilot.csv it does what the agent's tools 
   2. the blueprint's decisive commands through blueprints.Runner (slices at the catalog's injection time, then the
      verdict tool), with the event lists read from the blueprint's own yaml;
   3. every result through leakguard exactly as agent_v2 does it (Guard + _hide_paths), then the leak audit's hard
-     check (agentic-rca/audit_leakage.py) on what the model would see.
+     check (Blueprint/eval/audit_leakage.py) on what the model would see.
 It prints, per call: exit code, seconds, the VERDICT line, and any leak. Exit code 1 if any call failed or leaked.
 
     python smoke_pilot.py [--index-root DIR] [--dataset-root DIR]
@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [HERE, os.path.join(ROOT, "Blueprint", "agent"), os.path.join(ROOT, "agentic-rca")]
+sys.path[:0] = [HERE, os.path.join(ROOT, "Blueprint", "agent")]   # audit_leakage.py is in HERE since 10-12-2026
 import yaml  # noqa: E402
 import blueprints  # noqa: E402
 import ctf_tool  # noqa: E402
