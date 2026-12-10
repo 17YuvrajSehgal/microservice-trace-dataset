@@ -417,7 +417,7 @@ The Sock Shop deployment repo is vendored as a **git submodule**
 clone leaves that directory empty. Clone recursively:
 
 ```bash
-git clone --recursive https://github.com/17YuvrajSehgal/microservice-trace-dataset.git
+git clone --recursive https://github.com/17YuvrajSehgal/rcastudio-research.git
 
 # Or, if you already cloned without --recursive:
 git submodule update --init

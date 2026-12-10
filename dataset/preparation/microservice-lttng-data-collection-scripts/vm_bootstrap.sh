@@ -4,8 +4,8 @@
 # Encodes the exact known-good sequence proven on GCP Ubuntu 24.04
 # (2026-07-28). Run once on a fresh VM after cloning the repo:
 #
-#   git clone --recursive https://github.com/17YuvrajSehgal/microservice-trace-dataset.git
-#   ./microservice-trace-dataset/dataset/preparation/microservice-lttng-data-collection-scripts/vm_bootstrap.sh
+#   git clone --recursive https://github.com/17YuvrajSehgal/rcastudio-research.git
+#   ./rcastudio-research/dataset/preparation/microservice-lttng-data-collection-scripts/vm_bootstrap.sh
 #
 # Idempotent enough to re-run. After it finishes, run one gate:
 #   ./run_gate.sh gate01
