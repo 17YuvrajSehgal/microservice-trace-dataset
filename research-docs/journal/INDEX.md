@@ -29,3 +29,8 @@ One line per entry. Read this first, then open only the entries you need.
 - [0025](0025-2026-12-10-literature-round-1-done-24-papers-read-36-new-cand.md) 2026-12-10 · note · Literature round 1 done: 24 papers read, 36 new candidates found
 - [0026](0026-2026-12-10-existing-material-at-adoption.md) 2026-12-10 · note · existing material at adoption
 - [0027](0027-2026-12-10-papers-folder-moved-to-research-docs-papers-user-r.md) 2026-12-10 · decision · Papers folder moved to research-docs/papers (user request)
+- [0028](0028-2026-12-10-q-008-answered-tier-1-2-now-26-papers-p-224-to-p-2.md) 2026-12-10 · question · Q-008 answered: Tier 1 + 2 now: 26 papers (P-224 to P-249).
+- [0029](0029-2026-12-10-round-1-candidates-fetched-19-of-26-7-need-the-use.md) 2026-12-10 · note · Round-1 candidates fetched: 19 of 26, 7 need the user; 19 readers started
+- [0030](0030-2026-12-10-round-1-candidate-notes-in-progress-9-of-19-writte.md) 2026-12-10 · note · Round-1 candidate notes in progress (9 of 19 written)
+- [0031](0031-2026-12-10-round-1-candidate-notes-15-of-19-confirmed-rest-be.md) 2026-12-10 · note · Round-1 candidate notes: 15 of 19 confirmed, rest being written
+- [0032](0032-2026-12-10-round-1-candidates-read-19-papers-spot-checked-key.md) 2026-12-10 · note · Round-1 candidates read: 19 papers, spot-checked; key threats and baselines for the plan

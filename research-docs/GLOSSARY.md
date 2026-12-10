@@ -8,6 +8,12 @@ Each technical term used in this project, explained in plain words. Keep entries
 | Avg@5 | The mean of AC@1 to AC@5; one number that rewards getting the cause near the top. |
 | BARO | A non-LLM RCA method that finds when each metric changed (Bayesian change points) and ranks services by how much they changed. A strong baseline on Sock Shop and Train Ticket. |
 | Blueprint | Our written diagnosis procedure for one problem type: root cause, mechanism, signal, decision rule (a tool with a verdict line), procedure, evidence and limits, plus its own trace tools. |
+| Decide step | In a playbook or blueprint, the one check that separates this cause from look-alike causes. |
+| Evidence completeness | Whether the agent actually collected the evidence that proves its answer, scored separately from whether the answer is right. |
+| Free harness | An agent setup that forces no fixed steps or calls; the model decides what to look at. "Free to Look" argues it beats procedure-based agents. |
+| Paired run | Running the same task twice with only one thing changed (e.g. with and without a blueprint), so the difference can be blamed on that one thing. |
+| Playbook | A stored, step-by-step investigation for one kind of incident; DrP and the Self-Defining Operator use them. |
+| Retrieval vs reranking error | Splitting a wrong RCA answer into "the cause was never on the shortlist" and "it was on the shortlist but ranked wrong"; for us, selector error vs agent error. |
 | Blind spot | A part of the system that the usual telemetry does not see, so a fault there has no direct signal. |
 | Critical path (wait analysis) | The chain of "who was this thread waiting for" built by following wake-up events in a kernel trace, back to the work that really caused the delay. |
 | Held-out test set | Runs that played no part in building or tuning a method, used once to measure how well it works on new data. |

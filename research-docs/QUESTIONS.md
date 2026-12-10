@@ -22,9 +22,26 @@ None.
   Which folder holds this plan's LaTeX paper?
   _Comes after:_ Q-003
   _Deferred. Default for now:_ A new folder paper/ at the repo root. Blueprint/research-paper is the OS-noise paper, which moved to its own repo.
+- **Q-009** (needs: owner; asked 2026-12-10 by claude)
+  How do we keep the industry case anonymous when the TraceAssist preprint (same lab, public on arXiv) names the partner company?
+  _Why it matters:_ Decides how the partner case is described in the method paper (Q-004 = yes, anonymised).
+  _What was found:_ TraceAssist (arXiv 2612.12143, same lab, user co-author) names the partner and says it is not yet tested on the partner's traces (p. 3). A reviewer reading both papers can link our anonymised line-card case to that company.
+  _Where it comes from:_ [research-docs/notes/patel-2026-traceassist.md](notes/patel-2026-traceassist.md)
+  _Deferred. Default for now:_ Keep the case anonymous in our paper and ask the supervisor and the partner whether naming them is allowed or whether the case should be described more generically.
 
 ## Answered or skipped (newest first)
 
+- **Q-008** [blocking] (needs: owner; asked 2026-12-10 by claude)
+  Which round-1 candidates to fetch and read?
+  _Why it matters:_ Decides what is read next, before the gap analysis and PLAN.md draft.
+  _What was found:_ 36 candidates; Tier 1 = 7: OScope (ICSE-SEIP 2026, SOP-guided OS failure diagnosis), TraceAssist and TAAF (same lab, LLM over kernel traces), Argus (agent writes eBPF probes), Free to Look Free to Reason (free agents beat SOP agents), Self-Defining Operator (detectors trigger playbooks), RCAFlow (workflow-guided agent). No paper found that does procedure-guided RCA on kernel traces.
+  _Where it comes from:_ [research-docs/literature/candidates-r1.md](literature/candidates-r1.md)
+  - option **Tier 1 only (7 papers)**: about 0.7-1.3M tokens; enough to settle the novelty claim.
+  - option **Tier 1 + 2 (26 papers)**: about 2.6-4.7M tokens; may hit the usage limit.
+  - option **Tier 1 now, Tier 2 later after the gap analysis shows which ones matter.**
+  _Recommendation:_ Tier 1 now, Tier 2 later: the 7 decide the novelty claim; Tier 2 mostly supports related-work sentences.
+  **Answer:** Tier 1 + 2 now: 26 papers (P-224 to P-249).  
+  _by Yuvraj Sehgal on 2026-12-10T00:35_
 - **Q-005** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Which models and budget can the agent tests use?
   _Why it matters:_ Tests 2-7 are about 700 agent runs per model; a top venue expects at least 2 models and repeats.

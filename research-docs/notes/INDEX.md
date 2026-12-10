@@ -45,3 +45,32 @@ One row per paper. Read this first, then open only the notes you need. Round 1 (
 | [gelle-2021](gelle-2021.md) | (Gelle et al., 2021) | Joins app spans and kernel events in one LTTng clock; more precise than our docker-log relay. |
 | [kohyarnejadfard-2022](kohyarnejadfard-2022.md) | (Kohyarnejadfard et al., 2022) | LSTM anomaly detection on LTTng spans of an industrial system; detects, does not diagnose. |
 | [shahedi-2026](shahedi-2026.md) | (Shahedi et al., 2026) | Performance archetypes found by clustering LTTng/uftrace paths; never checked against labels. |
+| [ezaz-2026-taaf](ezaz-2026-taaf.md) | (Ezaz et al., 2026) | Same lab. Kernel trace + knowledge graph + LLM answers descriptive questions; not RCA, not an agent. |
+| [patel-2026-traceassist](patel-2026-traceassist.md) | (Patel et al., 2026) | Same lab, user co-author. Analyzers measure, LLM answers yes/no on 9 small programs; not held out. Names the partner (see Q-009). |
+| [nitu-2026-argus](nitu-2026-argus.md) | (Nitu et al., 2026) | Agent writes eBPF probes; a fixed threshold rule decides, cutting wrong diagnoses 19/60 to 1/60. Supports verdict tools. |
+| [egersdoerfer-2025-ioagent](egersdoerfer-2025-ioagent.md) | (Egersdoerfer et al., 2025) | LLM I/O-trace diagnosis with RAG over 66 papers; raises "why not RAG instead of blueprints?". |
+| [wang-2026-kerneldiag](wang-2026-kerneldiag.md) | (Wang et al., 2026) | Kernel crash localisation, not performance and no tracing; baselines got less data. Background. |
+
+## Round 1 search: procedure-guided agents and selection (added 10-12-2026)
+
+| Notes | Cite | Why it matters |
+|---|---|---|
+| [bi-2026-free-to-look](bi-2026-free-to-look.md) | (Bi et al., 2026) | Biggest threat: free harnesses (65-77% top-1) beat SOP and fixed-stage agents (16-53%). No kernel data, location only, published agents run once; the authors propose optional procedures as next step. Defines the baselines we need. |
+| [li-2026-self-defining-operator](li-2026-self-defining-operator.md) | (Li et al., 2026) | Detectors trigger playbooks with a "decide step"; same shape as selector + blueprint. Zero-token detectors route as well as an LLM. Kubernetes state only. |
+| [sinha-2026-e4](sinha-2026-e4.md) | (Sinha et al., 2026) | Agent limited to a small operator language, 5x cheaper; LLM never sees data. Its "tools without procedure" ablation is one we should copy. |
+| [somani-2025-drp](somani-2025-drp.md) | (Somani et al., 2025) | Meta's coded playbooks; hand-linked to alerts, no accuracy numbers. Industry evidence for coded procedures. |
+| [pan-2026-tsg-suggester](pan-2026-tsg-suggester.md) | (Pan et al., 2026) | Guide recommendation = our selector problem: Top-1 54.78% on 112 guides; no held-out split. |
+| [yang-2026-tsguard](yang-2026-tsguard.md) | (Yang et al., 2026) | On-call knowledge mined into verification scripts; chronological split; beats RCACopilot. |
+| [zhang-2026-agentic-memory-rca](zhang-2026-agentic-memory-rca.md) | (Zhang et al., 2026) | Memory of past cases guides RCA on Train Ticket; speedups stated as ratio minus 1; single runs. |
+| [luo-2025-opsagent](luo-2025-opsagent.md) | (Luo et al., 2025) | Self-evolving multi-agent RCA; "+46.63%" is relative (about +5 points). |
+| [dong-2026-skills-harmful](dong-2026-skills-harmful.md) | (Dong et al., 2026) | Paired runs show loaded skills cause failures; method for our wrong-blueprint test, which they did not force. |
+| [li-2026-sopbench](li-2026-sopbench.md) | (Li et al., 2026) | Agents given every verdict still fail 12-38%; a checklist raised unsafe actions 21 to 74. Matches our pilot. |
+
+## Round 1 search: evaluation and failure analysis (added 10-12-2026)
+
+| Notes | Cite | Why it matters |
+|---|---|---|
+| [wang-2026-cloud-opsbench](wang-2026-cloud-opsbench.md) | (Wang et al., 2026) | Frozen tool answers for reproducibility; evidence-completeness metrics we can borrow; SOP runbooks help little or hurt. |
+| [muhammad-2026-where-rca-fails](muhammad-2026-where-rca-fails.md) | (Muhammad et al., 2026) | Splits error into retrieval vs reranking; maps to selector vs agent error, plus a recovery term for wrong blueprints. |
+| [kim-2026-why-agents-fail](kim-2026-why-agents-fail.md) | (Kim et al., 2026) | 12 agent pitfalls on OpenRCA; no code for a false "normal"; claims prompts alone do not fix misreading. |
+| [clark-2026-sregym](clark-2026-sregym.md) | (Clark et al., 2026) | Live benchmark; agents fail on OS/hardware and silent CPU/memory-cap problems (our area); no kernel data; no held-out split. |

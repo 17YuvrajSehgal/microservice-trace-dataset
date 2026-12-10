@@ -188,5 +188,62 @@
     "options": [],
     "recommend": "",
     "after": "Q-003"
+  },
+  {
+    "id": "Q-008",
+    "text": "Which round-1 candidates to fetch and read?",
+    "blocking": true,
+    "needs": "owner",
+    "context": "Decides what is read next, before the gap analysis and PLAN.md draft.",
+    "status": "answered",
+    "asked_at": "2026-12-10T00:33-05:00",
+    "asked_by": "claude",
+    "answer": "Tier 1 + 2 now: 26 papers (P-224 to P-249).",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-10T00:35-05:00",
+    "issue": null,
+    "default": "",
+    "found": "36 candidates; Tier 1 = 7: OScope (ICSE-SEIP 2026, SOP-guided OS failure diagnosis), TraceAssist and TAAF (same lab, LLM over kernel traces), Argus (agent writes eBPF probes), Free to Look Free to Reason (free agents beat SOP agents), Self-Defining Operator (detectors trigger playbooks), RCAFlow (workflow-guided agent). No paper found that does procedure-guided RCA on kernel traces.",
+    "sources": [
+      "research-docs/literature/candidates-r1.md"
+    ],
+    "options": [
+      {
+        "label": "Tier 1 only (7 papers)",
+        "tradeoff": "about 0.7-1.3M tokens; enough to settle the novelty claim."
+      },
+      {
+        "label": "Tier 1 + 2 (26 papers)",
+        "tradeoff": "about 2.6-4.7M tokens; may hit the usage limit."
+      },
+      {
+        "label": "Tier 1 now, Tier 2 later after the gap analysis shows which ones matter.",
+        "tradeoff": ""
+      }
+    ],
+    "recommend": "Tier 1 now, Tier 2 later: the 7 decide the novelty claim; Tier 2 mostly supports related-work sentences.",
+    "after": ""
+  },
+  {
+    "id": "Q-009",
+    "text": "How do we keep the industry case anonymous when the TraceAssist preprint (same lab, public on arXiv) names the partner company?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "Decides how the partner case is described in the method paper (Q-004 = yes, anonymised).",
+    "status": "open",
+    "asked_at": "2026-12-10T00:46-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Keep the case anonymous in our paper and ask the supervisor and the partner whether naming them is allowed or whether the case should be described more generically.",
+    "found": "TraceAssist (arXiv 2612.12143, same lab, user co-author) names the partner and says it is not yet tested on the partner's traces (p. 3). A reviewer reading both papers can link our anonymised line-card case to that company.",
+    "sources": [
+      "research-docs/notes/patel-2026-traceassist.md"
+    ],
+    "options": [],
+    "recommend": "",
+    "after": ""
   }
 ]

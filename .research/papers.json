@@ -2321,234 +2321,317 @@
     "title": "OScope: When LLMs Listen to Experts: Accurate Failure Diagnosis in Operating Systems (Zhao et al., ICSE-SEIP 2026)",
     "url": "https://doi.org/10.1145/3786583.3786852",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 1
+    "note": "ACM Digital Library: open PDF exists but blocks automated downloads (HTTP 403); no arXiv preprint found. Download by hand from the DOI page.",
+    "status": "missing",
+    "tier": 1,
+    "was_missing": true
   },
   {
     "id": "P-225",
     "title": "TraceAssist: Let Code Measure, Let the LLM Explain (Patel et al., 2026)",
     "url": "https://arxiv.org/abs/2612.12143",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 1
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 1,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Patel_2026_TraceAssist.pdf",
+    "note_file": "research-docs/notes/patel-2026-traceassist.md"
   },
   {
     "id": "P-226",
     "title": "TAAF: Trace Abstraction and Analysis Framework Synergizing Knowledge Graphs and LLMs (Ezaz et al., ICSE Companion 2026)",
     "url": "https://doi.org/10.1145/3744916.3787832",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 1
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 1,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Ezaz_2026_TAAF.pdf",
+    "note_file": "research-docs/notes/ezaz-2026-taaf.md"
   },
   {
     "id": "P-227",
     "title": "Argus: Agentic, Reference-Calibrated, Tree-Guided, System-Software-Level Bottleneck Localization (Nitu et al., 2026)",
     "url": "https://arxiv.org/abs/2609.35508",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 1
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 1,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Nitu_2026_Argus.pdf",
+    "note_file": "research-docs/notes/nitu-2026-argus.md"
   },
   {
     "id": "P-228",
     "title": "Free to Look, Free to Reason: Simple LLM Harnesses Outdiagnose Hand-Crafted RCA Agents (Bi et al., 2026)",
     "url": "https://arxiv.org/abs/2610.35767",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 1
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 1,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Bi_2026_FreeToLook.pdf",
+    "note_file": "research-docs/notes/bi-2026-free-to-look.md"
   },
   {
     "id": "P-229",
     "title": "A Self-Defining Operator for Distributed Applications (Li et al., 2026)",
     "url": "https://arxiv.org/abs/2610.14547",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 1
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 1,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Li_2026_SelfDefiningOperator.pdf",
+    "note_file": "research-docs/notes/li-2026-self-defining-operator.md"
   },
   {
     "id": "P-230",
     "title": "RCAFlow: Workflow-Informed Hierarchical Planning Multi-Agent System for RCA (Gao et al., AAAI 2026)",
     "url": "https://doi.org/10.1609/aaai.v40i1.36991",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 1
+    "note": "AAAI OJS download link returns an HTML page to scripts; no arXiv preprint found. Download by hand from https://doi.org/10.1609/aaai.v40i1.36991.",
+    "status": "missing",
+    "tier": 1,
+    "was_missing": true
   },
   {
     "id": "P-231",
     "title": "DrP: Meta's Efficient Investigations Platform at Scale (Somani et al., 2025)",
     "url": "https://arxiv.org/abs/2512.04250",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Somani_2025_DrP.pdf",
+    "note_file": "research-docs/notes/somani-2025-drp.md"
   },
   {
     "id": "P-232",
     "title": "TSGuard: Automated User-Centric Incident Diagnosis for AI Workloads (Yang et al., FSE 2026)",
     "url": "https://doi.org/10.1145/3797149",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Yang_2026_TSGuard.pdf",
+    "note_file": "research-docs/notes/yang-2026-tsguard.md"
   },
   {
     "id": "P-233",
     "title": "Cloud Intelligence/AIOps 2.0: Knowledge-Anchored Agentic AIOps (Zhang et al., FSE 2026)",
     "url": "https://doi.org/10.1145/3803437.3806091",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "ACM Digital Library: open PDF exists but blocks automated downloads (HTTP 403); no arXiv preprint found. Download by hand from the DOI page.",
+    "status": "missing",
+    "tier": 2,
+    "was_missing": true
   },
   {
     "id": "P-234",
     "title": "TSGen: Automated Troubleshooting Guide Generation (Xiao et al., FSE 2026)",
     "url": "https://doi.org/10.1145/3803437.3805239",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "ACM Digital Library: open PDF exists but blocks automated downloads (HTTP 403); no arXiv preprint found. Download by hand from the DOI page.",
+    "status": "missing",
+    "tier": 2,
+    "was_missing": true
   },
   {
     "id": "P-235",
     "title": "LLexus: an AI agent system for incident management (Las-Casas et al., 2024)",
     "url": "https://doi.org/10.1145/3689051.3689056",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "ACM Digital Library: open PDF exists but blocks automated downloads (HTTP 403); no arXiv preprint found. Download by hand from the DOI page.",
+    "status": "missing",
+    "tier": 2,
+    "was_missing": true
   },
   {
     "id": "P-236",
     "title": "TSG Suggester: Tree-Structured KG Retrieval for TSG Recommendation (Pan et al., 2026)",
     "url": "https://arxiv.org/abs/2609.35780",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Pan_2026_TSGSuggester.pdf",
+    "note_file": "research-docs/notes/pan-2026-tsg-suggester.md"
   },
   {
     "id": "P-237",
     "title": "HERO: Hypothesis-Centered Root-Cause Analysis for Microservice Incidents (Lyu et al., ASE 2026)",
     "url": "https://doi.org/10.1145/3832783.3837509",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "ACM Digital Library: open PDF exists but blocks automated downloads (HTTP 403); no arXiv preprint found. Download by hand from the DOI page.",
+    "status": "missing",
+    "tier": 2,
+    "was_missing": true
   },
   {
     "id": "P-238",
     "title": "E4: Agentic RCA for Internet-Scale Services Using Constrained Creativity (Sinha et al., 2026)",
     "url": "https://arxiv.org/abs/2610.08622",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Sinha_2026_E4.pdf",
+    "note_file": "research-docs/notes/sinha-2026-e4.md"
   },
   {
     "id": "P-239",
     "title": "KernelDiag: Agent-Based Root Cause Diagnosis for Kernel Crashes (Wang et al., 2026)",
     "url": "https://arxiv.org/abs/2607.17722",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Wang_2026_KernelDiag.pdf",
+    "note_file": "research-docs/notes/wang-2026-kerneldiag.md"
   },
   {
     "id": "P-240",
     "title": "IOAgent: Trustworthy HPC I/O Performance Diagnosis via LLMs (Egersdoerfer et al., IPDPS 2025)",
     "url": "https://doi.org/10.1109/ipdps64566.2025.00036",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Egersdoerfer_2025_IOAgent.pdf",
+    "note_file": "research-docs/notes/egersdoerfer-2025-ioagent.md"
   },
   {
     "id": "P-241",
     "title": "Cloud-OpsBench: Reproducible Benchmark for Agentic RCA (Wang et al., 2026)",
     "url": "https://arxiv.org/abs/2603.00468",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Wang_2026_CloudOpsBench.pdf",
+    "note_file": "research-docs/notes/wang-2026-cloud-opsbench.md"
   },
   {
     "id": "P-242",
     "title": "Why Do AI Agents Systematically Fail at Cloud Root Cause Analysis? (Kim et al., 2026)",
     "url": "https://arxiv.org/abs/2602.09937",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Kim_2026_WhyAgentsFail.pdf",
+    "note_file": "research-docs/notes/kim-2026-why-agents-fail.md"
   },
   {
     "id": "P-243",
     "title": "Where Root Cause Analysis Fails: A Retrieval-Reranking Decomposition (Muhammad et al., 2026)",
     "url": "https://arxiv.org/abs/2609.36686",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Muhammad_2026_WhereRCAFails.pdf",
+    "note_file": "research-docs/notes/muhammad-2026-where-rca-fails.md"
   },
   {
     "id": "P-244",
     "title": "SREGym: A Live Benchmark for AI SRE Agents (Clark et al., 2026)",
     "url": "https://arxiv.org/abs/2605.07161",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Clark_2026_SREGym.pdf",
+    "note_file": "research-docs/notes/clark-2026-sregym.md"
   },
   {
     "id": "P-245",
     "title": "Agent Skills Can Be Harmful: Skill-Induced Failures (Dong et al., 2026)",
     "url": "https://arxiv.org/abs/2608.11888",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Dong_2026_SkillsHarmful.pdf",
+    "note_file": "research-docs/notes/dong-2026-skills-harmful.md"
   },
   {
     "id": "P-246",
     "title": "SOPBench: Evaluating Language Agents at Following SOPs and Constraints (Li et al., EMNLP 2026)",
     "url": "https://doi.org/10.18653/2026.emnlp-main.936",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Li_2026_SOPBench.pdf",
+    "note_file": "research-docs/notes/li-2026-sopbench.md"
   },
   {
     "id": "P-247",
     "title": "Agentic Memory Enhanced Recursive Reasoning for Root Cause Localization in Microservices (ICSE-SEIP 2026)",
     "url": "https://doi.org/10.1145/3786583.3786853",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Anon_2026_AgenticMemoryRCA.pdf",
+    "note_file": "research-docs/notes/zhang-2026-agentic-memory-rca.md"
   },
   {
     "id": "P-248",
     "title": "OpsAgent: Evolving Multi-agent System for Incident Management in Microservices (Luo et al., 2025)",
     "url": "https://arxiv.org/abs/2510.24145",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "Round 1 candidates; 3 numbers spot-checked against the PDF text (all match)",
+    "status": "read",
+    "tier": 2,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T00:46-05:00",
+    "file": "research-docs/papers/round1/Luo_2025_OpsAgent.pdf",
+    "note_file": "research-docs/notes/luo-2025-opsagent.md"
   },
   {
     "id": "P-249",
     "title": "HybridRCA: critical-path RCA for microservices (Ekhlasi et al., ICSME 2025) - URL to find",
     "url": "",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 2
+    "note": "HybridRCA (Ekhlasi et al., ICSME 2025): cited in Shahedi 2026; no DOI or open copy found by OpenAlex or arXiv. Find it via ICSME 2025 proceedings (IEEE Xplore) or the authors.",
+    "status": "missing",
+    "tier": 2,
+    "was_missing": true
   },
   {
     "id": "P-250",

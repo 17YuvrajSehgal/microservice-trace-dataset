@@ -8,8 +8,8 @@
 - **Tasks:** 0 of 0 done
 - **Active task:** none
 - **Task scope:** -
-- **Next step:** - (set it with `stage next-step "..."`)
-- **Open questions:** 0 blocking, 4 other (see research-docs/QUESTIONS.md)
-- **Papers:** 240 registered: 24 read, 178 downloaded and not read yet, 36 candidates, 1 waiting for manual download, 1 unreadable, 0 unavailable
-- **Papers waiting for you to download:** 1 (see research-docs/literature/MISSING.md)
+- **Next step:** Fetch and read round-1 Tier 1+2 candidates (P-224..P-249), then /gap-analysis and draft PLAN.md
+- **Open questions:** 0 blocking, 5 other (see research-docs/QUESTIONS.md)
+- **Papers:** 240 registered: 43 read, 178 downloaded and not read yet, 10 candidates, 8 waiting for manual download, 1 unreadable, 0 unavailable
+- **Papers waiting for you to download:** 8 (see research-docs/literature/MISSING.md)
 - **Waiting for approval:** nothing
