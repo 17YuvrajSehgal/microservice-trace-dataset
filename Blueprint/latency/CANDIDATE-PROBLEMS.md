@@ -40,8 +40,8 @@ are guesses to be checked on data before any blueprint is written.
 4. **Make the baseline steady.** Start the load, let it settle, then open the baseline window
    (campaign issue 20). Blueprint 23 could not use the current baselines.
 5. **Check that the target is on the request path** before each run (as done for `svc_net`).
-6. **Record the full shared kernel profile on every run** (`microservice-lttng-data-collection-scripts/kernel_profile.sh`, v5 since 08-12-2026), even events the family does not need, and verify what the trace recorded with `check_profile.py` (the `mm_vmscan_*` lesson). A new group goes into that one file, never into one collector. The last column of each table was written before v5: reclaim, writeback, timers, page faults and signals are now in the profile.
-7. **Add the family to `fault_catalog.md` through its section 7 amendment log** before
+6. **Record the full shared kernel profile on every run** (`dataset-preparation/microservice-lttng-data-collection-scripts/kernel_profile.sh`, v5 since 08-12-2026), even events the family does not need, and verify what the trace recorded with `check_profile.py` (the `mm_vmscan_*` lesson). A new group goes into that one file, never into one collector. The last column of each table was written before v5: reclaim, writeback, timers, page faults and signals are now in the profile.
+7. **Add the family to `dataset-preparation/fault_catalog.md` through its section 7 amendment log** before
    collecting, with the predicted modality, so the prediction is on record.
 
 Column "best": K = kernel trace, L = logs, M = metrics, T = distributed traces (spans).

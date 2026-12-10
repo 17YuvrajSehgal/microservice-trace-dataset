@@ -205,11 +205,11 @@ The fast path already exists — do not rediscover last time's bugs:
 
 ```bash
 git clone --recursive <repo>
-microservice-lttng-data-collection-scripts/vm_bootstrap.sh   # LTTng, Docker, images, stack
+dataset-preparation/microservice-lttng-data-collection-scripts/vm_bootstrap.sh   # LTTng, Docker, images, stack
 run_gate.sh gate01                                           # collect + load + metrics + audit
 ```
 
-Gotchas and fixes: `microservice-lttng-data-collection-scripts/TROUBLESHOOTING.md`
+Gotchas and fixes: `dataset-preparation/microservice-lttng-data-collection-scripts/TROUBLESHOOTING.md`
 
 | Requirement | Value |
 |---|---|

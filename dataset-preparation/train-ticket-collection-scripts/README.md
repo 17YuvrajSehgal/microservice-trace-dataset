@@ -14,14 +14,14 @@ Full spec: `PORT-PLAN.md`. The frozen Sock Shop v1 rig is untouched.
 ## Stand up (on a fresh Ubuntu 24.04 VM)
 ```bash
 git clone --recursive <this repo> ~/microservice-trace-dataset
-bash ~/microservice-trace-dataset/train-ticket-collection-scripts/vm_bootstrap_tt.sh
+bash ~/microservice-trace-dataset/dataset-preparation/train-ticket-collection-scripts/vm_bootstrap_tt.sh
 ```
 Installs LTTng/Babeltrace/Docker(+overlay2), clones the fork, **builds 41 Java services (~1–2 h
 first time)**, brings up base + metrics + otel, health-checks ts-ui-dashboard:8080 + prometheus:9090.
 
 ## Deploy command (reference)
 ```bash
-export TT_SCRIPTS_DIR=~/microservice-trace-dataset/train-ticket-collection-scripts
+export TT_SCRIPTS_DIR=~/microservice-trace-dataset/dataset-preparation/train-ticket-collection-scripts
 cd ~/train-ticket
 COMPOSE_PROJECT_NAME=trainticket COMPOSE_COMPATIBILITY=true IMG_REPO=stratatrace-tt IMG_TAG=v1 \
 docker compose -f docker-compose.yml \

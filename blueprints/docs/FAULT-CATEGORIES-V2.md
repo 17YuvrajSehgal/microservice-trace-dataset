@@ -7,7 +7,7 @@ Written 4 Sept 2026, after Naser: *"no, latency is only the first step. we will 
 
 ## What we cover today
 
-`fault_catalog.md` already has a taxonomy. Our 12 faults sit in **5 categories**:
+`dataset-preparation/fault_catalog.md` already has a taxonomy. Our 12 faults sit in **5 categories**:
 
 | Code | Category | Faults we have |
 |---|---|---|

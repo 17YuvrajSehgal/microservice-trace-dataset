@@ -10,7 +10,7 @@ a date or a ranking.
 |---|---|---|
 | The dataset: four modalities (metrics, logs, spans, kernel traces), two applications, labelled faults | few public datasets have kernel traces next to the other three signals, with ground truth | strong: 304 v2 runs, plus the v3 families now being collected |
 | The blueprints: a written procedure plus small tools that find one fault in a kernel trace | each one is proven on data, with a false-alarm check on every other run | strong at tool level; weak at agent level |
-| The modality study: which signal sees which fault | predictions were written down before collection (`fault_catalog.md`), and some were wrong | good, and unusual |
+| The modality study: which signal sees which fault | predictions were written down before collection (`dataset-preparation/fault_catalog.md`), and some were wrong | good, and unusual |
 | Collection lessons: six verification targets were wrong, baselines were contaminated, faults with no metric signature | "the fault was real and the check was wrong" is a result, not housekeeping | good supporting material |
 | The industry case: bare-metal line cards, three solved cases | real engineers, real incidents | strong, but limited by the NDA |
 

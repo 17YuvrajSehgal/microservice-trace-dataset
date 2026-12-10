@@ -230,7 +230,7 @@ No harm done in the meantime: the existing library correctly **declines** all
 
 ### What this costs the kernel-only case
 
-Worth stating plainly, because `fault_catalog.md` calls this *"the hardest detection case in
+Worth stating plainly, because `dataset-preparation/fault_catalog.md` calls this *"the hardest detection case in
 the catalog"* and pre-registers **kernel** as the winning modality with metrics and logs at
 zero. We could not deliver it. The pre-registration is not confirmed for F10.
 
@@ -266,7 +266,7 @@ per-application scenario. The first was packet loss.
 
 ### What does NOT work: the signal the catalogue predicted
 
-`fault_catalog.md` pre-registers *"block_rq_* dominated by the stressor, DB threads in D-state
+`dataset-preparation/fault_catalog.md` pre-registers *"block_rq_* dominated by the stressor, DB threads in D-state
 waits"*. The first half is right. The second is not.
 
 | Family | device p95 latency change |
@@ -582,7 +582,7 @@ Train Ticket it collapses to 1–2 endpoints, inside the healthy range.
 **A4 `frozen-dependency` — not buildable.** 1–2 endpoints slowed at 2.5–3.0×, which is
 *indistinguishable from a healthy system* (1–3 at 2.5–2.9×). On Train Ticket, 0 of 21.
 
-Both match their pre-registration in `fault_catalog.md`, which names **traces** as the winning
+Both match their pre-registration in `dataset-preparation/fault_catalog.md`, which names **traces** as the winning
 modality for each. Phase 1 is kernel-only, so this is the pre-registration being right rather
 than a surprise.
 

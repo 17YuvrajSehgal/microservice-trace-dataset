@@ -22,7 +22,7 @@ PAR="${PAR:-8}"
 export PATH="/scratch/yuvraj17/stratatrace/tools/local-bt21/bin:/scratch/yuvraj17/local/bin:$PATH"
 export LD_LIBRARY_PATH="/scratch/yuvraj17/stratatrace/tools/local-bt21/lib:/scratch/yuvraj17/local/lib:${LD_LIBRARY_PATH:-}"
 export STRATATRACE_APP="$APP"
-export PYTHONPATH="$REPO/stratatrace:${PYTHONPATH:-}"
+export PYTHONPATH="$REPO/archive/old-tracks:${PYTHONPATH:-}"
 export TZ=UTC                       # ground_truth is UTC; babeltrace2 must window-match in UTC
 MAXSEC="${MAXSEC:-0}"               # attribution window cap (s); 0 = full injection window
 export TMPDIR="${TMPDIR:-${SLURM_TMPDIR:-/scratch/yuvraj17/stratatrace/tmp_l2}/bt}"; mkdir -p "$TMPDIR"

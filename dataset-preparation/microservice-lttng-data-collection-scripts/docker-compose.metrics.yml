@@ -11,7 +11,7 @@
 #
 # Usage on the trace-collection VM (add after the monitoring override):
 #   cd ~/microservices-demo/deploy/docker-compose
-#   export TRACE_SCRIPTS_DIR=~/microservice-trace-dataset/microservice-lttng-data-collection-scripts
+#   export TRACE_SCRIPTS_DIR=~/microservice-trace-dataset/dataset-preparation/microservice-lttng-data-collection-scripts
 #   COMPOSE_COMPATIBILITY=true docker compose \
 #     -f docker-compose.yml \
 #     -f docker-compose.monitoring.yml \

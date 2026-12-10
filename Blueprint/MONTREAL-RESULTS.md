@@ -143,7 +143,7 @@ What changed after the first pass, and how to read it:
 
 ### 3.4 Pre-registered predictions
 
-`fault_catalog.md` holds, for every problem, the predicted signal, written before collection. For the v4-only
+`dataset-preparation/fault_catalog.md` holds, for every problem, the predicted signal, written before collection. For the v4-only
 problems: as predicted for fsync storm, crash loop, retry storm, I/O stall, GC pressure (Java, Go) and memory cap;
 **wrong for listen overflow** (no packet drops; connections wait in the accept queue instead); database deadlock
 and slow consumer turned out kernel-visible where the prediction was cautious.

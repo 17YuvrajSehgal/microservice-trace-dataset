@@ -5,10 +5,10 @@
 # stack (base + metrics + otel), and health-checks. Run on a fresh Ubuntu 24.04 VM.
 #
 #   export STRATA_REPO=~/microservice-trace-dataset      # this research repo (already cloned)
-#   bash $STRATA_REPO/train-ticket-collection-scripts/vm_bootstrap_tt.sh
+#   bash $STRATA_REPO/dataset-preparation/train-ticket-collection-scripts/vm_bootstrap_tt.sh
 set -euo pipefail
 STRATA_REPO="${STRATA_REPO:-$HOME/microservice-trace-dataset}"
-TT_SCRIPTS_DIR="$STRATA_REPO/train-ticket-collection-scripts"
+TT_SCRIPTS_DIR="$STRATA_REPO/dataset-preparation/train-ticket-collection-scripts"
 TT_DIR="${TT_DIR:-$HOME/train-ticket}"           # the fork clone = compose project dir
 FORK="${FORK:-https://github.com/17YuvrajSehgal/train-ticket.git}"
 export IMG_REPO="${IMG_REPO:-stratatrace-tt}" IMG_TAG="${IMG_TAG:-v1}"    # OUR image tags
@@ -64,7 +64,7 @@ fi
 echo "== [3/6] OTel Java agent jar (copy from the Sock Shop agents dir; same repo) + jaxb-api =="
 mkdir -p "$TT_SCRIPTS_DIR/agents" "$TT_SCRIPTS_DIR/otlp-out"
 if [ ! -f "$TT_SCRIPTS_DIR/agents/opentelemetry-javaagent.jar" ]; then
-  cp "$STRATA_REPO/microservice-lttng-data-collection-scripts/agents/opentelemetry-javaagent.jar" \
+  cp "$STRATA_REPO/dataset-preparation/microservice-lttng-data-collection-scripts/agents/opentelemetry-javaagent.jar" \
      "$TT_SCRIPTS_DIR/agents/" 2>/dev/null || \
   curl -fsSL -o "$TT_SCRIPTS_DIR/agents/opentelemetry-javaagent.jar" \
      https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.25.0/opentelemetry-javaagent.jar
@@ -150,4 +150,4 @@ echo "== workload image for the fault recipes =="
 # Every co-located fault workload runs in this image. Built here so no campaign run ever has to
 # pip-install anything: 300+ runs each fetching the same package over the network is a slow step
 # that can only fail.
-bash "$STRATA_REPO/microservice-lttng-data-collection-scripts/faults/build_workload_image.sh"
+bash "$STRATA_REPO/dataset-preparation/microservice-lttng-data-collection-scripts/faults/build_workload_image.sh"

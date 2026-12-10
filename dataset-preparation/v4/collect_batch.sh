@@ -5,7 +5,7 @@
 #   PROBLEMS="..." setsid nohup bash v4/collect_batch.sh > ~/v4_batch.log 2>&1 &
 # Batch 1 (28-11-2026) ran this file under its first name, run_pilot.sh, logging to ~/v4_pilot.log.
 cd ~/microservice-trace-dataset && git pull -q --ff-only; git log --oneline -1 | cut -c1-70
-V4=~/microservice-trace-dataset/v4
+V4=~/microservice-trace-dataset/dataset-preparation/v4
 bash $V4/lib/setup_vm.sh | grep -v "^$" | tail -3
 bash $V4/lib/build_all.sh | grep -v "^built"; echo "programs built: $(find $V4/build -mindepth 2 -maxdepth 2 -type d | wc -l)"
 verdict() { python3 -c "import json; d=json.load(open('$1/verification.json')); print(d['verdict'], d.get('before_median'), '->', d.get('during_median'))" 2>/dev/null || echo "no_run"; }

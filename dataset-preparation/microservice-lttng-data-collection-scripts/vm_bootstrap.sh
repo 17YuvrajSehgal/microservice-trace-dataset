@@ -5,7 +5,7 @@
 # (2026-07-28). Run once on a fresh VM after cloning the repo:
 #
 #   git clone --recursive https://github.com/17YuvrajSehgal/microservice-trace-dataset.git
-#   ./microservice-trace-dataset/microservice-lttng-data-collection-scripts/vm_bootstrap.sh
+#   ./microservice-trace-dataset/dataset-preparation/microservice-lttng-data-collection-scripts/vm_bootstrap.sh
 #
 # Idempotent enough to re-run. After it finishes, run one gate:
 #   ./run_gate.sh gate01

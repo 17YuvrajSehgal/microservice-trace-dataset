@@ -150,7 +150,7 @@ F11/F12: a frozen container produces *absence*, and absence has too many causes.
 correctly declines all `queue_backlog` runs, so it is a coverage gap rather than a source of
 wrong answers.
 
-Worth recording against the pre-registration: `fault_catalog.md` calls this the hardest
+Worth recording against the pre-registration: `dataset-preparation/fault_catalog.md` calls this the hardest
 detection case and names **kernel** as the winning modality. **We could not deliver it.** The
 catalogue's reasoning needs per-cgroup attribution; our trace has shared process names and no
 memory events.
@@ -189,7 +189,7 @@ runs: network 18.5–60.7%, every other family ≤7.1%, baseline exactly 0.00% i
 **A4 `frozen-dependency` is not buildable from kernel data.** Five constructions measured and
 all negative — on-CPU time, threads that stop being scheduled, threads that stop being woken,
 endpoint latency, and packet loss. A paused container does not drop packets or stop being
-woken; it stops answering. `fault_catalog.md` pre-registers traces and logs for it. Revisit in
+woken; it stops answering. `dataset-preparation/fault_catalog.md` pre-registers traces and logs for it. Revisit in
 phase 2.
 
 

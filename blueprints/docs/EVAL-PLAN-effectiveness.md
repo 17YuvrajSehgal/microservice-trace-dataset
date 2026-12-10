@@ -139,7 +139,7 @@ Host CPU and disk scored 6 of 6 with no blueprint. There is no room to improve.
 | the 5 `code_*` families | new. Metrics cannot see 3 of the 5. Kernel trace is the only source |
 
 The `code_*` families are interesting for a second reason. Two of the five move a metric and
-three do not (see `CAMPAIGN-ISSUES.md` issue 21). So they test whether a blueprint helps when
+three do not (see `dataset-preparation/CAMPAIGN-ISSUES.md` issue 21). So they test whether a blueprint helps when
 metrics show nothing.
 
 ### Run count

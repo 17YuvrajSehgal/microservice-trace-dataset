@@ -74,3 +74,10 @@
   blueprints/ scripts and Aug-Sep derivation jobs, whose paths now point into the archive). The one live link -
   smoke_pilot's leak audit - moved to Blueprint/eval/audit_leakage.py (same file, import path fixed); protocol
   section 9 notes it.
+- dataset-preparation/ (user): microservices-demo + train-ticket (submodules; .gitmodules updated by git mv),
+  microservice-lttng-data-collection-scripts, train-ticket-collection-scripts, v4, transfer, fault_catalog.md,
+  CAMPAIGN-ISSUES.md. dataset/ stays at the root (the finished catalog the tools read). Paths that were relative to a
+  script kept working; repo-root ones fixed: v4/collect_batch.sh (VM), the Train Ticket scripts (STRATA_REPO now always
+  the repo root), the TRACE_SCRIPTS_DIR comments, runs.csv recipe_path (+ build_catalog.py). Frozen blueprint files
+  were not touched. VMs and Trillium pick up the new layout on their next git pull; run commands now start with
+  dataset-preparation/ (e.g. dataset-preparation/v4/collect_batch.sh, repo/dataset-preparation/transfer/...).
