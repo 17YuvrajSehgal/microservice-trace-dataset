@@ -74,42 +74,77 @@ SCHEMA = {
 }
 SCHEMA["required"] = list(SCHEMA["properties"])
 
-PROMPT = """You are cleaning one confidential engineering ticket so that only a GENERIC technical record leaves the company.
-Read the ticket, then write the record in YOUR OWN WORDS. Never copy a phrase from the ticket.
+PROMPT = """You will read ONE confidential engineering ticket from a company's internal bug tracker.
 
-NEVER include, in any field:
-- company, customer, vendor or product names; names of people, teams, sites or labs
-- ticket ids, project names, links, file paths, repository, branch or build names
-- hardware names: card, board, chassis, chip, module or part numbers
-- internal software names: process, thread, service, function, script, log file or config key names
+WHY: researchers outside the company study which kinds of software performance and reliability problems
+happen in practice. They may see the TECHNICAL PROBLEM only. They must never learn anything that identifies
+the company, its products, its customers, its people or its internal software. The ticket is under a
+non-disclosure agreement. One leaked name is a serious breach, so when in doubt, leave it out.
+
+YOUR JOB: write a new, generic record of the technical problem, in your own words.
+
+RULE 1 - NEVER WRITE ANY OF THESE, in any field:
+- names of companies, customers, vendors, products, platforms or projects
+- names of people, teams, sites, labs or cities
+- ticket ids, links, file paths, repository, branch or build names
+- hardware names and numbers: card, board, chassis, chip, module, part numbers
+- internal software names: programs, processes, threads, services, functions, scripts, log files, config keys
 - versions, release names, serial numbers, IP or MAC addresses, hostnames, dates
-Use generic words instead: "a line card", "a control board", "the packet-forwarding thread",
-"a management daemon", "an engineer". If unsure whether a word is confidential, leave it out.
-Public technology names ARE allowed (Linux, kernel, TCP, CFS scheduler, futex, cgroup, ext4, systemd, Java).
-Keep the numbers that describe the problem: times, percentages, counts and priority values
-("waits of 30 ms", "CPU at 95%", "about 70 threads", "nice 0", "after about 2 hours").
+A name is anything a stranger could type into a search engine or the company's systems to find this
+company or this ticket. Words with capital letters, digits or underscores inside them are almost always
+names: do not write them.
 
-Fields:
+RULE 2 - REPLACE EVERY NAME WITH ITS ROLE:
+- a hardware name -> "a line card", "a control board", "a network device", "a storage device"
+- a process or thread name -> what it does: "the packet-forwarding thread", "a statistics daemon",
+  "a logging process", "a management service"
+- a person or team -> "an engineer", "the platform team"
+- a customer -> "a customer"
+- a version -> "after a software upgrade", "in an older release"
+
+RULE 3 - NEVER COPY. Do not reuse sentences or long phrases from the ticket. Write new sentences.
+
+RULE 4 - KEEP THE TECHNICAL FACTS. These are what the researchers need:
+- numbers that describe the problem: times, percentages, counts, sizes, priority values
+  ("waits of 30 ms", "CPU at 95 percent", "about 70 threads", "nice 0", "after about 2 hours")
+- public technology names are allowed and useful: Linux, kernel, TCP, UDP, CFS scheduler, futex, mutex,
+  cgroup, ext4, systemd, softirq, OOM killer, Java, Python, and standard tools such as strace, perf, top.
+
+RULE 5 - DO NOT INVENT. Use only what the ticket says. If the ticket does not state something, write
+"not stated". Do not guess a root cause.
+
+EXAMPLE OF THE REWRITING (an invented ticket, not the one below):
+  Ticket text: "Bob from the Lyon lab saw the QX7 blade lose frames. ifmgr_poll was stuck 40 ms behind 55
+  threads of statsd_agent on cpu 3."
+  Good: "A frame-processing thread on a line card waited up to 40 ms for a CPU because about 55 threads of
+  a statistics daemon ran on the same core."
+  Bad: "ifmgr_poll on the QX7 blade waited behind statsd_agent."   (it keeps three names)
+
+THE FIELDS:
 - is_problem: true only if the ticket describes a performance or reliability problem of running software
   (slow, late, hang, crash, restart, drops, leak, exhaustion). Requests, releases, builds, documentation,
   test setup and feature work are false.
-- problem_kind, layer, host_type: pick the closest value.
+- problem_kind, layer, host_type: pick the closest value from the list.
 - symptom: what was observed, 1-2 sentences.
 - root_cause: the cause, 1-2 sentences, or "not stated".
 - mechanism: how the cause produced the symptom at the operating-system or application level, 1-3 sentences,
   or "not stated".
 - trigger: the load, configuration or event under which it appears, or "not stated".
-- os_signals: what an operating-system-level observer could measure (thread waiting for a CPU, long system
-  call, blocked on a lock, page faults, interrupt load, retransmissions, error return codes), or "not stated".
-- how_diagnosed: the kind of tools or data the engineers used, generic, or "not stated".
-- fix: what fixed it, generic, or "not stated".
+- os_signals: what an operating-system-level observer could measure (a thread waiting for a CPU, a long
+  system call, a thread blocked on a lock, page faults, interrupt load, retransmissions, error return
+  codes), or "not stated".
+- how_diagnosed: the kind of tools or data the engineers used, or "not stated".
+- fix: what fixed it, in generic words, or "not stated".
 - reproduce_idea: one sentence on how this could be reproduced on a generic Linux machine, or "not possible".
 - kernel_trace_visible: would a Linux kernel trace (scheduling, system calls, interrupts, block and network
   events) show the cause? yes / no / unsure.
-- root_cause_confirmed: true only if the ticket states the cause was verified or the fix worked.
+- root_cause_confirmed: true only if the ticket says the cause was verified or the fix worked.
 - confidence: how sure you are that the record is correct.
 If is_problem is false, set problem_kind to "not_a_problem" and every text field to "n/a".
-Output only the JSON object.
+
+BEFORE YOU ANSWER, CHECK YOUR RECORD: read each field again. If it contains any name from RULE 1, or any
+word with a capital letter, digit or underscore inside it that is not a public technology name, replace
+it with its role. Then output only the JSON object.
 
 TICKET:
 <<<
@@ -201,9 +236,48 @@ def sensitive_terms(t):
     return {x.strip() for x in terms if len(x.strip()) >= 3 and x.strip().lower() not in GENERIC}
 
 
+# Public technology words that may appear in a shared record. Anything else that looks like a name and
+# also appears in the ticket is blocked (this replaces a hand-written deny list).
+PUBLIC = set("""linux unix posix kernel cpu cpus tcp udp ip ipv4 ipv6 icmp dns http https tls ssl ssh nfs ram rom cli api
+gc jvm cfs rt fifo rr numa smp smt mtu ack syn fin rst arp bgp ospf mpls vlan lag fpga asic dsp nic phy mac snmp crc ecc
+dma usb ssd hdd raid os vm pid tid fd id io irq irqs oom rss qos sdk rpc ipc db sql ci json xml yaml i2c spi uart pci
+pcie nvme sata mmc emmc flash ntp ptp lldp stp sctp grpc rest java python go golang rust node nodejs perl bash shell
+systemd journald syslog cron docker kubernetes cgroup cgroups ext4 ext3 xfs btrfs tmpfs jffs2 ubifs futex mutex
+semaphore spinlock rcu softirq hardirq ksoftirqd kworker kswapd strace ltrace perf ftrace lttng ebpf bpf gdb valgrind
+top htop vmstat iostat mpstat dmesg tcpdump wireshark netstat sar ps free malloc mmap brk fsync fork exec clone epoll
+select poll sigkill sigterm sigsegv enomem enospc emfile eagain etimedout econnrefused epipe x86 x86_64 arm arm64
+aarch64 mips powerpc risc lru fifo tlb mmu dram ddr sram bios uefi watchdog ethernet wifi lan wan vpn nat acl ospf
+gpu led eeprom tcam sfp qsfp optical dwdm otn sonet sdh serdes pll adc dac pwm gpio jtag mib yang netconf
+restconf telnet ftp sftp tftp scp ok no yes not stated possible n a
+ns us ms sec min hz khz mhz ghz kb mb gb tb kib mib gib kbps mbps gbps pps iops""".split())
+UNIT = re.compile(r"^\d+(?:\.\d+)?(?:ns|us|ms|s|sec|min|h|hz|khz|mhz|ghz|b|kb|mb|gb|tb|kib|mib|gib|kbps|mbps|gbps|x|k|m|g|th|st|nd|rd)$",
+                  re.I)
+
+
+def name_like(record_text, source_text):
+    """Words in the record that look like internal names: odd shape, or a capitalised word taken from the ticket."""
+    src = set(re.findall(r"[A-Za-z0-9_]+", source_text))
+    bad = []
+    record_text = re.sub(r"/(?:proc|sys|dev)(?:/[\w.-]+)*", " ", record_text)  # public kernel paths are fine
+    for sent in re.split(r"(?<=[.!?;:])\s+", record_text):
+        for i, w in enumerate(re.findall(r"[A-Za-z0-9_]+", sent)):
+            lw = w.lower()
+            if lw in PUBLIC or UNIT.match(w) or w.isdigit():
+                continue
+            odd = ("_" in w or (re.search(r"[A-Za-z]", w) and re.search(r"\d", w))        # snake_case, letters+digits
+                   or re.search(r"[a-z][A-Z]", w))                                         # camelCase
+            carried = w in src and (w.isupper() and len(w) >= 2 or (w[0].isupper() and i > 0))  # ACRONYM or Name
+            if odd or carried:
+                bad.append(w)
+    return bad
+
+
 def leak_reasons(record_text, source_text, terms):
     """Return the list of reasons this record must not be shared (empty = clean)."""
     why = []
+    names = name_like(record_text, source_text)
+    if names:
+        why.append("looks like an internal name: " + ", ".join(sorted(set(names))[:5]))
     low = record_text.lower()
     for term in terms:
         if re.search(r"(?<!\w)" + re.escape(term.lower()) + r"(?!\w)", low):
@@ -424,6 +498,13 @@ def self_test():
     assert ok("Host 10.1.2.3 was slow.") and ok("Fixed in 4.2.1.") and ok("See /opt/app/conf/x.ini.")
     assert ok("it waits behind sixty other threads of equal priority every time it wakes")  # copied text
     assert ok("SHA-256 and UTF-8 are fine, CPU at 95%.") == []
+    assert ok("The pktfwd_tx thread was late.") and ok("Seen on the ZX900 card.") and ok("The ifMgr daemon hung.")
+    src2 = "The Falcon blade and the QOSD daemon lost frames in Lyon"
+    assert leak_reasons("A board called Falcon lost frames.", src2, set())      # capitalised word from the ticket
+    assert leak_reasons("The QOSD process lost frames.", src2, set())           # acronym from the ticket
+    assert leak_reasons("The OOM killer ended a daemon after 2 h; RSS grew 40 MB per hour on ext4. "
+                        "A thread waited 30ms at nice 0 on x86_64. TCP retransmissions rose.", src2 + " OOM RSS TCP",
+                        set()) == []
     assert is_local("http://localhost:1234/v1") and not is_local("https://api.example.com/v1")
     good = dict({f: "n/a" for f in TEXT_FIELDS}, is_problem=False, problem_kind="not_a_problem", layer="other",
                 host_type="unknown", kernel_trace_visible="unsure", root_cause_confirmed=False, confidence="low")
