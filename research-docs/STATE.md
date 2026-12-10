@@ -5,7 +5,7 @@
 - **Gates passed:** G1 by Yuvraj Sehgal on 2026-12-10
 - **Next gate:** G2 (not requested yet)
 - **Plan:** version 0, not locked
-- **Tasks:** 0 of 17 done
+- **Tasks:** 0 of 18 done
 - **Active task:** none
 - **Task scope:** -
 - **Next step:** Stage 2: break RQ1-RQ7 into tasks (/scope-rq)

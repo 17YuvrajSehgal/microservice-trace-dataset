@@ -101,7 +101,7 @@
       ]
     },
     "T5.2": {
-      "title": "Repeats, two models, CIs",
+      "title": "Repeats and confidence intervals",
       "status": "todo",
       "scope": [
         "Blueprint/eval/t5_2/*"
@@ -145,6 +145,13 @@
         "Blueprint/eval/t0_4/*",
         "Blueprint/eval/build_indexes.sbatch",
         "Blueprint/eval/make_index_manifest.sh"
+      ]
+    },
+    "T5.3": {
+      "title": "The same agent on 3-4 LLMs",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t5_3/*"
       ]
     }
   },
