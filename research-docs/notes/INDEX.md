@@ -174,3 +174,27 @@ Each note lists the kernel events and signals the paper implies for its blueprin
 | [suneja-2020-cryptomining-containers](suneja-2020-cryptomining-containers.md) | (Karn et al., 2021) | resource_abuse | Syscall-based mining detection; random split inflates 97%. |
 | [waseem-2021-issues-five-microservices](waseem-2021-issues-five-microservices.md) | (Waseem et al., 2021) | coverage | 0.65% of issues are performance; possible Sock Shop mislabel. |
 | [waseem-2023-issues-causes-solutions](waseem-2023-issues-causes-solutions.md) | (Waseem et al., 2023) | coverage | About 16% runtime issues, 1.67% performance; survey: 63% face perf issues often. |
+
+## Remaining papers, batch 3 (added 10-12-2026)
+
+| Notes | Cite | Topic | Why it matters |
+|---|---|---|---|
+| [wu-2021-ts-benchmarks-flawed](wu-2021-ts-benchmarks-flawed.md) | (Wu & Keogh, 2021) | evaluation | Triviality, mislabels, run-to-failure bias: report a fixed-threshold baseline per problem. |
+| [le-2022-log-ad-how-far](le-2022-log-ad-how-far.md) | (Le & Zhang, 2022) | evaluation | Random split F1 0.927 vs time split 0.426; 1% label noise -37%: supports our run-level frozen split. |
+| [schmidl-2022-timeeval](schmidl-2022-timeeval.md) | (Schmidl et al., 2022) | evaluation | 158 detectors: simple methods match deep ones; tuning data inside the test set. |
+| [ml-log-ad-study-2025](ml-log-ad-study-2025.md) | (2025, preprint) | evaluation | Random Forest matches deep log models; random splits with duplicates leak. |
+| [adams-2007-bocpd](adams-2007-bocpd.md) | (Adams & MacKay, 2007) | baseline basis | Change-point method under BARO; assumes abrupt changes. |
+| [xu-2018-donut](xu-2018-donut.md) | (Xu et al., 2018) | metrics AD | VAE anomaly detection on seasonal KPIs; background. |
+| [lin-2024-neural-granger-rca](lin-2024-neural-granger-rca.md) | (Lin et al., 2024) | baseline option | Metrics-only RCA with public code; 5 cases per cell, table errors. |
+| [sambasivan-2014-tracing-design](sambasivan-2014-tracing-design.md) | (Sambasivan et al., 2014) | tracing | Request tracing misses contention and uninstrumented code; 16% unsampled overhead. |
+| [zhang-2023-hindsight-tracing](zhang-2023-hindsight-tracing.md) | (Zhang et al., 2023) | tracing | Retroactive sampling; full on-disk tracing is costly; LTTng snapshot mode is our deployment answer. |
+| [huang-2024-mint](huang-2024-mint.md) | (Huang et al., 2025) | tracing | Cheap all-request tracing; baselines set up in Mint's favour. |
+| [zheng-2025-agentsight](zheng-2025-agentsight.md) | (Zheng et al., 2025) | tracing agents | eBPF observability for AI agents; overhead claim only on average. |
+| [he-2018-drain-dag](he-2018-drain-dag.md) | (He et al., 2018) | logs | Drain parser; our logtool only masks variables and its template accuracy is unmeasured. |
+| [zhu-2019-log-parsing-benchmark](zhu-2019-log-parsing-benchmark.md) | (Zhu et al., 2019) | logs | 13 parsers on 16 datasets; tuned on the scoring set. |
+| [le-2023-logppt](le-2023-logppt.md) | (Le & Zhang, 2023) | logs | Few-shot LLM log parsing; rare templates 0.599. |
+| [zhu-2023-loghub](zhu-2023-loghub.md) | (Zhu et al., 2023) | datasets | Log dataset collection; model for a dataset release. |
+| [bakhtin-2025-lo2](bakhtin-2025-lo2.md) | (Bakhtin et al., 2025) | datasets | Logs + metrics, no injected faults; fault and normal runs differ in length (check ours). |
+| [chen-2023-empowering-practical-rca](chen-2023-empowering-practical-rca.md) | (Chen et al., 2023) | LLM RCA | Earlier draft of RCACopilot; cite the EuroSys 2024 version. |
+| [schick-2023-toolformer](schick-2023-toolformer.md) | (Schick et al., 2023) | agents | LLMs learning to call tools; background. |
+| [wang-2023-voyager](wang-2023-voyager.md) | (Wang et al., 2023) | agents | Skill library = analogue of our blueprint library; critic unmeasured, library never re-checked. |

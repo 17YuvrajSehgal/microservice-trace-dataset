@@ -722,11 +722,12 @@
     "title": "2007 Bayesian-Online-Changepoint-Detection-BOCPD",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2007_Bayesian-Online-Changepoint-Detection-BOCPD.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/adams-2007-bocpd.md"
   },
   {
     "id": "P-088",
@@ -745,22 +746,24 @@
     "title": "2014 So-You-Want-To-Trace-Your-Distributed-System-Key-Design-Insights-from",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2014_So-You-Want-To-Trace-Your-Distributed-System-Key-Design-Insights-from.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/sambasivan-2014-tracing-design.md"
   },
   {
     "id": "P-090",
     "title": "2018 A-Directed-Acyclic-Graph-Approach-to-Online-Log-Parsing-Drain-DAG",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2018_A-Directed-Acyclic-Graph-Approach-to-Online-Log-Parsing-Drain-DAG.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/he-2018-drain-dag.md"
   },
   {
     "id": "P-091",
@@ -779,11 +782,12 @@
     "title": "2018 Unsupervised-Anomaly-Detection-via-Variational-Auto-Encoder-for-Season",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2018_Unsupervised-Anomaly-Detection-via-Variational-Auto-Encoder-for-Season.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/xu-2018-donut.md"
   },
   {
     "id": "P-093",
@@ -802,33 +806,36 @@
     "title": "2019 Tools-and-Benchmarks-for-Automated-Log-Parsing",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2019_Tools-and-Benchmarks-for-Automated-Log-Parsing.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/zhu-2019-log-parsing-benchmark.md"
   },
   {
     "id": "P-096",
     "title": "2021 Current-Time-Series-Anomaly-Detection-Benchmarks-are-Flawed-and-are-Cr",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2021_Current-Time-Series-Anomaly-Detection-Benchmarks-are-Flawed-and-are-Cr.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/wu-2021-ts-benchmarks-flawed.md"
   },
   {
     "id": "P-097",
     "title": "2022 Anomaly-Detection-in-Time-Series-A-Comprehensive-Evaluation-TimeEval",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2022_Anomaly-Detection-in-Time-Series-A-Comprehensive-Evaluation-TimeEval.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/schmidl-2022-timeeval.md"
   },
   {
     "id": "P-098",
@@ -847,11 +854,12 @@
     "title": "2022 Log-based-Anomaly-Detection-with-Deep-Learning-How-Far-Are-We",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2022_Log-based-Anomaly-Detection-with-Deep-Learning-How-Far-Are-We.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/le-2022-log-ad-how-far.md"
   },
   {
     "id": "P-100",
@@ -882,33 +890,36 @@
     "title": "2023 Empowering Practical Root Cause Analysis by Large Language Models for Cloud Incidents",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_Empowering Practical Root Cause Analysis by Large Language Models for Cloud Incidents.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/chen-2023-empowering-practical-rca.md"
   },
   {
     "id": "P-103",
     "title": "2023 Log-Parsing-with-Prompt-based-Few-shot-Learning-LogPPT",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_Log-Parsing-with-Prompt-based-Few-shot-Learning-LogPPT.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/le-2023-logppt.md"
   },
   {
     "id": "P-104",
     "title": "2023 Loghub-A-Large-Collection-of-System-Log-Datasets-for-AI-driven-Log-Ana",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_Loghub-A-Large-Collection-of-System-Log-Datasets-for-AI-driven-Log-Ana.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/zhu-2023-loghub.md"
   },
   {
     "id": "P-105",
@@ -951,33 +962,36 @@
     "title": "2023 The-Benefit-of-Hindsight-Tracing-Edge-Cases-in-Distributed-Systems",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_The-Benefit-of-Hindsight-Tracing-Edge-Cases-in-Distributed-Systems.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/zhang-2023-hindsight-tracing.md"
   },
   {
     "id": "P-109",
     "title": "2023 Toolformer-Language-Models-Can-Teach-Themselves-to-Use-Tools",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_Toolformer-Language-Models-Can-Teach-Themselves-to-Use-Tools.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/schick-2023-toolformer.md"
   },
   {
     "id": "P-110",
     "title": "2023 Voyager-An-Open-Ended-Embodied-Agent-with-Large-Language-Models",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_Voyager-An-Open-Ended-Embodied-Agent-with-Large-Language-Models.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/wang-2023-voyager.md"
   },
   {
     "id": "P-112",
@@ -1036,11 +1050,12 @@
     "title": "2024 Mint-Cost-Efficient-Tracing-with-All-Requests-Collection-via-Commonali",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2024_Mint-Cost-Efficient-Tracing-with-All-Requests-Collection-via-Commonali.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/huang-2024-mint.md"
   },
   {
     "id": "P-117",
@@ -1071,11 +1086,12 @@
     "title": "2024 Root-Cause-Analysis-in-Microservice-Using-Neural-Granger-Causal-Discov",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2024_Root-Cause-Analysis-in-Microservice-Using-Neural-Granger-Causal-Discov.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/lin-2024-neural-granger-rca.md"
   },
   {
     "id": "P-120",
@@ -1094,22 +1110,24 @@
     "title": "2025 A-Comprehensive-Study-of-Machine-Learning-Techniques-for-Log-based-Ano",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2025_A-Comprehensive-Study-of-Machine-Learning-Techniques-for-Log-based-Ano.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/ml-log-ad-study-2025.md"
   },
   {
     "id": "P-122",
     "title": "2025 AgentSight-System-Level-Observability-for-AI-Agents-Using-eBPF",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2025_AgentSight-System-Level-Observability-for-AI-Agents-Using-eBPF.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/zheng-2025-agentsight.md"
   },
   {
     "id": "P-124",
@@ -1140,11 +1158,12 @@
     "title": "2025 LO2-Microservice-API-Anomaly-Dataset-of-Logs-and-Metrics",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2025_LO2-Microservice-API-Anomaly-Dataset-of-Logs-and-Metrics.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 3; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:02-05:00",
+    "note_file": "research-docs/notes/bakhtin-2025-lo2.md"
   },
   {
     "id": "P-128",

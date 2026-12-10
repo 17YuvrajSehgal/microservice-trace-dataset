@@ -45,3 +45,6 @@ One line per entry. Read this first, then open only the entries you need.
 - [0041](0041-2026-12-10-batch-2-in-progress-about-8-of-19-notes.md) 2026-12-10 · note · Batch 2 in progress (about 8 of 19 notes)
 - [0042](0042-2026-12-10-batch-2-code-serial-awaits-mislabel-found-q-010-mo.md) 2026-12-10 · lesson · Batch 2: code_serial_awaits mislabel found (Q-010); more blueprint limits
 - [0043](0043-2026-12-10-remaining-papers-batch-2-of-4-done-19-papers.md) 2026-12-10 · note · Remaining papers, batch 2 of 4 done (19 papers)
+- [0044](0044-2026-12-10-batch-3-in-progress-8-of-19-notes.md) 2026-12-10 · note · Batch 3 in progress (8 of 19 notes)
+- [0045](0045-2026-12-10-batch-3-nearly-done-17-of-19-mint-written.md) 2026-12-10 · note · Batch 3 nearly done (17 of 19 + Mint written)
+- [0046](0046-2026-12-10-remaining-papers-batch-3-of-4-done-19-papers.md) 2026-12-10 · note · Remaining papers, batch 3 of 4 done (19 papers)
