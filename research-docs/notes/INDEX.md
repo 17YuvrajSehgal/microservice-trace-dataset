@@ -150,3 +150,27 @@ Each note lists the kernel events and signals the paper implies for its blueprin
 | [patent-11750692-conn-pool](patent-11750692-conn-pool.md) | (US 11,750,692 B2, 2023) | conn_pool | Detection rules without numbers or evaluation. |
 | [gassais-2020-host-ids](gassais-2020-host-ids.md) | (Gassais et al., 2020) | data_exfiltration | Read-then-send check idea; scores inflated by circular labels. |
 | [replicawatcher-2024](replicawatcher-2024.md) | (El Khairi et al., 2024) | data_exfiltration | Replica comparison of "new names"; complements our volume rule. |
+
+## Remaining papers, batch 2 (added 10-12-2026)
+
+| Notes | Cite | Topic | Why it matters |
+|---|---|---|---|
+| [wert-2013-ppd](wert-2013-ppd.md) | (Wert et al., 2013) | prior art (supervisor pick) | Problem hierarchy + detection strategies = selector + blueprints, via live load experiments (about 3 h); its TPC-W problems map to our blueprints 6, 30, 32; no held-out set. Key related work. |
+| [wert-2015-dynamicspotter](wert-2015-dynamicspotter.md) | (Wert, 2015) | prior art (supervisor pick) | 2-page tool demo of the PPD tree; reviewer threat "DynamicSpotter + LLM". |
+| [fu-2025-msofsanomaly](fu-2025-msofsanomaly.md) | (Fu et al., 2025) | modality (supervisor pick) | Metrics alone 65-76% false alarms; traces carry the signal; post-fault "pseudo-normal" windows. |
+| [song-2024-asfc](song-2024-asfc.md) | (Song et al., 2024) | modality (supervisor pick) | Same apps; weak memory leaks look normal in metrics; 6-7 cases per fault. |
+| [beyond-fault-localization-2026](beyond-fault-localization-2026.md) | (2026, preprint) | LLM RCA agents | Agents 4.1% on node and 2.1% on disk faults (below service tier); 79-90% on Train Ticket without procedures. |
+| [siriushelper](siriushelper.md) | (2026, preprint) | SOP agents | SOPs read by text similarity; removing them 73% to 63%; 100 cases, possible leak. |
+| [fixitflow](fixitflow.md) | (2026, preprint) | generated guides | Factual accuracy 2.92/5; no engineer would adopt; supports tested blueprints. |
+| [mining-root-cause-knowledge-2022](mining-root-cause-knowledge-2022.md) | (ICSE-SEIP 2022) | mined knowledge | 6-word root-cause labels; helps only repeats (4-6%). |
+| [sha-1990-priority-inheritance](sha-1990-priority-inheritance.md) | (Sha et al., 1990) | priority_inversion | Classic definitions; our "chained inversion" is their "transitive blocking". |
+| [mogul-2001-nagle](mogul-2001-nagle.md) | (Mogul & Minshall, 2001) | nagle_delayed_ack | 200 ms BSD timer; our 40 ms Linux value needs a kernel source. |
+| [davis-2018-first-class-timeouts](davis-2018-first-class-timeouts.md) | (Davis et al., 2018) | event_loop_block | Blocking also via sync file calls and worker-pool exhaustion (blueprint 17 misses both). |
+| [drasync-2022](drasync-2022.md) | (Turcotte et al., 2022) | event_loop_block | Await-in-loop leaves the loop idle; shows code_serial_awaits is mislabelled (Q-010). |
+| [jin-2012-performance-bugs](jin-2012-performance-bugs.md) | (Jin et al., 2012) | code_* | Real perf bugs need special inputs; injected ones may be easier (threat). |
+| [chen-2014-orm-antipatterns](chen-2014-orm-antipatterns.md) | (Chen et al., 2014) | code_n_plus_one | One-by-one processing = N+1; many short DB waits vs one long wait (slow_query). |
+| [yang-2018-db-perf-bugs](yang-2018-db-perf-bugs.md) | (Yang et al., 2018) | slow_db, code_* | DB-backed web app perf bugs; kernel signatures per class. |
+| [db-access-bugs-java-2024](db-access-bugs-java-2024.md) | (2024, preprint) | slow_db | Mostly functional bugs; no lock or slow-query class. |
+| [suneja-2020-cryptomining-containers](suneja-2020-cryptomining-containers.md) | (Karn et al., 2021) | resource_abuse | Syscall-based mining detection; random split inflates 97%. |
+| [waseem-2021-issues-five-microservices](waseem-2021-issues-five-microservices.md) | (Waseem et al., 2021) | coverage | 0.65% of issues are performance; possible Sock Shop mislabel. |
+| [waseem-2023-issues-causes-solutions](waseem-2023-issues-causes-solutions.md) | (Waseem et al., 2023) | coverage | About 16% runtime issues, 1.67% performance; survey: 63% face perf issues often. |

@@ -28,6 +28,12 @@ None.
   _What was found:_ TraceAssist (arXiv 2612.12143, same lab, user co-author) names the partner and says it is not yet tested on the partner's traces (p. 3). A reviewer reading both papers can link our anonymised line-card case to that company.
   _Where it comes from:_ [research-docs/notes/patel-2026-traceassist.md](notes/patel-2026-traceassist.md)
   _Deferred. Default for now:_ Keep the case anonymous in our paper and ask the supervisor and the partner whether naming them is allowed or whether the case should be described more generically.
+- **Q-010** (needs: owner; asked 2026-12-10 by claude)
+  code_serial_awaits is injected as a 40 ms busy-wait (an event-loop block), not as true serialized awaits. Relabel it, describe it as a blocking variant, or re-collect it with a real await-in-loop fault?
+  _Why it matters:_ Affects problem labels in the dataset and any result on code_serial_awaits (blueprint 17 fires 5/5 on it).
+  _What was found:_ inject_defects.py lines 335-339: 'while (Date.now() < _t) {}' for 40 ms; DrAsync (ICSE'22) defines await-in-loop as the loop idling while I/O happens one call at a time.
+  _Where it comes from:_ [dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py](../dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py); [research-docs/notes/drasync-2022.md](notes/drasync-2022.md); [Blueprint/latency/17_event_loop_block/RESULTS.md](../Blueprint/latency/17_event_loop_block/RESULTS.md)
+  _Deferred. Default for now:_ Keep the runs; in the paper describe code_serial_awaits as a blocking variant of event_loop_block and do not claim it as a serialized-await problem. Log it in CAMPAIGN-ISSUES.md.
 
 ## Answered or skipped (newest first)
 

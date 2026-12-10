@@ -327,14 +327,15 @@
     "title": "Priority Inheritance Protocols- An Approach to Real-Time Synchronization",
     "url": "",
     "file": "research-docs/papers/blueprint-references/8 priority-inversion-nice (priority_inversion)/Priority Inheritance Protocols- An Approach to Real-Time Synchronization.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-201"
-    ]
+    ],
+    "note_file": "research-docs/notes/sha-1990-priority-inheritance.md"
   },
   {
     "id": "P-036",
@@ -355,184 +356,197 @@
     "title": "How not to Structure Your Database-Backed Web Applications- A Study of Performance Bugs in the Wild",
     "url": "",
     "file": "research-docs/papers/blueprint-references/9 db-latency-dependency-wait (slow_db)/How not to Structure Your Database-Backed Web Applications- A Study of Performance Bugs in the Wild.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-046",
       "P-219"
-    ]
+    ],
+    "note_file": "research-docs/notes/yang-2018-db-perf-bugs.md"
   },
   {
     "id": "P-041",
     "title": "A Sense of Time for JavaScript and Node.js - First-Class Timeouts as a Cure for Event Handler Poisoning",
     "url": "",
     "file": "research-docs/papers/blueprint-references/future-blueprints/A Sense of Time for JavaScript and Node.js - First-Class Timeouts as a Cure for Event Handler Poisoning.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-170"
-    ]
+    ],
+    "note_file": "research-docs/notes/davis-2018-first-class-timeouts.md"
   },
   {
     "id": "P-042",
     "title": "An Empirical Study on the Characteristics of Database Access Bugs in Java Applications",
     "url": "",
     "file": "research-docs/papers/blueprint-references/future-blueprints/An Empirical Study on the Characteristics of Database Access Bugs in Java Applications.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-171"
-    ]
+    ],
+    "note_file": "research-docs/notes/db-access-bugs-java-2024.md"
   },
   {
     "id": "P-043",
     "title": "Cryptomining Detection in Container Clouds Using System Calls and Explainable Machine Learning",
     "url": "",
     "file": "research-docs/papers/blueprint-references/future-blueprints/Cryptomining Detection in Container Clouds Using System Calls and Explainable Machine Learning.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-206"
-    ]
+    ],
+    "note_file": "research-docs/notes/suneja-2020-cryptomining-containers.md"
   },
   {
     "id": "P-044",
     "title": "Detecting Performance Anti-patterns for Applications Developed using Object-Relational Mapping",
     "url": "",
     "file": "research-docs/papers/blueprint-references/future-blueprints/Detecting Performance Anti-patterns for Applications Developed using Object-Relational Mapping.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-168"
-    ]
+    ],
+    "note_file": "research-docs/notes/chen-2014-orm-antipatterns.md"
   },
   {
     "id": "P-045",
     "title": "DrAsync - Identifying and Visualizing Anti-Patterns in Asynchronous JavaScript",
     "url": "",
     "file": "research-docs/papers/blueprint-references/future-blueprints/DrAsync - Identifying and Visualizing Anti-Patterns in Asynchronous JavaScript.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-172"
-    ]
+    ],
+    "note_file": "research-docs/notes/drasync-2022.md"
   },
   {
     "id": "P-053",
     "title": "Understanding and Detecting Real-World Performance Bugs",
     "url": "",
     "file": "research-docs/papers/blueprint-references/future-blueprints/Understanding and Detecting Real-World Performance Bugs.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-073",
       "P-184"
-    ]
+    ],
+    "note_file": "research-docs/notes/jin-2012-performance-bugs.md"
   },
   {
     "id": "P-062",
     "title": "Beyond Fault Localization - A Trajectory-Level Study of LLM Agents for Microservice RCA",
     "url": "",
     "file": "research-docs/papers/blueprint-references/misc/Beyond Fault Localization - A Trajectory-Level Study of LLM Agents for Microservice RCA.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-166"
-    ]
+    ],
+    "note_file": "research-docs/notes/beyond-fault-localization-2026.md"
   },
   {
     "id": "P-064",
     "title": "FixItFlow - Automated Troubleshooting Guide Generation from Cloud Incidents",
     "url": "",
     "file": "research-docs/papers/blueprint-references/misc/FixItFlow - Automated Troubleshooting Guide Generation from Cloud Incidents.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-174"
-    ]
+    ],
+    "note_file": "research-docs/notes/fixitflow.md"
   },
   {
     "id": "P-066",
     "title": "Mining root cause knowledge from cloud service incident investigations for AIOps",
     "url": "",
     "file": "research-docs/papers/blueprint-references/misc/Mining root cause knowledge from cloud service incident investigations for AIOps.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-190"
-    ]
+    ],
+    "note_file": "research-docs/notes/mining-root-cause-knowledge-2022.md"
   },
   {
     "id": "P-068",
     "title": "On the Nature of Issues in Five Open Source Microservices Systems- An Empirical Study",
     "url": "",
     "file": "research-docs/papers/blueprint-references/misc/On the Nature of Issues in Five Open Source Microservices Systems- An Empirical Study.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-211"
-    ]
+    ],
+    "note_file": "research-docs/notes/waseem-2021-issues-five-microservices.md"
   },
   {
     "id": "P-069",
     "title": "Rethinking the TCP Nagle Algorithm",
     "url": "",
     "file": "research-docs/papers/blueprint-references/misc/Rethinking the TCP Nagle Algorithm.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-191"
-    ]
+    ],
+    "note_file": "research-docs/notes/mogul-2001-nagle.md"
   },
   {
     "id": "P-070",
     "title": "SiriusHelper - An LLM Agent-Based Operations Assistant for Big Data Platforms",
     "url": "",
     "file": "research-docs/papers/blueprint-references/misc/SiriusHelper - An LLM Agent-Based Operations Assistant for Big Data Platforms.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-203"
-    ]
+    ],
+    "note_file": "research-docs/notes/siriushelper.md"
   },
   {
     "id": "P-072",
@@ -553,70 +567,75 @@
     "title": "Understanding the Issues, Their Causes and Solutions in Microservices Systems",
     "url": "",
     "file": "research-docs/papers/blueprint-references/misc/Understanding the Issues, Their Causes and Solutions in Microservices Systems.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-212"
-    ]
+    ],
+    "note_file": "research-docs/notes/waseem-2023-issues-causes-solutions.md"
   },
   {
     "id": "P-077",
     "title": "2MSoFSAnomaly",
     "url": "",
     "file": "research-docs/papers/blueprint-references/prof-recommendation/2MSoFSAnomaly.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-176"
-    ]
+    ],
+    "note_file": "research-docs/notes/fu-2025-msofsanomaly.md"
   },
   {
     "id": "P-078",
     "title": "3ASFC",
     "url": "",
     "file": "research-docs/papers/blueprint-references/prof-recommendation/3ASFC.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-204"
-    ]
+    ],
+    "note_file": "research-docs/notes/song-2024-asfc.md"
   },
   {
     "id": "P-079",
     "title": "4dynamicspotter-paper",
     "url": "",
     "file": "research-docs/papers/blueprint-references/prof-recommendation/4dynamicspotter-paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-215"
-    ]
+    ],
+    "note_file": "research-docs/notes/wert-2015-dynamicspotter.md"
   },
   {
     "id": "P-080",
     "title": "5PPD paper.md",
     "url": "",
     "file": "research-docs/papers/blueprint-references/prof-recommendation/5PPD_paper.md.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 2; spot-checked where a text layer exists",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00",
+    "confirmed_at": "2026-12-10T13:57-05:00",
     "merged": [
       "P-214"
-    ]
+    ],
+    "note_file": "research-docs/notes/wert-2013-ppd.md"
   },
   {
     "id": "P-081",

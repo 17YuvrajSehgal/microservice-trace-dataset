@@ -42,3 +42,6 @@ One line per entry. Read this first, then open only the entries you need.
 - [0038](0038-2026-12-10-read-all-remaining-papers-in-4-batches-skip-8-over.md) 2026-12-10 · decision · Read all remaining papers in 4 batches; skip 8 over 100 pages
 - [0039](0039-2026-12-10-batch-1-in-progress-known-limits-found-in-blueprin.md) 2026-12-10 · lesson · Batch 1 in progress; known limits found in blueprints 21 and 14
 - [0040](0040-2026-12-10-remaining-papers-batch-1-of-4-done-19-mechanism-re.md) 2026-12-10 · note · Remaining papers, batch 1 of 4 done (19 mechanism references)
+- [0041](0041-2026-12-10-batch-2-in-progress-about-8-of-19-notes.md) 2026-12-10 · note · Batch 2 in progress (about 8 of 19 notes)
+- [0042](0042-2026-12-10-batch-2-code-serial-awaits-mislabel-found-q-010-mo.md) 2026-12-10 · lesson · Batch 2: code_serial_awaits mislabel found (Q-010); more blueprint limits
+- [0043](0043-2026-12-10-remaining-papers-batch-2-of-4-done-19-papers.md) 2026-12-10 · note · Remaining papers, batch 2 of 4 done (19 papers)
