@@ -10,6 +10,6 @@
 - **Task scope:** -
 - **Next step:** Fetch and read round-1 Tier 1+2 candidates (P-224..P-249), then /gap-analysis and draft PLAN.md
 - **Open questions:** 0 blocking, 6 other (see research-docs/QUESTIONS.md)
-- **Papers:** 169 registered: 150 read, 8 downloaded and not read yet, 10 candidates, 0 waiting for manual download, 1 unreadable, 0 unavailable
+- **Papers:** 169 registered: 150 read, 18 downloaded and not read yet, 0 candidates, 0 waiting for manual download, 1 unreadable, 0 unavailable
 - **Papers waiting for you to download:** 0 (see research-docs/literature/MISSING.md)
 - **Waiting for approval:** nothing

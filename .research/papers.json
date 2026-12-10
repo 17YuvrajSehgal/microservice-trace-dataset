@@ -2153,90 +2153,120 @@
     "title": "TAMO: Tool-Assisted LLM Agent with Multi-Modality Observation Data (IEEE TSC 2025)",
     "url": "https://doi.org/10.1109/tsc.2025.3629066",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Anon_2025_TAMO.pdf"
   },
   {
     "id": "P-251",
     "title": "COCA: Generative RCA for Distributed Systems with Code Knowledge (ICSE Companion 2025)",
     "url": "https://doi.org/10.1109/icse55347.2025.00234",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Anon_2025_COCA.pdf"
   },
   {
     "id": "P-252",
     "title": "LLMRCA: Multilevel RCA for LLM Applications (TOSEM 2026)",
     "url": "https://doi.org/10.1145/3806200",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Anon_2026_LLMRCA.pdf"
   },
   {
     "id": "P-253",
     "title": "GALA: Graph-Augmented LLM Agents for RCA and Incident Response (Tian et al., ASE 2026)",
     "url": "https://doi.org/10.1145/3832783.3834335",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Tian_2026_GALA.pdf"
   },
   {
     "id": "P-254",
     "title": "KRCA: Efficient RCA in Hyper-scale Microservice Systems via Agentic AI (ASE 2026) - DOI unconfirmed",
     "url": "",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Anon_2026_KRCA.pdf"
   },
   {
     "id": "P-255",
     "title": "DistDebug-Bench: Can LLM Agents Diagnose Bugs in Distributed Systems? (Jiang et al., 2026)",
     "url": "https://arxiv.org/abs/2611.03523",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Jiang_2026_DistDebugBench.pdf"
   },
   {
     "id": "P-256",
     "title": "CloudIR-Bench: Benchmark for RCA and Mitigation of Cloud Incidents (Tran et al., 2026)",
     "url": "https://arxiv.org/abs/2610.29185",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Tran_2026_CloudIRBench.pdf"
   },
   {
     "id": "P-257",
     "title": "FunPilot: Runtime Performance Diagnosis for Serverless Applications with LLMs (Lin et al., APSys 2026)",
     "url": "https://doi.org/10.1145/3838177.3841720",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Lin_2026_FunPilot.pdf"
   },
   {
     "id": "P-258",
     "title": "DiagDBench: Evaluating Agentic LLMs on Interactive Database Diagnosis (Zhao et al., 2026)",
     "url": "https://arxiv.org/abs/2611.07339",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Zhao_2026_DiagDBench.pdf"
   },
   {
     "id": "P-259",
     "title": "SoK: Agentic Skills - Beyond Tool Use in LLM Agents (2026)",
     "url": "https://doi.org/10.48550/arxiv.2602.20867",
     "added": "2026-12-10T00:31-05:00",
-    "note": "",
-    "status": "candidate",
-    "tier": 3
+    "note": "Downloaded by the user; matched by page-1 title",
+    "status": "got",
+    "tier": 3,
+    "confirmed_by": "Yuvraj Sehgal",
+    "confirmed_at": "2026-12-10T14:17-05:00",
+    "file": "research-docs/papers/round1/Anon_2026_SoKAgenticSkills.pdf"
   },
   {
     "id": "P-280",
