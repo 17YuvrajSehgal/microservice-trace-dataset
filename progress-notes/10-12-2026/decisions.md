@@ -81,3 +81,8 @@
   the repo root), the TRACE_SCRIPTS_DIR comments, runs.csv recipe_path (+ build_catalog.py). Frozen blueprint files
   were not touched. VMs and Trillium pick up the new layout on their next git pull; run commands now start with
   dataset-preparation/ (e.g. dataset-preparation/v4/collect_batch.sh, repo/dataset-preparation/transfer/...).
+- nier-2027/ and agentic-runs/ moved out of this repo by the user (separate studies). agentic-runs is a copy of the
+  "OS Noise for Agentic AI" runs: 4706 of 4710 files byte-identical in C:/workplace/os-noise-for-agentic-ai, none
+  missing; the 4 that differ are newer there or only link wording. Blueprint/agent/test_paging.py's real-trace case
+  read nier-2027/ctf-index AND the deleted local data-sample run: it already skips when either is absent - 6/6 pass,
+  so no frozen file changed. Removals committed (git history keeps both).
