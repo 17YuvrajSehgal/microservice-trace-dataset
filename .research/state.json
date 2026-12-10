@@ -4,7 +4,7 @@
   "gate_requests": {},
   "tasks": {},
   "active": null,
-  "next_step": "Fetch and read round-1 Tier 1+2 candidates (P-224..P-249), then /gap-analysis and draft PLAN.md",
+  "next_step": "Draft PLAN.md sections 1-3 (problem, objective, RQs) from the gap, then request G1",
   "plan": {
     "version": 0,
     "locked": false

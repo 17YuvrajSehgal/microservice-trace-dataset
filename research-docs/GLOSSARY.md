@@ -10,6 +10,11 @@ Each technical term used in this project, explained in plain words. Keep entries
 | Blueprint | Our written diagnosis procedure for one problem type: root cause, mechanism, signal, decision rule (a tool with a verdict line), procedure, evidence and limits, plus its own trace tools. |
 | Decide step | In a playbook or blueprint, the one check that separates this cause from look-alike causes. |
 | Evidence completeness | Whether the agent actually collected the evidence that proves its answer, scored separately from whether the answer is right. |
+| Free-agent arm | An evaluation condition where the agent gets the raw trace (or the trace as tables) and no blueprint or tools, to test whether blueprints help at all. |
+| Literature matrix | `literature/lit-matrix.csv`: one row per read paper with its theme, data, method, evaluation and whether it uses kernel data, written procedures, held-out data and procedure selection. |
+| Novelty risk | How likely a reviewer is to say the work is already done; rated low, medium or high against the closest papers. |
+| Optional-blueprint arm | The free agent may read the blueprint library but is not forced to follow one; the next step proposed by "Free to Look". |
+| Tools-only arm | The agent gets the blueprint tools but not the blueprint text; separates the value of the tools from the value of the written procedure. |
 | Free harness | An agent setup that forces no fixed steps or calls; the model decides what to look at. "Free to Look" argues it beats procedure-based agents. |
 | Paired run | Running the same task twice with only one thing changed (e.g. with and without a blueprint), so the difference can be blamed on that one thing. |
 | Playbook | A stored, step-by-step investigation for one kind of incident; DrP and the Self-Defining Operator use them. |
