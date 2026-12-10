@@ -110,3 +110,28 @@
 - Open, not blocking: the venue (journals, FSE industry track, ICSE; not MSR), and which paper comes next.
 - Shell commands that name engine paths are blocked by the engine's hook (even text in a heredoc). Use the
   engine CLI, or the Edit tool for our own files.
+
+## Literature: every unique paper now has notes (150), and what the reading found in our own work
+
+- 150 papers read into `research-docs/notes/` (index: `notes/INDEX.md`), 3 numbers per paper checked against the PDF.
+  8 papers over 100 pages skipped (user choice); 71 duplicate PDF copies merged in the engine.
+- Papers moved to `research-docs/papers/`. 7 publisher PDFs were pushed by mistake and then removed from git history
+  (filter-branch + force-push, user approved); `research-docs/**/*.pdf` is now ignored.
+- **Dataset label issue (Q-010, open):** `code_serial_awaits` is injected as a 40 ms busy-wait
+  (`inject_defects.py` 335-339), i.e. an event-loop block, not true serialized awaits. Default: describe it as a
+  blocking variant in the paper.
+- **Known limits for the next blueprint version (v1.2 stays frozen, nothing changed):**
+  - 21 dns_delay sees only `sendto` + `poll` (sendmsg/sendmmsg resolvers missed).
+  - 14 deadlock misses self-deadlock and spin hangs; goroutine deadlocks are invisible to kernel traces.
+  - 15 / 61 do not test whether the system stays bad after the trigger ends (metastability).
+  - 1 svc_cpu_cap needs a tolerance: healthy runs show some CFS throttling.
+  - 2 noisy_neighbor cannot see cache / memory-bandwidth interference with LTTng alone.
+  - 4 svc_mem_cap: a memory cap can show as file-refault IO stalls in Java.
+  - 11 "chained inversion" is Sha 1990's "transitive blocking" (rename or define).
+  - 17 event_loop_block misses sync-file-call blocks and libuv worker-pool exhaustion.
+  - 19 data_exfiltration could add a "new names" / read-then-send branch.
+  - 20 needs a Linux source for the 40 ms delayed-ACK value.
+  - `logtool.py` template accuracy is never measured.
+- **Evaluation design points for PLAN.md:** fixed-threshold baseline per problem (triviality); BARO + NSigma +
+  random floor; free-agent and tools-only arms (Free-to-Look, E4); no point-adjust or best-F1 thresholds; equal-length
+  fault and baseline windows; check LTTng lost-event counts in disk-fault runs (trace on the same disk can lose events).
