@@ -8,7 +8,120 @@
     }
   },
   "gate_requests": {},
-  "tasks": {},
+  "tasks": {
+    "T0.1": {
+      "title": "Held-out test collection",
+      "status": "todo",
+      "scope": [
+        "Blueprint/EVALUATION-PROTOCOL.md",
+        "dataset/catalog/*",
+        "dataset/preparation/*",
+        "Blueprint/eval/t0_1/*"
+      ]
+    },
+    "T0.2": {
+      "title": "Trace indexes for all agent runs",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t0_2/*",
+        "Blueprint/eval/build_indexes.sbatch",
+        "Blueprint/eval/make_index_manifest.sh"
+      ]
+    },
+    "T1.1": {
+      "title": "Tool hit rate and false alarms",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t1_1/*"
+      ]
+    },
+    "T1.2": {
+      "title": "Transfer across apps and languages",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t1_2/*"
+      ]
+    },
+    "T2.1": {
+      "title": "Correct, wrong, no blueprint and healthy runs",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t2_1/*",
+        "Blueprint/eval/test_lists/*"
+      ]
+    },
+    "T2.2": {
+      "title": "Free-agent, tools-only, optional-blueprint arms",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t2_2/*"
+      ]
+    },
+    "T2.3": {
+      "title": "Agent failure taxonomy",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t2_3/*"
+      ]
+    },
+    "T3.1": {
+      "title": "Selector, error split, end to end",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t3_1/*"
+      ]
+    },
+    "T3.2": {
+      "title": "Selector as the library grows",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t3_2/*"
+      ]
+    },
+    "T4.1": {
+      "title": "Metric and simple baselines",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t4_1/*"
+      ]
+    },
+    "T5.1": {
+      "title": "Cost per diagnosis",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t5_1/*",
+        "Blueprint/eval/usage_report.py"
+      ]
+    },
+    "T5.2": {
+      "title": "Repeats, two models, CIs",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t5_2/*"
+      ]
+    },
+    "T6.1": {
+      "title": "Kernel alone vs plus logs, metrics, code",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t6_1/*"
+      ]
+    },
+    "T7.1": {
+      "title": "Blueprints in a different agent",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t7_1/*"
+      ]
+    },
+    "T8.1": {
+      "title": "Industry line-card case study",
+      "status": "todo",
+      "scope": [
+        "Blueprint/eval/t8_1/*"
+      ]
+    }
+  },
   "active": null,
   "next_step": "Stage 2: break RQ1-RQ7 into tasks (/scope-rq)",
   "plan": {

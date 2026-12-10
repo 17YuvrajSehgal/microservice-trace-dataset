@@ -61,13 +61,145 @@ Full analysis: `literature/gap-analysis.md`; one row per paper in `literature/li
 
 Each RQ is broken into tasks. One task = one contract. Work happens one task at a time in stage 3.
 
-### T1.1: (name)
+Rules for every task: blueprints, selector and agent stay frozen at their tagged version (`Blueprint/EVALUATION-PROTOCOL.md` section 7); a fix makes a new version. Development (in-sample) and held-out numbers are always reported in separate columns, per environment. Ground truth of held-out runs is sealed until outputs are committed. Repeated runs and confidence intervals follow T5.2.
 
-- **Goal:** (the question this task answers)
-- **Method:** (exactly how; data, tools, metric, baseline)
-- **Evidence:** (what output proves it: table, figure, test, number)
-- **Done when:** (a check anyone can run)
-- **Files it may change (scope):** (e.g. `experiments/t1_1/*`, `paper/sections/method.tex`)
+### Shared prerequisites
+
+#### T0.1: Held-out test collection
+
+- **Goal:** Collect runs that played no part in building any blueprint, so RQ1-RQ7 have held-out numbers.
+- **Method:** Write the collection list into section 8 of `Blueprint/EVALUATION-PROTOCOL.md` and commit it before the first run: per problem and environment, 3 fault runs + 1 healthy twin (v4) or 3 fault runs + the collection's normal runs (apps); same frozen recipes and `kernel_profile.sh` v5; prefer one new setting (new load level or machine). Collect on a fresh GCP VM (`vm_bootstrap.sh`, `run_gate.sh gate01`), move to Trillium, register in `dataset/catalog/runs.csv` with a `heldout` campaign tag. Check every run: fault took effect (verification file) and zero lost kernel events.
+- **Evidence:** committed collection list; catalog rows; a validity table (fault confirmed, lost events) per run.
+- **Done when:** every listed run is on Trillium, registered, and passes both validity checks or is listed as excluded with the reason.
+- **Files it may change (scope):** `Blueprint/EVALUATION-PROTOCOL.md`, `dataset/catalog/*`, `dataset/preparation/*`, `Blueprint/eval/t0_1/*`
+
+#### T0.2: Trace indexes for all runs the agent reads
+
+- **Goal:** Every development and held-out run that an agent test uses has its count index.
+- **Method:** Run `Blueprint/eval/build_indexes.sbatch` (babeltrace 2.1.2 via `cluster-bt21.sh`) over the v3, v4 and held-out runs listed in the test lists; record failures.
+- **Evidence:** index manifest (`make_index_manifest.sh`) with one row per run.
+- **Done when:** the manifest covers 100% of runs in the agent test lists, or lists each missing run with the reason.
+- **Files it may change (scope):** `Blueprint/eval/t0_2/*`, `Blueprint/eval/build_indexes.sbatch`, `Blueprint/eval/make_index_manifest.sh`
+
+### RQ1 (tools and transfer)
+
+#### T1.1: Tool hit rate and false alarms, development and held-out
+
+- **Goal:** How often each blueprint's decision tool fires on its own problem, and on other problems and healthy runs.
+- **Method:** Run the frozen tool sweep jobs (`Blueprint/latency/sweeps/*.sbatch`, unchanged) once over the held-out runs; reuse the existing development sweeps (`latency/sweeps/results/`). Score with `sweep_summary.py`. A person classifies every false alarm (real effect of another fault, or tool error) before any change.
+- **Evidence:** one table per environment: hit rate and false-alarm rate per blueprint, development vs held-out columns; false-alarm classification file.
+- **Done when:** the table covers all frozen blueprints with held-out data, and every held-out false alarm has a written class.
+- **Files it may change (scope):** `Blueprint/eval/t1_1/*`
+
+#### T1.2: Transfer across applications and languages
+
+- **Goal:** Do blueprints built on one application work unchanged on others?
+- **Method:** For each blueprint, record from its tool header and git history which environments its rules were built on. Report its hit rate only on environments it was not built on (Train Ticket for Sock Shop-built rules; v4 languages for blueprints frozen before v4; held-out settings).
+- **Evidence:** transfer table (built on → tested on → hit rate), separating out-of-application and held-out numbers.
+- **Done when:** every blueprint has a "built on" entry and at least one out-of-environment result or a stated reason why none exists.
+- **Files it may change (scope):** `Blueprint/eval/t1_2/*`
+
+### RQ2 (agent with and without a blueprint)
+
+#### T2.1: Correct, wrong and no blueprint, plus healthy runs
+
+- **Goal:** Does the correct blueprint improve diagnosis; does the agent reject a wrong one and answer "normal" on healthy runs?
+- **Method:** `Blueprint/eval/eval_one.py` with the fixed lists `eval/test_lists/montreal-v1/` (test2 correct, test3 wrong, test6 no blueprint, controls healthy) on development runs, then the same design on held-out runs (lists written before the runs). Score with `score.py` (type, culprit, window) plus a mechanism check by `JUDGING.md`. Models and repeats per T5.2.
+- **Evidence:** per arm and environment: accuracy, correct-rejection rate, "normal" rate on healthy runs, with 95% CIs.
+- **Done when:** all list cells have a scored `result.json` (or a logged failure), and the arm table is generated by one script from the result files.
+- **Files it may change (scope):** `Blueprint/eval/t2_1/*`, `Blueprint/eval/test_lists/*`
+
+#### T2.2: Free-agent, tools-only and optional-blueprint arms
+
+- **Goal:** Answer "Free to Look": do blueprints help against a strong agent with no procedure?
+- **Method:** On the T2.1 runs, same model and same token/time budget: (a) free coding agent (Claude Code or Codex) on the raw CTF trace with babeltrace2; (b) the same on the trace pre-converted to tables; (c) our agent with blueprint tools but no blueprint text; (d) free agent with the blueprint library as optional reading. Paths and run names hidden by `leakguard.py`. Score as in T2.1, location and mechanism.
+- **Evidence:** arm table next to T2.1, same runs, with CIs; paired differences per run.
+- **Done when:** all four arms are scored on the same run list as T2.1, and a leak audit (`audit_leakage.py`) passes on every transcript.
+- **Files it may change (scope):** `Blueprint/eval/t2_2/*`
+
+#### T2.3: How the agent fails
+
+- **Goal:** Classify agent errors, including "found the signature, then answered normal".
+- **Method:** Label failed runs with the Riddell codes (`notes/stalled-biased-confused-2026.md`) plus new codes for unwarranted abstention, verdict-line override and baseline confusion. An LLM labels all failures; a person checks a random 20% sample and we report agreement.
+- **Evidence:** failure-code table per arm; agreement number.
+- **Done when:** every failed run from T2.1 and T2.2 has a code, and the human-checked sample is recorded.
+- **Files it may change (scope):** `Blueprint/eval/t2_3/*`
+
+### RQ3 (selector and end to end)
+
+#### T3.1: Selector accuracy, error split and end to end
+
+- **Goal:** Does the selector pick the right blueprint or "normal", and where does end-to-end error come from?
+- **Method:** `Blueprint/selector/run_selector.sh` on fault and healthy runs (development, then held-out); score with `select_score.py` (top-1, top-3, confusion table, "normal" rate). Baseline: pick the blueprint whose text is nearest to the run's index summary by embedding (OScope-style). End to end: selector, then its blueprint. Split error as selector miss, agent miss with right blueprint, and recovery after a wrong pick (`notes/muhammad-2026-where-rca-fails.md`).
+- **Evidence:** selector table with confusion matrix; end-to-end table; error-split table.
+- **Done when:** every run has a selector output and an end-to-end score, and the three error parts add up to the total error.
+- **Files it may change (scope):** `Blueprint/eval/t3_1/*`
+
+#### T3.2: Selector as the library grows
+
+- **Goal:** Does selector accuracy hold from 65 to about 100 blueprints?
+- **Method:** Run the selector with random sub-libraries (20, 40, 65 and the full current library, fixed seeds, the true blueprint always included) on the T3.1 runs; when the library reaches about 100 under a new tagged version, repeat on new held-out runs.
+- **Evidence:** accuracy vs library size plot with CIs.
+- **Done when:** the plot covers at least four library sizes with 3 seeds each.
+- **Files it may change (scope):** `Blueprint/eval/t3_2/*`
+
+### RQ4 (where kernel traces matter)
+
+#### T4.1: Metric and simple baselines
+
+- **Goal:** Find the problem types where kernel blueprints succeed and metric methods fail, and the reverse.
+- **Method:** Check first that per-run metric exports have per-container CPU, memory, network and per-service latency and errors with enough pre-fault data. Run BARO and NSigma (RCAEval code), a random floor, and one fixed-threshold rule per problem on the same runs, given the same fault time as the agent. Compare per problem type with the T2.1 and T3.1 results on service location; report mechanism separately (baselines cannot name it).
+- **Evidence:** per-problem-type table: baseline vs blueprint agent (location), with CIs; list of types each side wins.
+- **Done when:** every problem with metric exports has baseline results, and the win/loss list is generated by one script.
+- **Files it may change (scope):** `Blueprint/eval/t4_1/*`
+
+### RQ5 (cost and stability)
+
+#### T5.1: Cost per diagnosis
+
+- **Goal:** Tokens, wall time and tool calls per diagnosis, per arm.
+- **Method:** Read usage from every `result.json` and transcript (`eval/usage_report.py`); add the one-time index cost per run.
+- **Evidence:** cost table per arm and model; cost vs accuracy plot.
+- **Done when:** every scored run in T2-T3 has a cost row.
+- **Files it may change (scope):** `Blueprint/eval/t5_1/*`, `Blueprint/eval/usage_report.py`
+
+#### T5.2: Repeats, two models, confidence intervals
+
+- **Goal:** How stable answers are, and whether results hold across models.
+- **Method:** Every agent arm runs 3 times per run on one API model and one open model (Qwen on DRAC GPUs, sized by a pilot). Report per-run mean then across runs; paired bootstrap 95% CIs by run ID (fixed seed); flaky share (score spread over 0.2); best-of-3 minus mean-of-3 (`notes/jiang-2026-distdebug-bench.md`).
+- **Evidence:** stability table per arm and model; CI columns used by T1-T4.
+- **Done when:** both models have 3 repeats on all T2.1 held-out cells, and the stats script reproduces every CI from result files.
+- **Files it may change (scope):** `Blueprint/eval/t5_2/*`
+
+### RQ6 (other data)
+
+#### T6.1: Kernel trace alone vs kernel trace plus logs, metrics and code
+
+- **Goal:** When do logs, metrics and source code help, not matter, or mislead?
+- **Method:** On the held-out runs that have logs and metrics (and the code_* runs for code), run the T2.1 correct-blueprint and no-blueprint arms twice: kernel only, and kernel plus the log, metric and code tools (`agent/logtool.py`, `codetool.py`). Measure `logtool.py` template accuracy on a hand-labelled sample first.
+- **Evidence:** per problem type: kernel-only vs kernel-plus score, with CIs; template accuracy number.
+- **Done when:** both conditions are scored on the same runs and each problem type is labelled helps / no change / hurts by a stated rule.
+- **Files it may change (scope):** `Blueprint/eval/t6_1/*`
+
+### RQ7 (other agents)
+
+#### T7.1: Blueprints used by a different agent
+
+- **Goal:** Are blueprints tied to our agent, or do they work in another one?
+- **Method:** Give GitHub Copilot (agent mode) or Claude Code the blueprints through the RCA Studio MCP server (`rca-studio/server/rca_server/mcp_server.py`: list, read, run tool) on a fixed sample of T2.1 held-out runs; same scoring.
+- **Evidence:** our agent vs the other agent on the same runs, with and without blueprints.
+- **Done when:** the sample (at least 2 runs per problem category) is scored for both agents.
+- **Files it may change (scope):** `Blueprint/eval/t7_1/*`
+
+### Case study
+
+#### T8.1: Industry line-card traces (anonymised)
+
+- **Goal:** Does the method reproduce the engineers' root causes on real industry traces?
+- **Method:** Run the selector and agent on the five partner traces (on Nibi, NDA data stays off git); compare with the engineers' root cause and fix; describe the case so the partner cannot be identified. Depends on Q-009 and Q-012.
+- **Evidence:** per-trace table (anonymised): engineers' cause, our selector pick, our verdict, match yes/no.
+- **Done when:** all five traces are scored and the supervisor approves the anonymised text.
+- **Files it may change (scope):** `Blueprint/eval/t8_1/*`
 
 ## 7. Venue and timeline
 

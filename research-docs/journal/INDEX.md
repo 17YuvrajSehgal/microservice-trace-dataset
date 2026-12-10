@@ -60,3 +60,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0056](0056-2026-12-10-rqs-checked-against-the-montreal-presentation-03-1.md) 2026-12-10 · decision · RQs checked against the Montreal presentation (03-12-2026): RQ6, RQ7 added
 - [0057](0057-2026-12-10-g1-approved.md) 2026-12-10 · gate · G1 approved
 - [0058](0058-2026-12-10-moved-to-stage-2-scope.md) 2026-12-10 · stage · moved to stage 2 Scope
+- [0059](0059-2026-12-10-stage-2-15-task-contracts-drafted-for-rq1-rq7.md) 2026-12-10 · decision · Stage 2: 15 task contracts drafted for RQ1-RQ7
