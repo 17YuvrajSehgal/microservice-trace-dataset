@@ -1,0 +1,42 @@
+[
+  {
+    "id": "Q-001",
+    "text": "Which venue(s) do the papers target?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "",
+    "status": "open",
+    "asked_at": "2026-12-10T00:09-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Not decided. Likely several papers and venues: top journals (Transactions) and top conferences (FSE industry track, ICSE next year). Not MSR.",
+    "found": "",
+    "sources": [],
+    "options": [],
+    "recommend": "",
+    "after": ""
+  },
+  {
+    "id": "Q-002",
+    "text": "Which paper does the engine track after Blueprint/research-paper?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "",
+    "status": "open",
+    "asked_at": "2026-12-10T00:09-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Blueprint/research-paper/paper.tex. Switch with init --adopt --dir-map paper=<folder> when the next paper starts.",
+    "found": "",
+    "sources": [],
+    "options": [],
+    "recommend": "",
+    "after": ""
+  }
+]

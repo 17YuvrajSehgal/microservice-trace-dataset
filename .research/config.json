@@ -1,0 +1,33 @@
+{
+  "name": "rcastudio",
+  "title": "RCAStudio: Agentic Blueprints for Root Cause Analysis from observability data",
+  "kind": "new",
+  "owner": "Yuvraj Sehgal",
+  "thesis_link": "performance analysis with kernel tracing, observability data and agentic RCA",
+  "dirs": {
+    "docs": "research-docs",
+    "artifact": ".",
+    "papers": "archive/old-tracks/DOCS/reading-papers",
+    "notes": "research-docs/notes",
+    "paper": "Blueprint/research-paper",
+    "experiments": "Blueprint/eval"
+  },
+  "journal_after_edits": 8,
+  "wsl_distro": "Ubuntu",
+  "readers_parallel": 20,
+  "question_nudge": true,
+  "github": {
+    "repo": ""
+  },
+  "created": "2026-12-10T00:08-05:00",
+  "engine_version": "0.7.0",
+  "doc_allow": [
+    "Blueprint/*",
+    "DOCS/*",
+    "archive/*",
+    "dataset/*",
+    "demo/*",
+    "progress-notes/*",
+    "rca-studio/*"
+  ]
+}

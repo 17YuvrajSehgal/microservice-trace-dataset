@@ -96,3 +96,17 @@
   to DOCS/ next to the user's moves of meeting-notes/ and thesis/. The user's editor had rewritten links on those moves
   into lossy relative paths (dropping file names) in 20 files; undone, saved as a patch in the session scratchpad, and
   the links rewritten with full DOCS/ paths instead. kernel_events.txt and DOCS/presentation stay (user).
+
+## Research Engine adopted (project "rcastudio")
+
+- Engine files are in `research-docs/`. Our `DOCS/` would be the same folder on Windows.
+- `progress-notes/` stays the daily log. The engine journal is in `research-docs/journal/`. The engine makes
+  its journal folder append-only, and that would block this file. 14 key past decisions were copied there,
+  with their original dates.
+- No code moved. The repo itself is the artifact. Each paper, and the product, gets released later from its
+  own folder (`artifact pack --path`). Moving code would break `runs.csv` paths, cluster scripts and `rca-studio`.
+- Papers: `archive/old-tracks/DOCS/reading-papers` (222 PDFs registered, still ignored by git). New notes go in
+  `research-docs/notes`. Tracked paper: `Blueprint/research-paper`.
+- Open, not blocking: the venue (journals, FSE industry track, ICSE; not MSR), and which paper comes next.
+- Shell commands that name engine paths are blocked by the engine's hook (even text in a heredoc). Use the
+  engine CLI, or the Edit tool for our own files.
