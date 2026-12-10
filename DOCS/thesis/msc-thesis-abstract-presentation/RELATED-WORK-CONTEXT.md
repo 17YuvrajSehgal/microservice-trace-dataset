@@ -4,8 +4,8 @@
 proposal, or the "why this matters" slides. Written 19 October 2026.
 
 **Sources:** the curated library at `DOCS/reading-papers/` (111 sources,
-`table.md`, `index.yaml`), the repo's own analysis in `thesis/PROPOSAL.md` §3,
-`non-llm-baseline.md`, `msr-research.md`,
+`table.md`, `index.yaml`), the repo's own analysis in `DOCS/thesis/PROPOSAL.md` §3,
+`non-llm-baseline.md`, `DOCS/msr-research.md`,
 `blueprints/REFERENCE-PACK-FOR-KERNEL-TRACE.md`, and the measured comparisons in
 `agentic-rca/RESULTS-nonllm-baselines.md` and
 `blueprints/docs/RESULTS-comparison.md`.
@@ -191,7 +191,7 @@ of them creates the knowledge."**
 
 ### 2D — Incident datasets and benchmarks
 
-From `msr-research.md` §2: *"Closest related datasets/benchmarks — **none has a
+From `DOCS/msr-research.md` §2: *"Closest related datasets/benchmarks — **none has a
 kernel layer**"*:
 
 | Work | Metrics | Logs | App traces | **Kernel** | LLM harness | Collection cost | Trajectories |
@@ -385,14 +385,14 @@ kernel trace records.
 
 ## 4. The gap, stated three ways
 
-From `thesis/PROPOSAL.md` §3.3:
+From `DOCS/thesis/PROPOSAL.md` §3.3:
 
 1. No public incident dataset time-aligns **kernel traces** with application
    traces, logs and metrics under labelled fault injection.
 2. No study asks whether a **captured investigation transfers**.
 3. No RCA work lets diagnostic knowledge **feed back into collection**.
 
-From `thesis/abstract.tex`:
+From `DOCS/thesis/abstract.tex`:
 
 > *"In both the reusable asset is a model or a prompt; the reasoning that
 > resolved one incident is not preserved in a form a later investigation can
@@ -602,8 +602,8 @@ DOCS/reading-papers/
 | `blueprints/REFERENCE-PACK-FOR-KERNEL-TRACE.md` | **the only citation-quality related-work review in the repo.** 75 KB |
 | `DOCS/reading-papers/table.md` | per-source positioning notes, corrections, do-not-quote warnings |
 | `non-llm-baseline.md` | why BARO was chosen over causal-discovery methods |
-| `thesis/PROPOSAL.md` §3 | background and the three-part gap |
-| `msr-research.md` §2 | the dataset comparison table |
+| `DOCS/thesis/PROPOSAL.md` §3 | background and the three-part gap |
+| `DOCS/msr-research.md` §2 | the dataset comparison table |
 | `agentic-rca/RESULTS-nonllm-baselines.md` | the 1,395-evaluation head-to-head |
 | `blueprints/docs/RESULTS-comparison.md` | the 12-incident, 6-method study |
 | `paper/fse-draft.md` §2 | a related-work **stub with TODO citations** — not usable |

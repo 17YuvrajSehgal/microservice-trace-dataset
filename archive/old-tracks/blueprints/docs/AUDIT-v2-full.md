@@ -4,9 +4,9 @@
 
 Reproduce:
 ```bash
-python3 dataset-preparation/microservice-lttng-data-collection-scripts/audit_dataset.py \
+python3 dataset/preparation/microservice-lttng-data-collection-scripts/audit_dataset.py \
     --root /scratch/yuvraj17/stratatrace/data/stratatrace-v2 --out audit.json
-python3 dataset-preparation/microservice-lttng-data-collection-scripts/audit_baselines.py \
+python3 dataset/preparation/microservice-lttng-data-collection-scripts/audit_baselines.py \
     --packs /scratch/yuvraj17/stratatrace/results/v2-blueprints-all/packs
 ```
 

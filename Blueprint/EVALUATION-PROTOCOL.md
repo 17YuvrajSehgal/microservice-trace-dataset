@@ -39,7 +39,7 @@ kind named:
 | false alarms in the first sweep, before any fix | out-of-family | the tools had not seen those families; it is the "before" state |
 | blueprints 33-56 on the v4 runs (built and frozen before v4 existed, not changed for it) | out-of-sample | the closest thing to a held-out result we have today |
 | blueprints 1-24 on Train Ticket where the rule history shows Sock Shop only | out-of-application | as `EVALUATION-PLAN.md` section 5 level 1 |
-| `dataset-preparation/fault_catalog.md` predictions against outcomes | pre-registered | written before collection; wrong ones are kept and reported |
+| `dataset/preparation/fault_catalog.md` predictions against outcomes | pre-registered | written before collection; wrong ones are kept and reported |
 | blueprints 65-74 on the v4 batch-3/4 runs | in-sample | the tools were built and fixed on these runs (section 9, v1.2) |
 
 Each bar's history (set before data / changed after a test / set from the sweep) is in its tool's header.
@@ -137,9 +137,11 @@ is expected and is reported, not explained away. Test numbers are never mixed in
   `archive/old-tracks/`. Its leak audit `audit_leakage.py`, which `Blueprint/eval/smoke_pilot.py` runs before agent
   runs, is now `Blueprint/eval/audit_leakage.py` - the same file, only its import path changed - and smoke_pilot's
   import path no longer lists agentic-rca. No tool, bar, blueprint text or agent code changed.
-- **10-12-2026, after the v1.2 tag: dataset-preparation/.** The collection tooling, the app submodules, `v4/`
-  and `transfer/` moved under `dataset-preparation/`. In `dataset/catalog/runs.csv` only the `recipe_path` column changed
+- **10-12-2026, after the v1.2 tag: dataset/preparation/.** The collection tooling, the app submodules, `v4/`
+  and `transfer/` moved under `dataset/preparation/`. In `dataset/catalog/runs.csv` only the `recipe_path` column changed
   (the new prefix, 1059 rows; every path checked to exist). No run, verdict, tool, bar or blueprint text changed.
 - **10-12-2026, after the v1.2 tag: the old `blueprints/` track archived.** Its `lib/build_ctf_index.py` is byte-identical
   to `Blueprint/eval/build_ctf_index.py`; `eval/build_indexes.sbatch` and two `transfer/` jobs now call that one, and
   `agent/ctf_tool.py` names that path in a comment and two error messages (text only). No tool, bar or blueprint changed.
+- **10-12-2026: `dataset-preparation/` merged into `dataset/` as `dataset/preparation/`.** `dataset/catalog/` and
+  `dataset/runs.py` did not move; in `runs.csv` only the `recipe_path` prefix changed again (1059 rows, all checked to exist).

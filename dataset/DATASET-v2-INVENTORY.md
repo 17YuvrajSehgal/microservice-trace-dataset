@@ -253,7 +253,7 @@ up to ~150 s. `run_scenario.sh`'s cleanup trap killed the generator long before 
 row still in memory. Sock Shop's generator bounds its join at 15 s and always writes, which is
 why it lost nothing.
 
-**Fixed 6 Sept** in `dataset-preparation/train-ticket-collection-scripts/load_generator.py`: the write is now a
+**Fixed 6 Sept** in `dataset/preparation/train-ticket-collection-scripts/load_generator.py`: the write is now a
 shared function reachable from three paths — normal completion, a bounded `duration + 20 s`
 deadline, and a `SIGTERM` handler. Verified against a host that accepts and never answers: the
 CSV lands at the deadline and the process exits immediately instead of hanging for the request
@@ -429,11 +429,11 @@ silently defines what can leave the machine. Stage anything else into that path 
 
 **Transfers now pull, they do not push.** Alliance requires MFA as a second factor even when a
 CCDB-registered key passes as the first, so a batch-mode push from a VM cannot authenticate.
-Trillium can dial out to a GCP VM, so `dataset-preparation/transfer/pull_from_vm.sh` inverts the direction. The key
+Trillium can dial out to a GCP VM, so `dataset/preparation/transfer/pull_from_vm.sh` inverts the direction. The key
 it uses lives on a shared login node, so it is bound to a forced command that can only list
-recipes or stream one. See `dataset-preparation/transfer/README.md`.
+recipes or stream one. See `dataset/preparation/transfer/README.md`.
 
-**Verify archives with a job array, not a loop.** `dataset-preparation/transfer/verify_archives_array.sbatch` gives
+**Verify archives with a job array, not a loop.** `dataset/preparation/transfer/verify_archives_array.sbatch` gives
 each archive its own node: 120 MB/s each, the whole set in about three minutes. Three earlier
 single-node attempts were killed at their wall clocks - the work is bound by how fast one node
 pulls gzip off `/scratch`, so four archives on one node just split one pipe four ways.
@@ -502,7 +502,7 @@ re-collection. Everything is directly readable - no decode cache, no `.gz` anywh
 > separate. On 16 Sept the superseded Sock Shop trees were retired here and the 54 replacements
 > were never extracted, so this tree held **116** Sock Shop runs instead of 170 - ten entire
 > families absent. Nothing errors in that state: a query for `code_n_plus_one` simply answers
-> zero. Fixed 18 Sept with `dataset-preparation/transfer/extract_recollected_array.sbatch`.
+> zero. Fixed 18 Sept with `dataset/preparation/transfer/extract_recollected_array.sbatch`.
 >
 > **Whenever you retire a family here, extract its replacement in the same step**, and verify by
 > counting `meta/runinfo_end.txt` per family rather than trusting that the job ran.
@@ -524,9 +524,9 @@ The apps stay in separate trees because both use the same recipe names; merging 
 Sock Shop's `anomaly_cpu` and Train Ticket's in one directory. Run ids differ (`tt_` prefix), so
 nothing would be lost, but "how many `anomaly_cpu` runs are there" would stop having one answer.
 
-Reproduce the original extraction with `dataset-preparation/transfer/extract_v2_job.sbatch` then
-`dataset-preparation/transfer/decompress_v2_job.sbatch` (chain with `--dependency=afterok:<jobid>`). For the
-re-collected sets use `dataset-preparation/transfer/extract_recollected_array.sbatch`, which does both steps per
+Reproduce the original extraction with `dataset/preparation/transfer/extract_v2_job.sbatch` then
+`dataset/preparation/transfer/decompress_v2_job.sbatch` (chain with `--dependency=afterok:<jobid>`). For the
+re-collected sets use `dataset/preparation/transfer/extract_recollected_array.sbatch`, which does both steps per
 archive and is resumable - it skips a recipe whose directory already holds the expected run
 count.
 
@@ -589,7 +589,7 @@ The layout on the VMs was uniform and nothing was left unarchived:
 | aux `_metrics/` + `_load.*` beside each bundle | yes | yes |
 | archive disk | 692 GB used / 293 GB free | 497 GB used / 487 GB free |
 
-`dataset-preparation/transfer/push_to_trillium.sh` needed four fixes before it would work against this layout — the
+`dataset/preparation/transfer/push_to_trillium.sh` needed four fixes before it would work against this layout — the
 archive move was added mid-campaign and the script still assumed v1's:
 
 1. **`DEST_ROOT` no longer has a default.** It used to default to
@@ -615,13 +615,13 @@ per-recipe tarball already carries them.
 
 ```bash
 # once per VM, interactively - the only step a human must do (MFA)
-bash dataset-preparation/transfer/push_to_trillium.sh --setup-master
+bash dataset/preparation/transfer/push_to_trillium.sh --setup-master
 
 # then, per application
-DEST_ROOT=/scratch/yuvraj17/stratatrace/v2 SRC=/mnt/archive/runs APP=sockshop   bash dataset-preparation/transfer/push_to_trillium.sh
-DEST_ROOT=/scratch/yuvraj17/stratatrace/v2 SRC=/mnt/archive/runs APP=trainticket   bash dataset-preparation/transfer/push_to_trillium.sh
+DEST_ROOT=/scratch/yuvraj17/stratatrace/v2 SRC=/mnt/archive/runs APP=sockshop   bash dataset/preparation/transfer/push_to_trillium.sh
+DEST_ROOT=/scratch/yuvraj17/stratatrace/v2 SRC=/mnt/archive/runs APP=trainticket   bash dataset/preparation/transfer/push_to_trillium.sh
 
-DEST_ROOT=/scratch/yuvraj17/stratatrace/v2 SRC=/mnt/archive/runs APP=sockshop   bash dataset-preparation/transfer/push_to_trillium.sh --verify
+DEST_ROOT=/scratch/yuvraj17/stratatrace/v2 SRC=/mnt/archive/runs APP=sockshop   bash dataset/preparation/transfer/push_to_trillium.sh --verify
 ```
 
 Measured throughput: ~125 MB/s combined across both VMs, the whole 1.18 TB in about 75 minutes.
@@ -634,11 +634,11 @@ On either VM:
 
 ```bash
 # full per-run index
-python3 ~/microservice-trace-dataset/dataset-preparation/microservice-lttng-data-collection-scripts/rebuild_manifest.py
+python3 ~/microservice-trace-dataset/dataset/preparation/microservice-lttng-data-collection-scripts/rebuild_manifest.py
 
 # what is still outstanding, grouped by what it would cost to fix
-python3 ~/microservice-trace-dataset/dataset-preparation/microservice-lttng-data-collection-scripts/campaign_issues.py
+python3 ~/microservice-trace-dataset/dataset/preparation/microservice-lttng-data-collection-scripts/campaign_issues.py
 
 # re-derive verdicts with the current targets (needs Prometheus, or an offline adapter later)
-bash ~/microservice-trace-dataset/dataset-preparation/microservice-lttng-data-collection-scripts/rescore_runs.sh
+bash ~/microservice-trace-dataset/dataset/preparation/microservice-lttng-data-collection-scripts/rescore_runs.sh
 ```

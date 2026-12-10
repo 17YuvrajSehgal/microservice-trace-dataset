@@ -1,7 +1,7 @@
 #!/bin/bash
 # Phase-2 collection campaign driver.
 #
-# Runs the ~40-run matrix (msr-research.md §5) by looping run_scenario.sh over
+# Runs the ~40-run matrix (DOCS/msr-research.md §5) by looping run_scenario.sh over
 # (recipe, intensity, workload, repeat). Resumable: a run whose bundle already
 # has a meta/runinfo_end.txt is skipped. Per-run QC (verify verdict) is logged
 # to a campaign manifest; a summary prints at the end.
@@ -31,7 +31,7 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-# --- the matrix (msr-research.md §5) -------------------------------------
+# --- the matrix (DOCS/msr-research.md §5) -------------------------------------
 # Each entry: "recipe intensity workload repeats". recipe=normal is fault-free.
 # 8 core faults (aggressive/steady x3), normals (steady+burst x3), intensity
 # study (3 faults subtle/steady x2), workload study (2 faults burst x3... x2).

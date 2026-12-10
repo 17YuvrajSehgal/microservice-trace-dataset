@@ -12,8 +12,8 @@
 # flaky SSH: nohup ./run_gate_tt.sh tt_gateNN > /tmp/tt_gateNN.out 2>&1 &
 set -uo pipefail
 TTD=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)                 # train-ticket-collection-scripts
-STRATA_REPO="${STRATA_REPO:-$(cd "$TTD/../.." && pwd)}"   # the repo root
-SD="$STRATA_REPO/dataset-preparation/microservice-lttng-data-collection-scripts"     # shared collection tooling
+STRATA_REPO="${STRATA_REPO:-$(cd "$TTD/../../.." && pwd)}"   # the repo root
+SD="$STRATA_REPO/dataset/preparation/microservice-lttng-data-collection-scripts"     # shared collection tooling
 export TRACE_SCRIPTS_DIR="$SD"
 RUN="${1:-tt_gate}"
 DURATION="${2:-60}"

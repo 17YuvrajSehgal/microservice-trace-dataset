@@ -7,8 +7,8 @@ distributed traces, **kernel traces**) collected from Sock Shop under
 labeled fault injections, plus a per-task modality-ablation study (RCA,
 anomaly detection, incident explanation, repair). Target: **MSR 2027** —
 Data & Tool Showcase (abstract **Nov 5, 2026**, paper Nov 10) + a study
-paper. The full research plan is `msr-research.md`; the pre-registered
-fault→modality predictions are `dataset-preparation/fault_catalog.md`.
+paper. The full research plan is `DOCS/msr-research.md`; the pre-registered
+fault→modality predictions are `dataset/preparation/fault_catalog.md`.
 
 ## How to write (required)
 
@@ -25,7 +25,7 @@ applies to chat replies AND to any document/report written for the user.
 2. **Read the latest `progress-notes/` day first** to pick up state; this
    file only summarizes.
 3. Commit and push at natural milestones (user expects work on GitHub).
-4. `dataset-preparation/fault_catalog.md` predictions are pre-registered: after the Phase-2
+4. `dataset/preparation/fault_catalog.md` predictions are pre-registered: after the Phase-2
    campaign starts they may only change via its §7 Amendment log — never
    edit the predictions in place.
 
@@ -36,11 +36,11 @@ applies to chat replies AND to any document/report written for the user.
   kernel 2.3M events/clocks 0.001 ms drift). Evidence + full debug log in
   `progress-notes/28-07-2026/`. Phase-2 collection is unblocked.
 - **Fresh-VM fast path** (do NOT rediscover this session's bugs): after
-  `git clone --recursive`, run `dataset-preparation/microservice-lttng-data-collection-scripts/
+  `git clone --recursive`, run `dataset/preparation/microservice-lttng-data-collection-scripts/
   vm_bootstrap.sh` (installs LTTng/Docker, builds the 2 images, brings up the
   7-file stack, health-checks) then `run_gate.sh gate01` (one-command
   collect+load+metrics+audit; expect six OK). Gotchas + fixes are in
-  `dataset-preparation/microservice-lttng-data-collection-scripts/TROUBLESHOOTING.md`.
+  `dataset/preparation/microservice-lttng-data-collection-scripts/TROUBLESHOOTING.md`.
 - The VM is currently STOPPED (disk persists). Restart:
   `gcloud compute instances start stratatrace-collector --zone=us-east1-d`.
   (Relocated b→d on 2026-07-28 when us-east1-b ran out of n2 capacity;
@@ -51,7 +51,7 @@ applies to chat replies AND to any document/report written for the user.
   (`17YuvrajSehgal/front-end@otel-instrumentation`,
   `17YuvrajSehgal/catalogue@otel-instrumentation`); built locally, verified
   emitting OTLP server spans. Build commands are in the overlay headers.
-- 7 fault recipes in `dataset-preparation/microservice-lttng-data-collection-scripts/faults/`,
+- 7 fault recipes in `dataset/preparation/microservice-lttng-data-collection-scripts/faults/`,
   mechanically verified; VM still owes intensity calibration
   (especially noisy_neighbor's "KPIs barely move" property), the F12
   per-container netem recipe, and `verify_injection.py` automation.
@@ -62,13 +62,13 @@ applies to chat replies AND to any document/report written for the user.
 
 ## Key technical facts (hard-won; do not rediscover)
 
-- `dataset-preparation/microservices-demo/` is a **git submodule** of the pinned fork (upstream
+- `dataset/preparation/microservices-demo/` is a **git submodule** of the pinned fork (upstream
   is frozen/deprecated). Clone with `--recursive`. Never edit it in place;
   service changes go via fork branches + the compose overlays.
 - **Deployment = 7 compose `-f` files, order matters.** The full command
   with correct ordering is in the header of
-  `dataset-preparation/microservice-lttng-data-collection-scripts/docker-compose.toxiproxy.yml`.
-  `TRACE_SCRIPTS_DIR` (abs path to `dataset-preparation/microservice-lttng-data-collection-scripts`)
+  `dataset/preparation/microservice-lttng-data-collection-scripts/docker-compose.toxiproxy.yml`.
+  `TRACE_SCRIPTS_DIR` (abs path to `dataset/preparation/microservice-lttng-data-collection-scripts`)
   MUST be exported — compose resolves relative bind mounts against the
   project dir, not the override file's dir.
 - Java agents dual-export spans: `otlp` → collector → `otlp-out/spans.jsonl`
@@ -97,24 +97,25 @@ applies to chat replies AND to any document/report written for the user.
 
 | Path | What |
 |---|---|
-| `READING-ORDER.md` | **Which docs to read and in what order** — ~120 markdown files exist and not all are current. Names the duplicates, the superseded ones, and what to skip |
+| `DOCS/READING-ORDER.md` | **Which docs to read and in what order** — ~120 markdown files exist and not all are current. Names the duplicates, the superseded ones, and what to skip |
 | `dataset/DATASET-v2-INVENTORY.md` | **What v2 actually contains** — 303 runs, sizes, per-family counts, where it lives on Trillium, and the caveats that affect analysis. Start here |
-| `dataset-preparation/CAMPAIGN-ISSUES.md` | **v2 campaign problems, live** — what needs re-collecting vs re-scoring. Read before trusting any run |
-| `msr-research.md` | The research plan (phases in §10) |
-| `dataset-preparation/fault_catalog.md` | Pre-registered predictions, scoring rules, H1–H4 |
+| `dataset/preparation/CAMPAIGN-ISSUES.md` | **v2 campaign problems, live** — what needs re-collecting vs re-scoring. Read before trusting any run |
+| `DOCS/msr-research.md` | The research plan (phases in §10) |
+| `dataset/preparation/fault_catalog.md` | Pre-registered predictions, scoring rules, H1–H4 |
 | `progress-notes/` | Daily decision log — **read latest day first** |
-| `dataset-preparation/microservice-lttng-data-collection-scripts/` | All collection tooling: collect_trace.sh, overlays, faults/, audit_alignment.py, download_metrics*.sh, load_generator.py |
+| `dataset/preparation/microservice-lttng-data-collection-scripts/` | All collection tooling: collect_trace.sh, overlays, faults/, audit_alignment.py, download_metrics*.sh, load_generator.py |
 | `Blueprint/` | **The primary track**: the blueprint RCA agent (`agent/`), blueprints and their tools (`latency/<N>_<name>/`), evaluation (`eval/`), the frozen-version protocol (`EVALUATION-PROTOCOL.md`) |
 | `dataset/` | Dataset catalog (`catalog/runs.csv`, `problems.csv`, `collection/` run lists) + `runs.py` (find runs, never by hand) |
-| `dataset-preparation/` | **Everything that collects and prepares the data** (10-12-2026): the app submodules `microservices-demo/` and `train-ticket/`, `microservice-lttng-data-collection-scripts/`, `train-ticket-collection-scripts/`, `v4/` (controlled tier), `transfer/` (staging, derivation, VM-to-Trillium), `fault_catalog.md`, `CAMPAIGN-ISSUES.md` |
+| `DOCS/` | Documents: `meeting-notes/`, `thesis/`, `presentation/`, and the older plans (`msr-research.md`, `FINAL-PLAN.md`, `future.md`, `READING-ORDER.md`) |
+| `dataset/preparation/` | **Everything that collects and prepares the data** (merged into `dataset/` 10-12-2026): the app submodules `microservices-demo/` and `train-ticket/`, `microservice-lttng-data-collection-scripts/`, `train-ticket-collection-scripts/`, `v4/` (controlled tier), `transfer/` (staging, derivation, VM-to-Trillium), `fault_catalog.md`, `CAMPAIGN-ISSUES.md` |
 | `archive/old-tracks/` | Retired tracks (10-12-2026): the v1 agent harness `agentic-rca/` + the `stratatrace` loader package it imported, `DOCS/`, `paper/`, `release/`, `agent-first-mvp/` and more; `archive/old-notes/` = stale top-level notes |
-| `dataset-preparation/transfer/` | Dataset staging/derivation/transfer scripts: extract_working_set, derive_l2_*, env.sh (cluster env), push/extract/fetch |
+| `dataset/preparation/transfer/` | Dataset staging/derivation/transfer scripts: extract_working_set, derive_l2_*, env.sh (cluster env), push/extract/fetch |
 | `archive/lmat/` | Archived LMAT/JSS modeling stack (microservice/, vendored models/, dataset/, JSS review docs) — not used by current work |
 | `archive/progress-snapshots/` | Superseded dated progress/update files (progress-notes/ is the live log) |
-| `dataset-preparation/microservices-demo/`, `dataset-preparation/train-ticket/` | Submodules: pinned Sock Shop + Train Ticket app forks |
+| `dataset/preparation/microservices-demo/`, `dataset/preparation/train-ticket/` | Submodules: pinned Sock Shop + Train Ticket app forks |
 | `archive/old-tracks/DOCS/` | JSS-era docs; some paths reference the old adaptive_tracer workspace (known drift) |
 | `CLUSTER-LAYOUT.md` | **Where everything lives on Trillium** — read before running cluster jobs |
-| `future.md` | Parked work: deferred fault families, and why each waits |
+| `DOCS/future.md` | Parked work: deferred fault families, and why each waits |
 | `archive/old-tracks/pdf_proofs_of_injection/` | Grafana evidence for the prior 148 GB release |
 
 ## Cluster paths (as of 2026-09-03)
@@ -166,10 +167,10 @@ below get wrong: the kernel is **7.0.0-1011-gcp**, and `lttng list --kernel` out
 changed so counting its lines reports 0 and looks broken - record a trace and read it back
 instead. SSH from Windows does not work (plink eats stdin); use WSL.
 
-**Transfers now need `dataset-preparation/transfer/pull_from_vm.sh`, not `push_to_trillium.sh`.** Alliance requires
+**Transfers now need `dataset/preparation/transfer/pull_from_vm.sh`, not `push_to_trillium.sh`.** Alliance requires
 MFA as a second factor even when a CCDB-registered key passes as the first, so a batch-mode push
 from the VM cannot authenticate. Trillium can dial out to a GCP VM, so the direction is
-inverted. Details and the restricted-key design are in `dataset-preparation/transfer/README.md`.
+inverted. Details and the restricted-key design are in `dataset/preparation/transfer/README.md`.
 
 The original pair:
 
@@ -183,7 +184,7 @@ disk and a 1 TB pd-standard archive disk, are gone. Nothing of this project rema
 on Trillium (the 303 verified bundles), in git (all scripts), or locally (the Prometheus TSDBs).
 
 Re-collecting needs a fresh VM: `git clone --recursive`, then
-`dataset-preparation/microservice-lttng-data-collection-scripts/vm_bootstrap.sh`, then `run_gate.sh gate01`.
+`dataset/preparation/microservice-lttng-data-collection-scripts/vm_bootstrap.sh`, then `run_gate.sh gate01`.
 Gotchas are in that directory's TROUBLESHOOTING.md.
 
 Both match v1's machine shapes. **Both are in the same zone**, which v1 was not (Sock Shop

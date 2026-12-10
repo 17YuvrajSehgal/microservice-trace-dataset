@@ -150,7 +150,7 @@ track rewards.
 ## 8. Open decisions (need from Yuvraj)
 
 1. **Deadline / runway** → turns the phases into dates.
-2. **Existing draft?** (the MSR-oriented `msr-research.md`) — adapt or start fresh for ICSE.
+2. **Existing draft?** (the MSR-oriented `DOCS/msr-research.md`) — adapt or start fresh for ICSE.
 3. **Model budget** for the ≥2-model, N-seed campaign (OpenRouter spend) → sets how big P1.2 goes.
 4. **Second-app call:** re-collect Train Ticket (P2.1) vs Sock-Shop-only + lessons (P2.2).
 

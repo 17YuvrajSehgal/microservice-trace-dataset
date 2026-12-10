@@ -35,7 +35,7 @@ single-VM collection rig around Weaveworks Sock Shop (Docker Compose, GCP VM,
 
 | Asset | Where | State |
 |---|---|---|
-| **Lossless full-kernel LTTng capture** (all tracepoints + syscalls, pid/tid/procname contexts, 8 MB × 32 sub-buffers/CPU, CTF) | `dataset-preparation/microservice-lttng-data-collection-scripts/collect_trace.sh` | Working; validated 0 dropped events under disk stress (`archive/old-tracks/DOCS/final/collection_changes_notebook.md`) |
+| **Lossless full-kernel LTTng capture** (all tracepoints + syscalls, pid/tid/procname contexts, 8 MB × 32 sub-buffers/CPU, CTF) | `dataset/preparation/microservice-lttng-data-collection-scripts/collect_trace.sh` | Working; validated 0 dropped events under disk stress (`archive/old-tracks/DOCS/final/collection_changes_notebook.md`) |
 | **OTel span capture** via Java agent → `LoggingSpanExporter` → docker-logs relay → LTTng UST | `docker-compose.otel.yml`, `agents/otel-to-lttng.py` | Working but weak: export-time events only, 4 Java services only |
 | **Prometheus KPI export** (~33 series: per-service QPS/p50/p95/errors + VM CPU/mem/disk/net) | `download_metrics.sh` | Working (query_range, 10 s step) |
 | **Container/process metadata snapshots** every 10 s (docker inspect/top, ps -eLo, cgroup/ns) — the kernel-pid↔service join key | `collect_trace.sh:snapshot_metadata` | Working |
@@ -259,7 +259,7 @@ Each fault recipe declares its **expected winning modality** a priori
 (pre-registered in the recipe file): A→kernel/metrics disambiguate; B→traces
 localize, kernel explains; C→logs/traces win; 12→kernel-only. The study then
 *tests* these predictions — that is the paper's narrative spine.
-**The pre-registration lives in `dataset-preparation/fault_catalog.md`** (per-fault expected
+**The pre-registration lives in `dataset/preparation/fault_catalog.md`** (per-fault expected
 signatures per modality, per-task winner predictions with explicit rival
 hypotheses, frozen scoring rules, and the aggregate hypotheses H1–H4);
 recipes embed the same predictions in their ground-truth output.
@@ -533,7 +533,7 @@ per-service.
    change in the plan; everything else layers on it.
 2. Vendor `models/` + `dataset/Dictionary.py` from `adaptive_tracer`.
 3. Commit this plan; open issues per phase; pre-register the fault→modality
-   prediction table as `dataset-preparation/fault_catalog.md` when Phase 1 starts.
+   prediction table as `dataset/preparation/fault_catalog.md` when Phase 1 starts.
 4. Literature deep-pass before writing: RCAEval (FSE'26), LEMMA-RCA, OpenRCA
    (ICLR'25), LO2, Nezha, AIOpsLab, ITBench, AgentSight, TRAIL, Who&When —
    the §2 table must survive adversarial review.

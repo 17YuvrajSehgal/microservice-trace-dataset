@@ -180,7 +180,7 @@ They behave differently, and that is now written into the blueprints instead of 
 | Queue drops | 0% |
 
 A paused container does not lose packets or go quiet in the scheduler. It stops **answering**.
-That needs request traces or logs — exactly what `dataset-preparation/fault_catalog.md` predicted before we started.
+That needs request traces or logs — exactly what `dataset/preparation/fault_catalog.md` predicted before we started.
 
 ---
 

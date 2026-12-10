@@ -54,13 +54,13 @@ A second quotable framing, from `blueprints/docs/blueprint-report.md`:
 > "The thing we are selling is not the agent. It is that **trace analysis
 > accumulates** instead of starting from zero every time."
 
-**Canonical title** (`thesis/abstract.tex`):
+**Canonical title** (`DOCS/thesis/abstract.tex`):
 *Agentic Software Observability: Preserving and Reusing Diagnostic Expertise in
 Executable Form*
 
 Author: Yuvraj Sehgal · Brock University · Supervisor: Dr. Naser Ezzati-Jivan
 
-> Three different titles exist in the repo. `thesis/ABSTRACT.md` ends
+> Three different titles exist in the repo. `DOCS/thesis/ABSTRACT.md` ends
 > "*Capturing, Transferring, and Re-executing Diagnostic Expertise*";
 > `presentation-plan.md` quotes "*Executable Blueprints for Reusing Diagnostic
 > Expertise*". **`abstract.tex` is canonical.** Pick it and be consistent.
@@ -101,7 +101,7 @@ So a fault that lives *below* the application — a co-tenant stealing CPU, a
 cgroup quota, a saturated disk — is invisible to both the analysis and the
 evaluation.
 
-Source: `thesis/PROPOSAL.md` §3.1.
+Source: `DOCS/thesis/PROPOSAL.md` §3.1.
 
 ### The thesis problem statement
 
@@ -1228,7 +1228,7 @@ tested; and the experiment measured *selection accuracy × usefulness* while
 reporting the product as usefulness alone.
 
 Source: `blueprints/docs/RESULTS-withwithout.md`,
-`blueprints/results/withwithout.json`, `thesis/PROPOSAL.md` §5.2.
+`blueprints/results/withwithout.json`, `DOCS/thesis/PROPOSAL.md` §5.2.
 
 ### 9.2 The headline wins — blueprint vs no blueprint, kernel traces only
 
@@ -1297,7 +1297,7 @@ Strongest preliminary finding, and it directly shapes what a blueprint should
 A later extension to 86 runs holds the shape: **68/86 correct (79%)**, precision
 when firing **46/50 (92%)** (`FINDINGS-phase1.md` F23).
 
-> ⚠ `thesis/PROPOSAL.md` §5.3 says "declined all **8** healthy runs";
+> ⚠ `DOCS/thesis/PROPOSAL.md` §5.3 says "declined all **8** healthy runs";
 > `RESULTSv2.md` says **5/5**. Use 5/5 and cite `RESULTSv2.md`, or say "declined
 > every healthy run" without a number.
 
@@ -1745,7 +1745,7 @@ Fixed and verified under forced hash seeds.
 Worth reporting because a blueprint claims to be a **re-runnable**
 investigation. Reproducibility is therefore part of the claim, not a detail.
 
-Source: `thesis/PROPOSAL.md` §5.5, `progress-notes/03-09-2026/decisions.md`.
+Source: `DOCS/thesis/PROPOSAL.md` §5.5, `progress-notes/03-09-2026/decisions.md`.
 
 ### 9.11 Two credibility beats worth a slide each
 
@@ -2036,7 +2036,7 @@ cleanly.** Nothing to fix.
 
 ## 13. Research questions and status
 
-From `thesis/PROPOSAL.md` §4. The abstract names four evaluation questions;
+From `DOCS/thesis/PROPOSAL.md` §4. The abstract names four evaluation questions;
 these eight are the full set behind them.
 
 | RQ | Question | Status |
@@ -2121,7 +2121,7 @@ the point**.
 
 ### Phases of proposed work
 
-From `thesis/PROPOSAL.md` §6: latency cause taxonomy → **hierarchical selection
+From `DOCS/thesis/PROPOSAL.md` §6: latency cause taxonomy → **hierarchical selection
 (the bottleneck)** → purpose-built micro-benchmarks → the stronger
 with/without (neither arm gets pre-computed evidence) → transfer and external
 validation → writing.
@@ -2214,20 +2214,20 @@ Paths relative to the repo root `C:\workplace\microservice-trace-dataset`.
 | 2b | `blueprint-idea.md` | **where the idea came from** — the 26 Aug 2026 meeting, verbatim. The best source for the introduction slides (§2b) |
 | 3 | `blueprints/docs/blueprint-report.md` | plain-English account of **every design decision**. The one to read before presenting |
 | 4 | `blueprints/docs/DATASET-v2-INVENTORY.md` | what the dataset actually contains, with caveats |
-| 5 | `thesis/PROPOSAL.md` | problem, RQs, preliminary results, phases |
-| 6 | `READING-ORDER.md` | which of the ~120 markdown files are current, and which to skip |
+| 5 | `DOCS/thesis/PROPOSAL.md` | problem, RQs, preliminary results, phases |
+| 6 | `DOCS/READING-ORDER.md` | which of the ~120 markdown files are current, and which to skip |
 | 7 | `CAMPAIGN-ISSUES.md` | live list of data problems. **Read before trusting any run** |
 
 ### Thesis and presentation
 
 | Path | What |
 |---|---|
-| `thesis/abstract.tex` | **canonical abstract + title** |
-| `thesis/ABSTRACT.md` | mirrors the `.tex` and records *why* each sentence is worded that way, plus a 178-word variant and a table showing how the declarative tense stays honest |
-| `thesis/abstract-merged.txt` | the submitted abstract (four paragraphs) |
-| `thesis/PROPOSAL.md` | §5 = preliminary results, §6 = phases, Appendix A = evidence index |
-| `thesis/msc-thesis-abstract-presentation/presentation-plan.md` | the 17-slide plan with timings and a 15-minute cut list |
-| `thesis/msc-thesis-abstract-presentation/CONTEXT.md` | this file |
+| `DOCS/thesis/abstract.tex` | **canonical abstract + title** |
+| `DOCS/thesis/ABSTRACT.md` | mirrors the `.tex` and records *why* each sentence is worded that way, plus a 178-word variant and a table showing how the declarative tense stays honest |
+| `DOCS/thesis/abstract-merged.txt` | the submitted abstract (four paragraphs) |
+| `DOCS/thesis/PROPOSAL.md` | §5 = preliminary results, §6 = phases, Appendix A = evidence index |
+| `DOCS/thesis/msc-thesis-abstract-presentation/presentation-plan.md` | the 17-slide plan with timings and a 15-minute cut list |
+| `DOCS/thesis/msc-thesis-abstract-presentation/CONTEXT.md` | this file |
 
 ### The blueprint idea and the two generations
 
@@ -2344,12 +2344,12 @@ Paths relative to the repo root `C:\workplace\microservice-trace-dataset`.
 | `microservice-lttng-data-collection-scripts/` | all collection tooling: `collect_trace.sh`, the 7 compose overlays, `faults/`, `audit_alignment.py`, `load_generator.py`, `vm_bootstrap.sh`, `run_gate.sh`, `TROUBLESHOOTING.md` |
 | `train-ticket-collection-scripts/` | the Train Ticket port, `PORT-PLAN.md` |
 | `transfer/` | staging/derivation/transfer scripts, `pull_from_vm.sh`, `env.sh`, `README.md` |
-| `msr-research.md` | **v2 framing** — the per-task modality-ablation study. The MSR paper still targets this |
-| `research-agentic-rca.md` | **v3 framing** — agentic RCA under telemetry degradation. Supersedes `msr-research.md`'s framing |
+| `DOCS/msr-research.md` | **v2 framing** — the per-task modality-ablation study. The MSR paper still targets this |
+| `research-agentic-rca.md` | **v3 framing** — agentic RCA under telemetry degradation. Supersedes `DOCS/msr-research.md`'s framing |
 | `non-llm-baseline.md` | the non-LLM baseline we compare against (RCAEval + multi-source BARO) |
 | `paper/` | the FSE 2027 draft: `fse-draft.md`, `main.tex`, `sections/` |
 | `CLUSTER-LAYOUT.md` | where everything lives on Trillium. Read before cluster jobs |
-| `future.md` | parked work, each entry says why it waits |
+| `DOCS/future.md` | parked work, each entry says why it waits |
 | `progress-notes/` | **the live decision log**, one folder per day, day-first dates. Records *why*, not *what*. Read the latest day first |
 | `progress-notes/next-steps.md` | last updated 17 Sept — the October state is in the dated folders (`12-10`, `13-10`, `15-10`, `17-10`) |
 
@@ -2372,7 +2372,7 @@ research-agentic-rca.md    v3  agentic RCA under telemetry degradation
 blueprint-idea.md          v4  the blueprint (2026-08-26 meeting)
        │
        ▼
-thesis/PROPOSAL.md             agentic software observability  <-- the thesis
+DOCS/thesis/PROPOSAL.md             agentic software observability  <-- the thesis
 ```
 
 ---

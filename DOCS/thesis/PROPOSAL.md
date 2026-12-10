@@ -363,7 +363,7 @@ Every claim above traces to a file:
 | rule-engine accuracy | `blueprints/docs/RESULTSv2.md` |
 | per-signal measurements, F1–F19 | `blueprints/docs/FINDINGS-phase1.md` |
 | what could not be built, and why | `blueprints/docs/BLUEPRINT-BACKLOG.md` |
-| dataset design and modality gap | `msr-research.md` |
+| dataset design and modality gap | `DOCS/msr-research.md` |
 | pre-registered fault predictions | `fault_catalog.md` |
 | blueprint concept and RQ origin | `blueprint-idea.md` |
 | reproducibility fix | `progress-notes/03-09-2026/decisions.md` |

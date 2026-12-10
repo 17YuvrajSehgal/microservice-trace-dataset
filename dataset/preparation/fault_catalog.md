@@ -7,7 +7,7 @@ is the timestamp proof. Predictions freeze at the start of the Phase-2
 collection campaign; after that, changes may only be made as dated entries in
 the Amendment log (§7) — the original predictions are never edited.
 
-Companion documents: `msr-research.md` (study design, §5–§7),
+Companion documents: `DOCS/msr-research.md` (study design, §5–§7),
 `microservice-lttng-data-collection-scripts/faults/README.md` (recipe
 implementation + local verification record).
 
@@ -24,7 +24,7 @@ findings rather than embarrassments.
 
 ## 2. Scoring rules (frozen with the predictions)
 
-For each (fault, task) pair, the ablation study (msr-research.md §7) yields a
+For each (fault, task) pair, the ablation study (DOCS/msr-research.md §7) yields a
 per-modality single-modality performance score.
 
 - A **winner prediction is confirmed** if the predicted modality is top-1 on
@@ -41,7 +41,7 @@ per-modality single-modality performance score.
 
 ## 3. Catalog design
 
-Two axes (msr-research.md §5): **scope** (host-wide vs service-targeted) ×
+Two axes (DOCS/msr-research.md §5): **scope** (host-wide vs service-targeted) ×
 **layer** (resource vs application/dependency vs infrastructure). Each fault
 runs at two intensities (`subtle`, `aggressive`) except the pause-based
 faults (binary by nature). Fault runs cross with workload conditions
@@ -50,7 +50,7 @@ recipe emits `ground_truth.json` with the injection window, parameters, and
 this catalog's predictions embedded (`expected_winning_modality`,
 `target_trace_visibility`).
 
-**Trace-coverage alignment rule** (msr-research.md §3/M3): each fault's
+**Trace-coverage alignment rule** (DOCS/msr-research.md §3/M3): each fault's
 target is either trace-covered (Tier 1/2 instrumented) or a deliberate,
 labeled blind spot. No accidental gaps.
 

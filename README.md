@@ -119,7 +119,7 @@ Sample line:
 ### Userspace traces (`<run>/ust/ust/uid/1002/64-bit/`)
 
 UST events from the `lttng_python` domain. They are produced by a host-side
-relay (`dataset-preparation/microservice-lttng-data-collection-scripts/agents/otel-to-lttng.py`)
+relay (`dataset/preparation/microservice-lttng-data-collection-scripts/agents/otel-to-lttng.py`)
 that subscribes to `docker logs -f --timestamps` on selected Sock Shop service
 containers, parses each Spring Boot `LoggingSpanExporter` line, and re-emits the
 span as a Python `logging` record into the LTTng Python session.
@@ -308,7 +308,7 @@ Per run, the collection script (`collect_trace.sh`) does the following:
 ### Workload
 
 Traffic is produced by a Python load generator
-(`dataset-preparation/microservice-lttng-data-collection-scripts/load_generator.py`) that drives
+(`dataset/preparation/microservice-lttng-data-collection-scripts/load_generator.py`) that drives
 the Sock Shop front-end through realistic user flows: browsing the catalogue,
 viewing item detail pages, adding and removing cart items, registering and
 logging in, placing orders, and querying order history.
@@ -336,7 +336,7 @@ concurrently with the load.
 
 The exact injection commands and parameters are reproducible from the
 collection scripts in
-`dataset-preparation/microservice-lttng-data-collection-scripts/{1_cpu_stress,2_disk_stress,3_mem_stress,4_net_stress}.sh`.
+`dataset/preparation/microservice-lttng-data-collection-scripts/{1_cpu_stress,2_disk_stress,3_mem_stress,4_net_stress}.sh`.
 
 ### Repetition
 
@@ -413,7 +413,7 @@ latency of the Spring Boot span exporter.
 ### Getting the code
 
 The Sock Shop deployment repo is vendored as a **git submodule**
-(`dataset-preparation/microservices-demo/`, a pinned fork of the now-frozen upstream), so a plain
+(`dataset/preparation/microservices-demo/`, a pinned fork of the now-frozen upstream), so a plain
 clone leaves that directory empty. Clone recursively:
 
 ```bash
@@ -430,18 +430,18 @@ against; `git submodule status` shows the SHA to cite.
 
 The full collection toolchain ships in this repository:
 
-- `dataset-preparation/microservice-lttng-data-collection-scripts/collect_trace.sh` — starts both
+- `dataset/preparation/microservice-lttng-data-collection-scripts/collect_trace.sh` — starts both
   LTTng sessions, manages the metadata snapshot loop, runs the OTel relay,
   tears everything down.
-- `dataset-preparation/microservice-lttng-data-collection-scripts/0_normal_stress.sh` — normal-load
+- `dataset/preparation/microservice-lttng-data-collection-scripts/0_normal_stress.sh` — normal-load
   run wrapper (no fault injection).
-- `dataset-preparation/microservice-lttng-data-collection-scripts/1_cpu_stress.sh`,
+- `dataset/preparation/microservice-lttng-data-collection-scripts/1_cpu_stress.sh`,
   `2_disk_stress.sh`, `3_mem_stress.sh`, `4_net_stress.sh` — scenario
   wrappers that start tracing, run the fault injection, and drive load.
-- `dataset-preparation/microservice-lttng-data-collection-scripts/load_generator.py` — workload.
-- `dataset-preparation/microservice-lttng-data-collection-scripts/agents/otel-to-lttng.py` —
+- `dataset/preparation/microservice-lttng-data-collection-scripts/load_generator.py` — workload.
+- `dataset/preparation/microservice-lttng-data-collection-scripts/agents/otel-to-lttng.py` —
   OpenTelemetry-to-LTTng UST relay.
-- `dataset-preparation/microservice-lttng-data-collection-scripts/sample_normal.sh`,
+- `dataset/preparation/microservice-lttng-data-collection-scripts/sample_normal.sh`,
   `sample_disk_stress.sh`, `sample_mem_stress.sh` — short-duration (30 s)
   wrappers that collect a small, fully lossless subset for pipeline testing and
   demos. See `archive/old-tracks/DOCS/final/sample.md`.

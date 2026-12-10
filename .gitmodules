@@ -1,7 +1,7 @@
 [submodule "microservices-demo"]
-	path = dataset-preparation/microservices-demo
+	path = dataset/preparation/microservices-demo
 	url = https://github.com/17YuvrajSehgal/microservices-demo.git
 [submodule "train-ticket"]
-	path = dataset-preparation/train-ticket
+	path = dataset/preparation/train-ticket
 	url = https://github.com/17YuvrajSehgal/train-ticket.git
 	branch = stratatrace

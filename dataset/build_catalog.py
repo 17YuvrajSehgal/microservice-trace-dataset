@@ -97,8 +97,8 @@ for ver, app, rel in TREES:
                 loss = event_loss(run)
             problem = "" if mode == "normal" else problems.get(old)
             recipe = old.split(":")[1]   # the run id starts with the name of the script that collected it
-            recipe_path = (f"dataset-preparation/v4/problems/{recipe}/" if ver == "v4" else
-                           "" if mode == "normal" else f"dataset-preparation/microservice-lttng-data-collection-scripts/faults/{recipe}.sh")
+            recipe_path = (f"dataset/preparation/v4/problems/{recipe}/" if ver == "v4" else
+                           "" if mode == "normal" else f"dataset/preparation/microservice-lttng-data-collection-scripts/faults/{recipe}.sh")
             if problem is None:
                 unmapped[old] += 1
                 continue

@@ -8,7 +8,7 @@ runs are affected and whether they need **re-collecting** (the data is wrong) or
 hours of being written — the campaign kept producing runs. Run this on either VM:
 
 ```bash
-python3 ~/microservice-trace-dataset/dataset-preparation/microservice-lttng-data-collection-scripts/campaign_issues.py
+python3 ~/microservice-trace-dataset/dataset/preparation/microservice-lttng-data-collection-scripts/campaign_issues.py
 ```
 
 It reads the bundles and groups everything as RE-COLLECT / RE-SCORE / ACCEPTED, and it
@@ -54,7 +54,7 @@ recorded `containers=42`.
 **To re-collect:** re-run the driver after the campaign finishes. It skips every run that
 already exists, so it will collect exactly the missing ones.
 ```bash
-bash ~/microservice-trace-dataset/dataset-preparation/train-ticket-collection-scripts/run_campaign_tt.sh
+bash ~/microservice-trace-dataset/dataset/preparation/train-ticket-collection-scripts/run_campaign_tt.sh
 ```
 
 **Also check** the `anomaly_net` **burst** variants when they run (`CAMPAIGN_WORKLOAD_FAULTS`) —

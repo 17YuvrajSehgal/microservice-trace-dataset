@@ -21,7 +21,7 @@ methodological note in that file). Container names resolve as
 ## Pre-registered predictions (fault → expected winning modality)
 
 Committed BEFORE any modality-ablation experiment runs; the study tests
-these predictions (msr-research.md §5). "Winner" = the modality expected to
+these predictions (DOCS/msr-research.md §5). "Winner" = the modality expected to
 contribute most to diagnosing this fault's mechanism; every fault should be
 *detectable* from several.
 

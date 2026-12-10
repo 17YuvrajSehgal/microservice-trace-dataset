@@ -2,7 +2,7 @@
 traces.zip
 sockshop_sample_dataset_20260612.tar.gz
 .idea
-dataset-preparation/microservice-lttng-data-collection-scripts/otlp-out/__pycache__/
+dataset/preparation/microservice-lttng-data-collection-scripts/otlp-out/__pycache__/
 
 # agentic-rca harness
 .venv/

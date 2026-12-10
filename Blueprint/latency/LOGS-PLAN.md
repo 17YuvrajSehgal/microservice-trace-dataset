@@ -357,7 +357,7 @@ Per fault family and application:
 | culprit logs | runs where the target entity itself changed |
 | normal runs | `log_onset.py` on the 20 fault-free runs: how many print `LOG ONSET` |
 
-`dataset-preparation/fault_catalog.md` holds a pre-registered `expected_winning_modality` per fault. The table is
+`dataset/preparation/fault_catalog.md` holds a pre-registered `expected_winning_modality` per fault. The table is
 compared with it and the differences are reported, not edited away.
 
 This table is also the two tests the INQUEST paper lists as missing: logs against no logs, and

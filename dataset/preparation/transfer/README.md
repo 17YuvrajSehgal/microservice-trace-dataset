@@ -39,7 +39,7 @@ Test either way:  `ssh ${SSH_KEY:+-i $SSH_KEY} yuvraj17@trillium.scinet.utoronto
 ## Step 1 — push each app (on its VM, after `git pull`)
 ```bash
 sudo apt-get install -y pigz                        # parallel gzip (big speedup)
-cd ~/microservice-trace-dataset/dataset-preparation/transfer
+cd ~/microservice-trace-dataset/dataset/preparation/transfer
 
 # Train Ticket (on strata-tt-collector):
 TRILLIUM_USER=yuvraj17 SRC=/mnt/data/traces APP=trainticket PAR=4 SSH_KEY=~/.ssh/trillium bash push_to_trillium.sh

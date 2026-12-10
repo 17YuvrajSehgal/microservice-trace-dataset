@@ -4,7 +4,7 @@
 (crediting "cpu" in a clean run's evidence; failing a correct noisy-neighbor because it named the
 aggressor not a victim). We no longer use it for the final call. Instead each run is judged
 against **(a) its `ground_truth.json`, (b) the injection recipe that actually caused the fault**
-(`dataset-preparation/microservice-lttng-data-collection-scripts/faults/<name>.sh`), and **(c) the agent's committed
+(`dataset/preparation/microservice-lttng-data-collection-scripts/faults/<name>.sh`), and **(c) the agent's committed
 verdict** — read, not pattern-matched.
 
 Integrity first: this is for a research paper. The rubric below is fixed *before* a combo is

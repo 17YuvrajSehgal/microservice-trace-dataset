@@ -12,8 +12,8 @@
 #   nohup ./run_scenario_tt.sh svc_cpu_cap subtle ttc_r01 20 > /tmp/ttc_r01.out 2>&1 &
 set -uo pipefail
 TTD=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)                    # train-ticket-collection-scripts
-STRATA_REPO="${STRATA_REPO:-$(cd "$TTD/../.." && pwd)}"   # the repo root
-SD="$STRATA_REPO/dataset-preparation/microservice-lttng-data-collection-scripts"        # shared collection tooling
+STRATA_REPO="${STRATA_REPO:-$(cd "$TTD/../../.." && pwd)}"   # the repo root
+SD="$STRATA_REPO/dataset/preparation/microservice-lttng-data-collection-scripts"        # shared collection tooling
 
 # TT app profile: consumed by collect_trace.sh (container snapshots + LTTng session name), the
 # fault recipes (CONTAINER_PREFIX -> trainticket_<svc>_1), and the derivers (service_map).

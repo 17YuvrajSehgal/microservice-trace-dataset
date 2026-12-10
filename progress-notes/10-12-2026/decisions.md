@@ -90,3 +90,9 @@
   to Blueprint/ or dataset/: build_ctf_index.py was already byte-identical in Blueprint/eval (index jobs + ctf_tool text
   repointed), cluster-bt21.sh -> Blueprint/eval/, DATASET-v2-INVENTORY.md -> dataset/. The demo's Q2 panel (q2_run_one,
   q2_judge + agentic-rca) now loads them from the archive - it had broken when agentic-rca was archived earlier today.
+- dataset-preparation/ merged into dataset/ as dataset/preparation/ (user: one dataset folder). catalog/ and runs.py
+  stayed put, so tools and cluster jobs that use them are unaffected; scripts re-checked by resolving their computed
+  paths (Train Ticket root is now ../../..). Old top-level plans (msr-research, FINAL-PLAN, future, READING-ORDER) moved
+  to DOCS/ next to the user's moves of meeting-notes/ and thesis/. The user's editor had rewritten links on those moves
+  into lossy relative paths (dropping file names) in 20 files; undone, saved as a patch in the session scratchpad, and
+  the links rewritten with full DOCS/ paths instead. kernel_events.txt and DOCS/presentation stay (user).

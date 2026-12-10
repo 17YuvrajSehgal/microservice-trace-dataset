@@ -143,7 +143,7 @@ A few ideas the group converged on that apply to both Sneh's and your track:
   (anomaly detection, RCA, comprehension) and measure which modality(ies) are most
   useful per task, including whether reduced modality subsets retain accuracy. Possibly
   add a second benchmark dataset beyond Sock Shop later. **This is unchanged from your
-  existing plan in `msr-research.md` and `fault_catalog.md`.**
+  existing plan in `DOCS/msr-research.md` and `fault_catalog.md`.**
 
 ### 4.2 New assignment: Babeltrace-based agent-first architecture
 
@@ -260,7 +260,7 @@ data — that's the differentiator to land in tomorrow's meeting/demo.
 **Ongoing / near-term:**
 - [ ] Categorize existing faults by number of affected services (§4.1) and share the
       table with Naser.
-- [ ] Continue toward the modality-ablation study already planned in `msr-research.md`
+- [ ] Continue toward the modality-ablation study already planned in `DOCS/msr-research.md`
       (unchanged by this meeting — this is separate, parallel work).
 
 **Do NOT do (explicitly deprioritized this meeting):**
