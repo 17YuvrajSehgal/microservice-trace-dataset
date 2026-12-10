@@ -52,3 +52,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0048](0048-2026-12-10-batch-4-in-progress-about-16-of-18-notes.md) 2026-12-10 · note · Batch 4 in progress (about 16 of 18 notes)
 - [0049](0049-2026-12-10-all-remaining-papers-read-batch-4-of-4-done-18-pap.md) 2026-12-10 · note · All remaining papers read: batch 4 of 4 done (18 papers); 150 papers have notes
 - [0050](0050-2026-12-10-user-downloaded-the-10-tier-3-candidates-nothing-m.md) 2026-12-10 · note · User downloaded the 10 Tier-3 candidates; nothing missing any more
+- [0051](0051-2026-12-10-last-10-papers-8-notes-written-so-far.md) 2026-12-10 · note · Last 10 papers: 8 notes written so far
+- [0052](0052-2026-12-10-last-10-papers-read-160-papers-have-notes-nothing-.md) 2026-12-10 · note · Last 10 papers read: 160 papers have notes; nothing left except 8 skipped long PDFs

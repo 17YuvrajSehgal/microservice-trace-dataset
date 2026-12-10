@@ -221,3 +221,18 @@ Each note lists the kernel events and signals the paper implies for its blueprin
 | [he-2017-drain](he-2017-drain.md) | (He et al., 2017) | logs | Original Drain; hand-tuned per dataset. |
 | [xpert-2023](xpert-2023.md) | (2023, preprint) | LLM ops | Learns KQL queries from past incidents; under 5% templates shared across services (app-specificity threat). |
 | [deissenboeck-2011-quamoco](deissenboeck-2011-quamoco.md) | (Deissenboeck et al., 2011) | quality models | No direct link. |
+
+## Last search candidates (added 10-12-2026)
+
+| Notes | Cite | Topic | Why it matters |
+|---|---|---|---|
+| [jiang-2026-distdebug-bench](jiang-2026-distdebug-bench.md) | (Jiang et al., 2026) | evaluation | 3 attempts per bug; 12-30% flaky; statistics to copy (per-case mean, paired bootstrap, best-of-3 minus mean-of-3); label leak via paths; proposes verification tools, which blueprints are. |
+| [jiang-2026-sok-agentic-skills](jiang-2026-sok-agentic-skills.md) | (Jiang et al., 2026) | skills | Taxonomy: blueprints = hybrid skill (procedure + code), selector = LLM routing, verdict = termination; diagnosis is a gap in their map; long skills can hurt (-2.9). |
+| [tamo-2025](tamo-2025.md) | (Zhang et al., 2025) | LLM RCA | Trained models do the RCA (70-88% top-1); LLM only writes the report; threat "why LLM + blueprints": consider a classifier baseline. |
+| [llmrca-2026](llmrca-2026.md) | (2026, TOSEM) | RCA | Host-level faults weakest (HR@1 51.52%); host = psutil every 10 s, no kernel tracing. |
+| [tian-2026-gala](tian-2026-gala.md) | (Tian et al., 2026) | LLM RCA | Graph-augmented agents (GALA+); case counts inconsistent. |
+| [krca-2026](krca-2026.md) | (2026, ASE) | LLM RCA | Agentic RCA at scale; tuned on test cases; cost only in seconds. |
+| [coca-2025](coca-2025.md) | (Li et al., 2025) | LLM RCA | Code knowledge for RCA; needs error logs, Java only. |
+| [tran-2026-cloudir-bench](tran-2026-cloudir-bench.md) | (Tran et al., 2026) | evaluation | Similarity scores about 80 but humans find 26% correct; public incidents risk contamination. |
+| [zhao-2026-diagdbench](zhao-2026-diagdbench.md) | (Zhao et al., 2026) | evaluation | Hardest-case test set; unreadable injection scripts as leakage control; lock contention case close to db_table_lock. |
+| [lin-2026-funpilot](lin-2026-funpilot.md) | (Lin et al., 2026) | LLM perf | Metrics only; \$0.008 per diagnosis; no RCA accuracy. |
