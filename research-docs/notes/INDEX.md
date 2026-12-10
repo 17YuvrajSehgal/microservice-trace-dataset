@@ -198,3 +198,26 @@ Each note lists the kernel events and signals the paper implies for its blueprin
 | [chen-2023-empowering-practical-rca](chen-2023-empowering-practical-rca.md) | (Chen et al., 2023) | LLM RCA | Earlier draft of RCACopilot; cite the EuroSys 2024 version. |
 | [schick-2023-toolformer](schick-2023-toolformer.md) | (Schick et al., 2023) | agents | LLMs learning to call tools; background. |
 | [wang-2023-voyager](wang-2023-voyager.md) | (Wang et al., 2023) | agents | Skill library = analogue of our blueprint library; critic unmeasured, library never re-checked. |
+
+## Remaining papers, batch 4 (added 10-12-2026)
+
+| Notes | Cite | Topic | Why it matters |
+|---|---|---|---|
+| [desnoyers-2012-lockless-buffering](desnoyers-2012-lockless-buffering.md) | (Desnoyers & Dagenais, 2012) | LTTng | Lockless buffers; discard mode counts lost events; 35% overhead and 21.8M lost events when tracing to the same disk as an I/O-heavy load (threat for our disk families). |
+| [os-noise-linux-kernel](os-noise-linux-kernel.md) | (de Oliveira et al., 2023) | OS noise | osnoise definition (µs, task ready to run); its IRQ-affinity case matches blueprint 10; caution on the term "OS noise" for second-scale cgroup limits. |
+| [resource-lifecycle-noise-detection](resource-lifecycle-noise-detection.md) | (Noferesti et al., 2024) | kernel events | Same lab; same kernel events as our disk/CPU-wait/IRQ blueprints; no decision rule or accuracy. |
+| [os-noise-browser-benchmarking](os-noise-browser-benchmarking.md) | (Toufie et al., 2024) | OS noise | Eight mitigations together; no browser tested; no direct noise measurement. |
+| [kaldor-2017-canopy](kaldor-2017-canopy.md) | (Kaldor et al., 2017) | tracing | Cannot see lock/scheduler blocking; diagnosis by intuition; no accuracy. |
+| [li-2022-enjoy-observability](li-2022-enjoy-observability.md) | (Li et al., 2022) | tracing practice | Industrial RCA = visualization + expertise; data fusion hardest; no kernel tracing. |
+| [lascasas-2019-sifter](lascasas-2019-sifter.md) | (Las-Casas et al., 2019) | sampling | Keeps unusual paths, drops slow normal-path traces (our cap/neighbour/IO faults). |
+| [he-2023-steam](he-2023-steam.md) | (He et al., 2023) | sampling | Biased sampling changes distributions: ratio/rate rules break on sampled data. |
+| [zhu-2025-unisage](zhu-2025-unisage.md) | (Zhu et al., 2025) | sampling | Analyse first, keep what diagnosis needs; blueprints could choose what to keep. |
+| [yang-2026-gleaner](yang-2026-gleaner.md) | (Yang et al., 2026) | sampling | Online sampler; headline numbers inconsistent; possible label leak. |
+| [chen-2025-tracezip](chen-2025-tracezip.md) | (Chen et al., 2025) | storage | Span compression; CTF already stores field layout once. |
+| [du-2017-deeplog](du-2017-deeplog.md) | (Du et al., 2017) | log AD | 1-gram baseline within 2 points; baselines tuned on test. |
+| [su-2019-omnianomaly](su-2019-omnianomaly.md) | (Su et al., 2019) | metric AD | Point-adjust and best-F1 threshold inflate scores: avoid in our scorer. |
+| [zhang-2022-deeptralog](zhang-2022-deeptralog.md) | (Zhang et al., 2022) | trace+log AD | Train Ticket; test set 42% anomalous inflates precision. |
+| [yu-2023-dl-vs-classical-log-ad](yu-2023-dl-vs-classical-log-ad.md) | (Yu et al., 2024) | log AD | Classical ML competitive with deep learning. |
+| [he-2017-drain](he-2017-drain.md) | (He et al., 2017) | logs | Original Drain; hand-tuned per dataset. |
+| [xpert-2023](xpert-2023.md) | (2023, preprint) | LLM ops | Learns KQL queries from past incidents; under 5% templates shared across services (app-specificity threat). |
+| [deissenboeck-2011-quamoco](deissenboeck-2011-quamoco.md) | (Deissenboeck et al., 2011) | quality models | No direct link. |

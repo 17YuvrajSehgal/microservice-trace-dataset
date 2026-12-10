@@ -1182,11 +1182,12 @@
     "title": "2025 Tracezip-Efficient-Distributed-Tracing-via-Trace-Compression",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2025_Tracezip-Efficient-Distributed-Tracing-via-Trace-Compression.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/chen-2025-tracezip.md"
   },
   {
     "id": "P-130",
@@ -1205,11 +1206,12 @@
     "title": "2025 UniSage-A-Unified-and-Post-Analysis-Aware-Sampling-for-Microservices",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2025_UniSage-A-Unified-and-Post-Analysis-Aware-Sampling-for-Microservices.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/zhu-2025-unisage.md"
   },
   {
     "id": "P-132",
@@ -1228,11 +1230,12 @@
     "title": "2026 Gleaner-A-Semantically-Rich-and-Efficient-Online-Sampler-for-Microserv",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2026_Gleaner-A-Semantically-Rich-and-Efficient-Online-Sampler-for-Microserv.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/yang-2026-gleaner.md"
   },
   {
     "id": "P-134",
@@ -1275,11 +1278,12 @@
     "title": "2421648.2421659",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2421648.2421659.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/desnoyers-2012-lockless-buffering.md"
   },
   {
     "id": "P-138",
@@ -1298,33 +1302,36 @@
     "title": "3132747.3132749",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3132747.3132749.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/kaldor-2017-canopy.md"
   },
   {
     "id": "P-140",
     "title": "3133956.3134015",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3133956.3134015.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/du-2017-deeplog.md"
   },
   {
     "id": "P-141",
     "title": "3292500.3330672",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3292500.3330672.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/su-2019-omnianomaly.md"
   },
   {
     "id": "P-142",
@@ -1355,11 +1362,12 @@
     "title": "3357223.3362736",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3357223.3362736.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/lascasas-2019-sifter.md"
   },
   {
     "id": "P-145",
@@ -1378,33 +1386,36 @@
     "title": "3510003.3510180",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3510003.3510180.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/zhang-2022-deeptralog.md"
   },
   {
     "id": "P-147",
     "title": "3597503.3623308",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3597503.3623308.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/yu-2023-dl-vs-classical-log-ad.md"
   },
   {
     "id": "P-148",
     "title": "3611643.3613881",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3611643.3613881.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/he-2023-steam.md"
   },
   {
     "id": "P-149",
@@ -1435,11 +1446,12 @@
     "title": "Drain An Online Log Parsing Approach with Fixed Depth Tree",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/Drain_An_Online_Log_Parsing_Approach_with_Fixed_Depth_Tree.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/he-2017-drain.md"
   },
   {
     "id": "P-154",
@@ -1497,55 +1509,60 @@
     "title": "s10664-021-10063-9",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/s10664-021-10063-9.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/li-2022-enjoy-observability.md"
   },
   {
     "id": "P-159",
     "title": "The quamoco tool chain for quality modeling and assessment",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/The_quamoco_tool_chain_for_quality_modeling_and_assessment.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/deissenboeck-2011-quamoco.md"
   },
   {
     "id": "P-160",
     "title": "Operating System Noise in the Linux Kernel",
     "url": "",
     "file": "research-docs/papers/Operating_System_Noise_in_the_Linux_Kernel.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/os-noise-linux-kernel.md"
   },
   {
     "id": "P-161",
     "title": "Os noise mitigations for benchmarking web browser execution environment performance",
     "url": "",
     "file": "research-docs/papers/Os noise mitigations for benchmarking web browser execution environment performance.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/os-noise-browser-benchmarking.md"
   },
   {
     "id": "P-162",
     "title": "Resource Life-Cycle Aware Noise Detection via Kernel Event Monitoring",
     "url": "",
     "file": "research-docs/papers/Resource_Life-Cycle_Aware_Noise_Detection_via_Kernel_Event_Monitoring.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/resource-lifecycle-noise-detection.md"
   },
   {
     "id": "P-163",
@@ -1762,15 +1779,16 @@
     "title": "paper",
     "url": "",
     "file": "research-docs/papers/sources/xpert-2023/paper.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Remaining-papers batch 4; 3 numbers spot-checked (all match)",
     "added": "2026-12-10T00:08-05:00",
     "merged": [
       "P-075",
       "P-273"
     ],
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T14:06-05:00",
+    "note_file": "research-docs/notes/xpert-2023.md"
   },
   {
     "id": "P-223",

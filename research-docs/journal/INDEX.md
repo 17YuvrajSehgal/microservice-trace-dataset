@@ -48,3 +48,6 @@ One line per entry. Read this first, then open only the entries you need.
 - [0044](0044-2026-12-10-batch-3-in-progress-8-of-19-notes.md) 2026-12-10 · note · Batch 3 in progress (8 of 19 notes)
 - [0045](0045-2026-12-10-batch-3-nearly-done-17-of-19-mint-written.md) 2026-12-10 · note · Batch 3 nearly done (17 of 19 + Mint written)
 - [0046](0046-2026-12-10-remaining-papers-batch-3-of-4-done-19-papers.md) 2026-12-10 · note · Remaining papers, batch 3 of 4 done (19 papers)
+- [0047](0047-2026-12-10-batch-4-in-progress-8-of-18-notes.md) 2026-12-10 · note · Batch 4 in progress (8 of 18 notes)
+- [0048](0048-2026-12-10-batch-4-in-progress-about-16-of-18-notes.md) 2026-12-10 · note · Batch 4 in progress (about 16 of 18 notes)
+- [0049](0049-2026-12-10-all-remaining-papers-read-batch-4-of-4-done-18-pap.md) 2026-12-10 · note · All remaining papers read: batch 4 of 4 done (18 papers); 150 papers have notes
