@@ -104,3 +104,6 @@ agentic-runs-phase2
 scratch/
 dist/
 research-docs/papers/*.pdf
+
+# No PDF anywhere under research-docs/ (public repo; papers are copyrighted). Added 10-12-2026 after 7 were committed by mistake.
+research-docs/**/*.pdf
