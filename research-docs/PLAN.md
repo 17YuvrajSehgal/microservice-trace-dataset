@@ -77,13 +77,14 @@ Rules for every task: blueprints, selector and agent stay frozen at their tagged
 - **Done when:** every one of the 15 families is either collected and registered with passing validity checks, or recorded as blocked with the measured reason (as `io_cap` and `inode_full` were).
 - **Files it may change (scope):** `dataset/preparation/*`, `dataset/catalog/*`, `Blueprint/latency/CANDIDATE-PROBLEMS.md`, `Blueprint/eval/t0_1/*`
 
-#### T0.2: Compact, modular blueprint format
+#### T0.2: Organized, compact blueprint format and knowledge graph
 
-- **Goal:** Blueprints that are small and easy to maintain (partner feedback, Q-006), without losing accuracy.
-- **Method:** Define the format in `Blueprint/latency/METHOD.md`: a short core the agent always reads (root cause, signal, decision rule, steps, verdict) and separate parts read on demand (evidence, limits, look-alikes, and a "lessons" part for T0.4). Convert blueprints 1-74 with a script plus a review of each; the tools do not change. Check on a fixed development sample (2 runs per problem, correct-blueprint arm, primary model) that accuracy is not worse than with the current format (paired test, non-inferiority margin 5 points, set before the runs).
+- **Goal:** Blueprints that are organized into fixed compartments, small and easy to maintain (partner feedback, Q-006; supervisor's compartment idea, Q-015), linked in a knowledge graph, without losing accuracy.
+- **Starts after:** the supervisor's answer to Q-015 on the proposal in `research-docs/docs/blueprint-structure.md`.
+- **Method:** Define the format in `Blueprint/latency/METHOD.md`, starting from the six groups of today's `blueprint.yaml` (identity, background, dependencies, procedure, report, limits): a short core the agent always reads (identity, steps, verdict, report) and separate parts read on demand (background, look-alikes, limits, evidence, and a "lessons" part for T0.4). Add a fixed category and sub-category; move the tools into one shared tool library, with each blueprint declaring the tools and trace events it depends on; make look-alikes and handoffs structured links; generate the knowledge graph (blueprint, category, look-alike, handoff, tool, event, evidence runs) from all blueprints by script, and check it in `bp_check.py`. Convert blueprints 0-74 with a script plus a review of each; tool logic does not change (a shared-library tool must print the same verdict lines on the sweep runs as the copy it replaces). Check on a fixed development sample (2 runs per problem, correct-blueprint arm, primary model) that accuracy is not worse than with the current format (paired test, non-inferiority margin 5 points, set before the runs).
 - **Evidence:** format spec; size per blueprint before and after (tokens, lines); paired accuracy table.
 - **Done when:** every blueprint is in the new format and the non-inferiority check passes, or the failing blueprints are listed and fixed.
-- **Files it may change (scope):** `Blueprint/latency/METHOD.md`, `Blueprint/latency/*/BLUEPRINT.md`, `Blueprint/latency/*/blueprint.yaml`, `Blueprint/eval/t0_2/*`
+- **Files it may change (scope):** `Blueprint/latency/METHOD.md`, `Blueprint/latency/*/BLUEPRINT.md`, `Blueprint/latency/*/blueprint.yaml`, `Blueprint/latency/*/tools/*`, `Blueprint/tools/*`, `Blueprint/kg/*`, `Blueprint/agent/bp_*.py`, `Blueprint/eval/t0_2/*`
 
 #### T0.3: Blueprint authoring agent
 

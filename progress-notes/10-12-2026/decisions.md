@@ -151,3 +151,6 @@
   the first part of the held-out runs, test on the rest; gate vs no gate). Ground truth stands in for engineer review.
 - **Competitors (Q-011).** T4.2 adapts 2-4 closest published methods (e.g. TAMO-style classifier, SOP agent).
 - **Ciena may be named (Q-009, Q-012).** Never card names, ticket ids, internal names or trace data in git or paper.
+- **Blueprint compartments (supervisor idea, Q-015).** Today's yaml already has six fixed groups in all 75
+  blueprints; missing are fixed categories, a shared tool library (585 copies of 92 tools), structured links and
+  a knowledge graph. Explainer for her: research-docs/docs/blueprint-structure.md. T0.2 waits for her answer.

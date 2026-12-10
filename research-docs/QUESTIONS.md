@@ -18,6 +18,12 @@ None.
   _What was found:_ inject_defects.py lines 335-339: 'while (Date.now() < _t) {}' for 40 ms; DrAsync (ICSE'22) defines await-in-loop as the loop idling while I/O happens one call at a time.
   _Where it comes from:_ [dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py](../dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py); [research-docs/notes/drasync-2022.md](notes/drasync-2022.md); [Blueprint/latency/17_event_loop_block/RESULTS.md](../Blueprint/latency/17_event_loop_block/RESULTS.md)
   _Deferred. Default for now:_ Keep the runs; in the paper describe code_serial_awaits as a blocking variant of event_loop_block and do not claim it as a serialized-await problem. Log it in CAMPAIGN-ISSUES.md.
+- **Q-015** (needs: supervisor; asked 2026-12-10 by claude)
+  Which blueprint compartments does the supervisor want (definition, dependencies, knowledge graph), before the format is locked in T0.2?
+  _Why it matters:_ The supervisor suggested compartments (dependencies, definition, KG) but has not seen the current structure. T0.2 locks the format for all 74+ blueprints, so her input must come first.
+  _What was found:_ All 75 blueprint.yaml files share 10 sections (six groups). problem_class is free text (64 values for 75); tools copied per folder (585 files, 92 unique); links between blueprints only in lookalikes text plus handoffs in 13 blueprints.
+  _Where it comes from:_ [research-docs/docs/blueprint-structure.md](docs/blueprint-structure.md); [Blueprint/latency/METHOD.md](../Blueprint/latency/METHOD.md)
+  _Deferred. Default for now:_ Proposal in research-docs/docs/blueprint-structure.md: keep the six groups, add a fixed category, one shared tool library with declared event dependencies, structured look-alike/handoff links, and a knowledge graph built from all blueprints. T0.2 does not start until she answers.
 
 ## Answered or skipped (newest first)
 

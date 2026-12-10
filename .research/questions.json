@@ -393,5 +393,28 @@
     ],
     "recommend": "A or B. B keeps this paper focused and uses T0.2 as a natural experiment; A gives a stronger story but a much bigger paper.",
     "after": ""
+  },
+  {
+    "id": "Q-015",
+    "text": "Which blueprint compartments does the supervisor want (definition, dependencies, knowledge graph), before the format is locked in T0.2?",
+    "blocking": false,
+    "needs": "supervisor",
+    "context": "The supervisor suggested compartments (dependencies, definition, KG) but has not seen the current structure. T0.2 locks the format for all 74+ blueprints, so her input must come first.",
+    "status": "open",
+    "asked_at": "2026-12-10T16:27-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Proposal in research-docs/docs/blueprint-structure.md: keep the six groups, add a fixed category, one shared tool library with declared event dependencies, structured look-alike/handoff links, and a knowledge graph built from all blueprints. T0.2 does not start until she answers.",
+    "found": "All 75 blueprint.yaml files share 10 sections (six groups). problem_class is free text (64 values for 75); tools copied per folder (585 files, 92 unique); links between blueprints only in lookalikes text plus handoffs in 13 blueprints.",
+    "sources": [
+      "research-docs/docs/blueprint-structure.md",
+      "Blueprint/latency/METHOD.md"
+    ],
+    "options": [],
+    "recommend": "",
+    "after": ""
   }
 ]

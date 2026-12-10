@@ -20,12 +20,16 @@
       ]
     },
     "T0.2": {
-      "title": "Compact, modular blueprint format",
+      "title": "Organized, compact blueprint format and knowledge graph",
       "status": "todo",
       "scope": [
         "Blueprint/latency/METHOD.md",
         "Blueprint/latency/*/BLUEPRINT.md",
         "Blueprint/latency/*/blueprint.yaml",
+        "Blueprint/latency/*/tools/*",
+        "Blueprint/tools/*",
+        "Blueprint/kg/*",
+        "Blueprint/agent/bp_*.py",
         "Blueprint/eval/t0_2/*"
       ]
     },

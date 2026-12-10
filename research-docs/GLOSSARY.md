@@ -39,4 +39,8 @@ Each technical term used in this project, explained in plain words. Keep entries
 | Non-inferiority test | A test that a new version is "not worse than" the old one by more than a margin fixed in advance (here 5 points), rather than a test that it is better. |
 | Non-regression gate | A check that a blueprint change is kept only if every run that passed before still passes and no new false alarm appears. |
 | Self-evolving blueprint | A blueprint that gets a new "lesson" after a failed diagnosis, kept only if it passes the non-regression gate. |
+| Handoff | A link in a blueprint step that says "this is not my fault, it is blueprint N's" when a tool's verdict points to another cause. |
+| Knowledge graph (blueprints) | A machine-readable map that links each blueprint to its category, look-alikes, handoffs, tools, trace events and evidence runs; planned in T0.2. |
+| Look-alike | Another fault that leaves a similar trace; each blueprint names its look-alikes and the check that tells them apart. |
+| Shared tool library | One copy of each measurement tool used by all blueprints, instead of a copy per blueprint folder (today 585 files, 92 unique tools). |
 | Wrong-blueprint test | Our check that the agent says "not this" when given the blueprint for a different problem; without it, an agent that always confirms would look perfect. |
