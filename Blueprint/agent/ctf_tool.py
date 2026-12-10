@@ -124,7 +124,7 @@ _TICK_RE = re.compile(r"_tick_(\d{8})T(\d{6})Z\.txt$")
 
 
 # ---------------------------------------------------------------------------
-# The count index. See blueprints/lib/build_ctf_index.py for how it is built and why.
+# The count index. See Blueprint/eval/build_ctf_index.py for how it is built and why.
 #
 # babeltrace2 does not seek: --begin/--end decode from the start of the trace and discard the
 # rest, so a query's cost tracks how DEEP the range sits, not how much comes back. Measured
@@ -635,7 +635,7 @@ def ctf_procdiff(run_dir: str, begin_a: str, end_a: str, begin_b: str, end_b: st
     idx = _index_for(run_dir)
     if idx is None:
         return {"error": "no count index for this run, so a process diff would be a guess. "
-                         "Build one with blueprints/lib/build_ctf_index.py."}
+                         "Build one with Blueprint/eval/build_ctf_index.py."}
 
     a0, a1 = _secs_safe(begin_a), _secs_safe(end_a)
     b0, b1 = _secs_safe(begin_b), _secs_safe(end_b)
@@ -733,7 +733,7 @@ def ctf_proclife(run_dir: str, min_events: int = 1000, event: str = ".",
     idx = _index_for(run_dir)
     if idx is None:
         return {"error": "no count index for this run. Build one with "
-                         "blueprints/lib/build_ctf_index.py."}
+                         "Blueprint/eval/build_ctf_index.py."}
 
     # Keyed by (procname, pid_ns). A container that starts part-way through is the signal;
     # merged on procname alone, a new `java` container hides inside the `java` that was always

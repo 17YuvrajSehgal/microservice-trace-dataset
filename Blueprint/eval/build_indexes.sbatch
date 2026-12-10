@@ -26,6 +26,6 @@ echo "node=$(hostname) jobs=$JOBS runs=$(wc -l < "$MANIFEST") out=$OUT"
 
 # one python per run; xargs feeds the manifest, -P fans out
 xargs -P "$JOBS" -a "$MANIFEST" -I{} \
-  python3 "$REPO/blueprints/lib/build_ctf_index.py" {} --out-root "$OUT" --with-lines
+  python3 "$REPO/Blueprint/eval/build_ctf_index.py" {} --out-root "$OUT" --with-lines
 
 echo "built=$(ls "$OUT"/*.tsv.gz 2>/dev/null | wc -l) tsv.gz total in $OUT"

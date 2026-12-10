@@ -4,7 +4,7 @@ This folder is where current work happens. It is built to stand alone: nothing
 inside it depends on files outside it, so it can be lifted into its own repo
 when the work is ready for the paper.
 
-**The older `blueprints/` folder at the repo root is the previous generation.**
+**The older `archive/old-tracks/blueprints/` folder at the repo root is the previous generation.**
 It stays as reference (its results and skills are history we cite), but new
 blueprints, new tools, and agent work all happen here.
 

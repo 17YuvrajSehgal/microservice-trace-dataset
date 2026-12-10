@@ -116,7 +116,7 @@ restricts it to the two index files. Every result reports `limits_enforced`, and
 ## Terminal version
 
 ```
-python blueprints/lib/demo_agent.py --step
+python archive/old-tracks/blueprints/lib/demo_agent.py --step
 ```
 Replay only, no network. A fallback if the browser or the API is unavailable.
 

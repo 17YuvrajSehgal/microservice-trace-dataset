@@ -86,3 +86,7 @@
   missing; the 4 that differ are newer there or only link wording. Blueprint/agent/test_paging.py's real-trace case
   read nier-2027/ctf-index AND the deleted local data-sample run: it already skips when either is absent - 6/6 pass,
   so no frozen file changed. Removals committed (git history keeps both).
+- blueprints/ (the phase-1 blueprint track) archived to archive/old-tracks/blueprints (user). What was still used moved
+  to Blueprint/ or dataset/: build_ctf_index.py was already byte-identical in Blueprint/eval (index jobs + ctf_tool text
+  repointed), cluster-bt21.sh -> Blueprint/eval/, DATASET-v2-INVENTORY.md -> dataset/. The demo's Q2 panel (q2_run_one,
+  q2_judge + agentic-rca) now loads them from the archive - it had broken when agentic-rca was archived earlier today.

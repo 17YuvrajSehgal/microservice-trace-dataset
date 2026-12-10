@@ -564,16 +564,16 @@ def analysis_steps():
 def _score_diagnosis(dx):
     """Score a diagnosis with the study's own scorer, not a demo-only copy.
 
-    Imported lazily and from blueprints/lib so the numbers on screen are produced by exactly
+    Imported lazily and from archive/old-tracks/blueprints/lib so the numbers on screen are produced by exactly
     the code that produced the published results. Returns {} if the scorer cannot be loaded,
     rather than inventing something.
     """
     try:
         import importlib.util
-        sys.path.insert(0, os.path.join(ROOT, "blueprints", "lib"))
-        sys.path.insert(0, os.path.join(ROOT, "agentic-rca"))
+        sys.path.insert(0, os.path.join(ROOT, "archive", "old-tracks", "blueprints", "lib"))
+        sys.path.insert(0, os.path.join(ROOT, "archive", "old-tracks", "agentic-rca"))
         spec = importlib.util.spec_from_file_location(
-            "q2one", os.path.join(ROOT, "blueprints", "lib", "q2_run_one.py"))
+            "q2one", os.path.join(ROOT, "archive", "old-tracks", "blueprints", "lib", "q2_run_one.py"))
         one = importlib.util.module_from_spec(spec)
         try:
             spec.loader.exec_module(one)

@@ -140,3 +140,6 @@ is expected and is reported, not explained away. Test numbers are never mixed in
 - **10-12-2026, after the v1.2 tag: dataset-preparation/.** The collection tooling, the app submodules, `v4/`
   and `transfer/` moved under `dataset-preparation/`. In `dataset/catalog/runs.csv` only the `recipe_path` column changed
   (the new prefix, 1059 rows; every path checked to exist). No run, verdict, tool, bar or blueprint text changed.
+- **10-12-2026, after the v1.2 tag: the old `blueprints/` track archived.** Its `lib/build_ctf_index.py` is byte-identical
+  to `Blueprint/eval/build_ctf_index.py`; `eval/build_indexes.sbatch` and two `transfer/` jobs now call that one, and
+  `agent/ctf_tool.py` names that path in a comment and two error messages (text only). No tool, bar or blueprint changed.

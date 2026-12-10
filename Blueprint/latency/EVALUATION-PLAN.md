@@ -33,7 +33,7 @@ So today we can say "it can work". We cannot give a rate.
 ## 3. Data
 
 Sock Shop 170 runs, Train Ticket 134 runs, 304 in total, 20 of them normal (fault-free).
-Counts per family are in `blueprints/docs/DATASET-v2-INVENTORY.md`.
+Counts per family are in `dataset/DATASET-v2-INVENTORY.md`.
 
 Left out of every count, and listed as such in the results:
 

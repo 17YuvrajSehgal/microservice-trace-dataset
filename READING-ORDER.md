@@ -14,8 +14,8 @@ Read these in order. They are enough to understand what this project is and what
 | # | doc | what it is |
 |---|---|---|
 | 1 | `CLAUDE.md` | The map. Current state, hard-won technical facts, where everything lives. Short |
-| 2 | `blueprints/README.md` | What a blueprint **is** — one solved investigation written down so a person or an agent can re-execute it. The core idea of the current work |
-| 3 | `blueprints/docs/DATASET-v2-INVENTORY.md` | What the dataset actually contains: 303 runs, sizes, per-family counts, and the caveats that affect analysis |
+| 2 | `archive/old-tracks/blueprints/README.md` | What a blueprint **is** — one solved investigation written down so a person or an agent can re-execute it. The core idea of the current work |
+| 3 | `dataset/DATASET-v2-INVENTORY.md` | What the dataset actually contains: 303 runs, sizes, per-family counts, and the caveats that affect analysis |
 | 4 | `archive/old-notes/research-agentic-rca.md` | The current research framing — agentic RCA under telemetry degradation |
 | 5 | `dataset-preparation/CAMPAIGN-ISSUES.md` | Live list of what is wrong with the data and whether it needs re-collecting or only re-scoring. **Read before trusting any run** |
 
@@ -45,10 +45,10 @@ Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged a
 | `archive/old-notes/understanding-dataset.md` | Guide for someone opening the data for the first time, walked through one fault family |
 | `archive/old-notes/DATASET_GUIDE.md` | Longer from-scratch guide: what was collected, how, why, what it looks like, how many runs |
 | `dataset-preparation/fault_catalog.md` | **Pre-registered** predictions — which modality should see which fault. Cannot be edited in place; changes go through its §7 amendment log |
-| `blueprints/docs/AUDIT-v2-full.md` | Every run checked. 59 of 303 not okay, split into "the injection did not take" and "the baseline is contaminated" |
-| `blueprints/docs/RECOLLECT-list.md` | What needs re-collecting — and, just as useful, the runs that look broken but are not |
-| `blueprints/docs/FAULT-CATEGORIES-V2.md` | How the fault set went from 5 issue types to about 10 |
-| `blueprints/docs/CODE-BUGS-V2.md` | Injecting real code defects, not just infrastructure faults |
+| `archive/old-tracks/blueprints/docs/AUDIT-v2-full.md` | Every run checked. 59 of 303 not okay, split into "the injection did not take" and "the baseline is contaminated" |
+| `archive/old-tracks/blueprints/docs/RECOLLECT-list.md` | What needs re-collecting — and, just as useful, the runs that look broken but are not |
+| `archive/old-tracks/blueprints/docs/FAULT-CATEGORIES-V2.md` | How the fault set went from 5 issue types to about 10 |
+| `archive/old-tracks/blueprints/docs/CODE-BUGS-V2.md` | Injecting real code defects, not just infrastructure faults |
 
 ---
 
@@ -56,12 +56,12 @@ Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged a
 
 | doc | what it is |
 |---|---|
-| `blueprints/docs/blueprint-report.md` | Plain-English account of every design decision. The one to read before presenting the work |
-| `blueprints/docs/FINDINGS-phase1.md` | The big one, 64 KB. Running log of what the kernel-trace specificity work actually shows. Newest first |
-| `blueprints/docs/BLUEPRINT-BACKLOG.md` | Which anomalies to write next, ordered by measurement rather than by counting coverage |
-| `blueprints/docs/LATENCY-CAUSES.md` | Why a request gets slow, and which of those causes kernel traces can actually see |
-| `blueprints/docs/COVERAGE-which-blueprints-are-missing.md` | Where we hold data but have no blueprint for it |
-| `blueprints/docs/RESEARCH-PLAN-phase1-kernel.md` | The protocol `blueprints/docs/FINDINGS-phase1.md` is logging against |
+| `archive/old-tracks/blueprints/docs/blueprint-report.md` | Plain-English account of every design decision. The one to read before presenting the work |
+| `archive/old-tracks/blueprints/docs/FINDINGS-phase1.md` | The big one, 64 KB. Running log of what the kernel-trace specificity work actually shows. Newest first |
+| `archive/old-tracks/blueprints/docs/BLUEPRINT-BACKLOG.md` | Which anomalies to write next, ordered by measurement rather than by counting coverage |
+| `archive/old-tracks/blueprints/docs/LATENCY-CAUSES.md` | Why a request gets slow, and which of those causes kernel traces can actually see |
+| `archive/old-tracks/blueprints/docs/COVERAGE-which-blueprints-are-missing.md` | Where we hold data but have no blueprint for it |
+| `archive/old-tracks/blueprints/docs/RESEARCH-PLAN-phase1-kernel.md` | The protocol `archive/old-tracks/blueprints/docs/FINDINGS-phase1.md` is logging against |
 
 ---
 
@@ -69,12 +69,12 @@ Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged a
 
 | doc | what it is |
 |---|---|
-| `blueprints/docs/RESULTS-withwithout.md` | With vs without a blueprint — 57 incidents, both apps, same model, same evidence |
-| `blueprints/docs/RESULTS-comparison.md` | Blueprint vs the alternatives — 12 incidents, same data, same scorer |
-| `blueprints/docs/RESULTSv2.md` | All 5 blueprints, 81 test runs, two apps, kernel traces only |
-| `blueprints/docs/RESULTS-antipattern-ceiling.md` | Telling an anti-pattern apart from an actual problem |
-| `blueprints/docs/RESULTS-verification-filter.md` | What filtering on `verification_status` does to recall and false fires |
-| `blueprints/docs/RESULTS-blueprint-cards.md` | The per-blueprint evidence cards and how to read them |
+| `archive/old-tracks/blueprints/docs/RESULTS-withwithout.md` | With vs without a blueprint — 57 incidents, both apps, same model, same evidence |
+| `archive/old-tracks/blueprints/docs/RESULTS-comparison.md` | Blueprint vs the alternatives — 12 incidents, same data, same scorer |
+| `archive/old-tracks/blueprints/docs/RESULTSv2.md` | All 5 blueprints, 81 test runs, two apps, kernel traces only |
+| `archive/old-tracks/blueprints/docs/RESULTS-antipattern-ceiling.md` | Telling an anti-pattern apart from an actual problem |
+| `archive/old-tracks/blueprints/docs/RESULTS-verification-filter.md` | What filtering on `verification_status` does to recall and false fires |
+| `archive/old-tracks/blueprints/docs/RESULTS-blueprint-cards.md` | The per-blueprint evidence cards and how to read them |
 
 ---
 
@@ -85,7 +85,7 @@ Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged a
 | `thesis/PROPOSAL.md` | M.Sc. thesis proposal — agentic software observability |
 | `thesis/ABSTRACT.md` | The short version |
 | `archive/old-tracks/paper/fse-draft.md` | FSE 2027 draft: how much observability does an LLM agent need? |
-| `blueprints/docs/COLLECTION-V2-SPEC.md` | The one-shot collection spec. Its rule: *we do not get a second run* |
+| `archive/old-tracks/blueprints/docs/COLLECTION-V2-SPEC.md` | The one-shot collection spec. Its rule: *we do not get a second run* |
 | `archive/old-notes/non-llm-baseline.md` | The non-LLM baseline we compare against (RCAEval + multi-source BARO) |
 
 ---

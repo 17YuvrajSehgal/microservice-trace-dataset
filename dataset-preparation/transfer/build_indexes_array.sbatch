@@ -30,7 +30,7 @@ echo "todo: $TODO  ($(wc -l < "$TODO") runs)   parallel: $PAR"
 "$S/tools/bt21.sh" --version | head -1
 
 grep -v '^[[:space:]]*$' "$TODO" | xargs -P "$PAR" -I{} \
-  "$HOME/q2venv/bin/python" -u "$S/repo/blueprints/lib/build_ctf_index.py" {}
+  "$HOME/q2venv/bin/python" -u "$S/repo/Blueprint/eval/build_ctf_index.py" {}
 rc=$?
 
 echo "end $(date -u +%H:%M:%S)  rc=$rc"

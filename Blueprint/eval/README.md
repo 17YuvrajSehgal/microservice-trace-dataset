@@ -3,7 +3,7 @@
 Measures **how often the agent detects a fault when handed the correct blueprint**. Everything
 runs from the `Blueprint/` tree: the agent is `Blueprint/agent`, the blueprints are
 `Blueprint/latency/*/BLUEPRINT.md`, the scorer is here. No dependency on the old `agentic-rca`
-harness or `blueprints/lib`.
+harness or `archive/old-tracks/blueprints/lib`.
 
 ## Files
 
@@ -44,6 +44,6 @@ python eval_matrix.py --problem svc_mem_cap --runs-root ... --index-root ... --d
 ## Launch prerequisites
 
 Each run needs its index (`<run_id>.tsv.gz`) under `--index-root`, with the run_id matching the
-ground-truth directory. Build indexes with `blueprints/lib/build_ctf_index.py`
+ground-truth directory. Build indexes with `archive/old-tracks/blueprints/lib/build_ctf_index.py`
 (`Blueprint/agent` has a copy of the reader). Microservice traces live on Trillium; agentic
 kernel traces are on Zenodo (see `os-noise-for-agentic-ai/DATA.md`).

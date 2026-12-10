@@ -100,7 +100,7 @@ them; any future move must too.
 **2. `tools/bt21.sh` lives only on the cluster, not in git.** So when paths changed, its
 contents did not follow, and it silently fell back to the system **babeltrace 2.0.4** —
 which cannot read our CTF 2 traces at all. The copy in git is
-`blueprints/lib/cluster-bt21.sh`; copy it over the live one after any move, then check:
+`Blueprint/eval/cluster-bt21.sh`; copy it over the live one after any move, then check:
 
 ```bash
 /scratch/yuvraj17/stratatrace/tools/bt21.sh --version   # must say 2.1.2 "Brossard"

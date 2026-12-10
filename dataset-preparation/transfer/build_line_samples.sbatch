@@ -36,7 +36,7 @@ echo "todo: $(wc -l < "$TODO") runs   parallel: $PAR   staging: $STAGE"
 # --with-lines writes BOTH the count table and the line sample. The count tables here are
 # throwaway duplicates of the live ones; only the .lines.gz files get installed.
 grep -v '^[[:space:]]*$' "$TODO" | xargs -P "$PAR" -I{} \
-  "$HOME/q2venv/bin/python" -u "$S/repo/blueprints/lib/build_ctf_index.py" \
+  "$HOME/q2venv/bin/python" -u "$S/repo/Blueprint/eval/build_ctf_index.py" \
   --out-root "$STAGE" --with-lines --force {}
 rc=$?
 

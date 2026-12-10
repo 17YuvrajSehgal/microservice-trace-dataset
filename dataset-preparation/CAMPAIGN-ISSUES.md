@@ -416,7 +416,7 @@ falls below the bar so it does not currently fire on it. `io_newcomer` is stored
 value in the pack, so the rule can only veto — it cannot fall back to the next non-instrument
 process. Recomputing that would need a pack rebuild.
 
-Full write-up: `blueprints/docs/RESULTS-antipattern-ceiling.md`.
+Full write-up: `archive/old-tracks/blueprints/docs/RESULTS-antipattern-ceiling.md`.
 
 ---
 
@@ -503,7 +503,7 @@ Whether the patched services still build and serve traffic is unverified.
 3. One `code_n_plus_one` run end to end, then check baseline retransmission is back to 0.00%.
    That single number is the whole point of this fix.
 
-Full analysis: `blueprints/docs/COVERAGE-which-blueprints-are-missing.md`.
+Full analysis: `archive/old-tracks/blueprints/docs/COVERAGE-which-blueprints-are-missing.md`.
 
 ---
 
@@ -565,7 +565,7 @@ have already happened:
 - The `tt_svc_cpu_cap` and `tt_slow_db` families are entirely `unconfirmed`/`borderline`, and
   were used as positives throughout.
 
-**FIXED 2026-09-13.** `blueprints/lib/verification.py` holds the index and the policy;
+**FIXED 2026-09-13.** `archive/old-tracks/blueprints/lib/verification.py` holds the index and the policy;
 `results/verification_index.json` carries the status of all 303 runs. Wired into
 `build_ruler.py`, `sweep_uncovered.py` and the new `score_with_verification.py`. Every script
 that filters PRINTS what it filtered - a filter nobody can see is how this happened.
@@ -594,7 +594,7 @@ One correction to the note above: `dns_delay` r4 is `no_metric_signature`, which
 the injection failed - it means no metric target can see this fault. The kernel shows it in 4
 of the 5 runs. r4 is a genuine failed injection, but the status alone cannot say so.
 
-Full write-up: `blueprints/docs/RESULTS-verification-filter.md`.
+Full write-up: `archive/old-tracks/blueprints/docs/RESULTS-verification-filter.md`.
 
 ---
 
@@ -753,7 +753,7 @@ shape as the `arm`-before-tracing fix.
 ### Re-scoring with no Prometheus
 
 The collection VM is deleted, so `verify_injection.py` has nothing to query.
-`blueprints/lib/rescore_from_sidecar.py` computes the same quantity offline from each run's
+`archive/old-tracks/blueprints/lib/rescore_from_sidecar.py` computes the same quantity offline from each run's
 archived `<run>_metrics/*.json.gz`. Results are in
 `results/rescore/{fd_exhaustion,lock_contention,dns_delay}_rescore.json` on Trillium.
 

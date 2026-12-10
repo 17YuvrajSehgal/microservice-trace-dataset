@@ -98,7 +98,7 @@ applies to chat replies AND to any document/report written for the user.
 | Path | What |
 |---|---|
 | `READING-ORDER.md` | **Which docs to read and in what order** — ~120 markdown files exist and not all are current. Names the duplicates, the superseded ones, and what to skip |
-| `blueprints/docs/DATASET-v2-INVENTORY.md` | **What v2 actually contains** — 303 runs, sizes, per-family counts, where it lives on Trillium, and the caveats that affect analysis. Start here |
+| `dataset/DATASET-v2-INVENTORY.md` | **What v2 actually contains** — 303 runs, sizes, per-family counts, where it lives on Trillium, and the caveats that affect analysis. Start here |
 | `dataset-preparation/CAMPAIGN-ISSUES.md` | **v2 campaign problems, live** — what needs re-collecting vs re-scoring. Read before trusting any run |
 | `msr-research.md` | The research plan (phases in §10) |
 | `dataset-preparation/fault_catalog.md` | Pre-registered predictions, scoring rules, H1–H4 |
@@ -130,7 +130,7 @@ in the scratch root. Full map, plus which sibling dirs belong to other projects,
 `CLUSTER-LAYOUT.md`.
 
 Two things that bite: `data/packs/allpacks` is 86 **symlinks** into the other pack dirs, and
-`tools/bt21.sh` exists only on the cluster (git copy: `blueprints/lib/cluster-bt21.sh`) — if
+`tools/bt21.sh` exists only on the cluster (git copy: `Blueprint/eval/cluster-bt21.sh`) — if
 its paths go stale it silently falls back to babeltrace 2.0.4, which cannot read our traces.
 Check `tools/bt21.sh --version` says 2.1.2.
 
@@ -179,7 +179,7 @@ disk and a 1 TB pd-standard archive disk, are gone. Nothing of this project rema
 `teleeporter`; GCP cost is zero. No snapshots or images were kept.
 
 **So Trillium is the only copy of v2.** Before deleting, everything unique was swept off - see
-`blueprints/docs/DATASET-v2-INVENTORY.md` under "Campaign logs". Everything else already existed
+`dataset/DATASET-v2-INVENTORY.md` under "Campaign logs". Everything else already existed
 on Trillium (the 303 verified bundles), in git (all scripts), or locally (the Prometheus TSDBs).
 
 Re-collecting needs a fresh VM: `git clone --recursive`, then
