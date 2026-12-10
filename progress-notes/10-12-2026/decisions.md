@@ -68,3 +68,5 @@
   results-download (its write-ups are in git, blueprints/docs/). stratatrace-v1 (13 GB, partial local v1 copy) NOT yet:
   v1 is not in dataset/runs, so it waits for a look at Trillium (needs the user's Duo login). Its unique small docs
   (README, manifest, checksums, provenance) are saved in archive/stratatrace-v1-release/.
+- Update: the user deleted stratatrace-v1 (local partial v1 copy), research_notes/ and reports/ themselves. The v1 release
+  docs that were not in git survive in archive/stratatrace-v1-release/. Left: the untracked kernel_events.txt.
