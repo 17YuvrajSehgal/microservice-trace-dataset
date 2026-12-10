@@ -52,7 +52,7 @@ The dataset ships inside this repository under two sibling directories:
 │   ├── anomaly_disk/   run01 ... run05
 │   ├── anomaly_mem/    run01 ... run05
 │   └── anomaly_net/    run01 ... run05
-└── pdf_proofs_of_injection/       # Grafana dashboard exports per run (see "Grafana proof PDFs" below)
+└── archive/old-tracks/pdf_proofs_of_injection/       # Grafana dashboard exports per run (see "Grafana proof PDFs" below)
 ```
 
 ### Per-run layout
@@ -208,7 +208,7 @@ ground truth for when the surviving run was actually collected.
 
 ---
 
-## Grafana proof PDFs (`pdf_proofs_of_injection/`)
+## Grafana proof PDFs (`archive/old-tracks/pdf_proofs_of_injection/`)
 
 Alongside the raw traces, the dataset includes Grafana dashboard exports
 captured *while each run was executing*. They are intended as independent,
@@ -294,7 +294,7 @@ Per run, the collection script (`collect_trace.sh`) does the following:
    kernel events (`-k --all '*'`) on it, and adds `pid`/`tid`/`procname` kernel
    contexts. (Earlier runs in the published 148 GB release used the LTTng default
    buffers and could drop events under heavy load; see
-   `DOCS/final/collection_changes_notebook.md`.)
+   `archive/old-tracks/DOCS/final/collection_changes_notebook.md`.)
 3. Starts both sessions and writes the `*_start` snapshots.
 4. Starts the OpenTelemetry-to-LTTng relay
    (`agents/otel-to-lttng.py`) which subscribes to `docker logs -f` on the
@@ -444,18 +444,18 @@ The full collection toolchain ships in this repository:
 - `microservice-lttng-data-collection-scripts/sample_normal.sh`,
   `sample_disk_stress.sh`, `sample_mem_stress.sh` — short-duration (30 s)
   wrappers that collect a small, fully lossless subset for pipeline testing and
-  demos. See `DOCS/final/sample.md`.
-- `DOCS/final/reproduce_sock_shop_env.md` — host setup, Docker Compose reset,
+  demos. See `archive/old-tracks/DOCS/final/sample.md`.
+- `archive/old-tracks/DOCS/final/reproduce_sock_shop_env.md` — host setup, Docker Compose reset,
   and verification steps for the Sock Shop deployment used here.
-- `DOCS/final/micro-service-setup.md` — end-to-end setup notes (VM,
+- `archive/old-tracks/DOCS/final/micro-service-setup.md` — end-to-end setup notes (VM,
   Docker Compose, LTTng, Prometheus).
-- `DOCS/final/collection_changes_notebook.md` — engineering notebook for the
+- `archive/old-tracks/DOCS/final/collection_changes_notebook.md` — engineering notebook for the
   ring-buffer (lossless) fix and the sample scripts.
 
 A typical reproduction step looks like:
 
 ```bash
-# (1) Bring up Sock Shop with monitoring (see DOCS/final/reproduce_sock_shop_env.md)
+# (1) Bring up Sock Shop with monitoring (see archive/old-tracks/DOCS/final/reproduce_sock_shop_env.md)
 
 # (2) On the same VM, run a normal scenario:
 ./microservice-lttng-data-collection-scripts/0_normal_stress.sh run01 100

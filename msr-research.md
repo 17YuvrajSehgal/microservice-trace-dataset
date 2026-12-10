@@ -19,7 +19,7 @@ notes 27-07-2026 §12.)
 
 This plan supersedes the scope of `research-idea1.md` (the "OmniMicro" 3-app /
 Kubernetes / 60 TB benchmark). Following the mentor's guidance
-(`research-idea-mahsa.txt`): **start from the systems and pipeline we already
+(`archive/old-notes/research-idea-mahsa.txt`): **start from the systems and pipeline we already
 have**, add the missing modalities, and make the *study* the intellectual core.
 The benchmark-scale ambitions (multi-app, multi-host) move to future work.
 Several pieces of idea1 are explicitly carried over (§7 verification harness,
@@ -35,7 +35,7 @@ single-VM collection rig around Weaveworks Sock Shop (Docker Compose, GCP VM,
 
 | Asset | Where | State |
 |---|---|---|
-| **Lossless full-kernel LTTng capture** (all tracepoints + syscalls, pid/tid/procname contexts, 8 MB × 32 sub-buffers/CPU, CTF) | `microservice-lttng-data-collection-scripts/collect_trace.sh` | Working; validated 0 dropped events under disk stress (`DOCS/final/collection_changes_notebook.md`) |
+| **Lossless full-kernel LTTng capture** (all tracepoints + syscalls, pid/tid/procname contexts, 8 MB × 32 sub-buffers/CPU, CTF) | `microservice-lttng-data-collection-scripts/collect_trace.sh` | Working; validated 0 dropped events under disk stress (`archive/old-tracks/DOCS/final/collection_changes_notebook.md`) |
 | **OTel span capture** via Java agent → `LoggingSpanExporter` → docker-logs relay → LTTng UST | `docker-compose.otel.yml`, `agents/otel-to-lttng.py` | Working but weak: export-time events only, 4 Java services only |
 | **Prometheus KPI export** (~33 series: per-service QPS/p50/p95/errors + VM CPU/mem/disk/net) | `download_metrics.sh` | Working (query_range, 10 s step) |
 | **Container/process metadata snapshots** every 10 s (docker inspect/top, ps -eLo, cgroup/ns) — the kernel-pid↔service join key | `collect_trace.sh:snapshot_metadata` | Working |
@@ -317,7 +317,7 @@ Adopt idea1 §4.6–4.7 nearly verbatim — it was the strongest part of that pl
   moved its declared target metrics (baseline/injection/recovery windows,
   σ-deltas, thresholds), verdict `confirmed | borderline | unconfirmed`,
   auto-generated impact PNG. Unconfirmed runs are released but excluded from
-  canonical splits. This automates what `pdf_proofs_of_injection/` did by hand.
+  canonical splits. This automates what `archive/old-tracks/pdf_proofs_of_injection/` did by hand.
 - Canonical train/val/test splits shipped in the metadata (following the
   five-run OOD split convention already in `preprocess_lmat_kernel.py`).
 

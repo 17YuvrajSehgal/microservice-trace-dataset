@@ -37,22 +37,22 @@ agentic-rca/results/
 #
 # NOTE: patterns must start at column 0. A leading space makes the pattern
 # match a path that literally begins with a space, i.e. nothing.
-DOCS/reading-papers/**
+archive/old-tracks/DOCS/reading-papers/**
 # re-include directories so git will descend into them and see the files below
-!DOCS/reading-papers/**/
+!archive/old-tracks/DOCS/reading-papers/**/
 # ---- our own writing, and nothing else ----
-!DOCS/reading-papers/sources/**/paper.md
-!DOCS/reading-papers/sources/**/meta.yaml
-!DOCS/reading-papers/tools/*.py
-!DOCS/reading-papers/tools/manifest.yaml
-!DOCS/reading-papers/table.md
-!DOCS/reading-papers/index.yaml
-!DOCS/reading-papers/README.md
-!DOCS/reading-papers/FUTURE-BLUEPRINT-REFERENCES.md
+!archive/old-tracks/DOCS/reading-papers/sources/**/paper.md
+!archive/old-tracks/DOCS/reading-papers/sources/**/meta.yaml
+!archive/old-tracks/DOCS/reading-papers/tools/*.py
+!archive/old-tracks/DOCS/reading-papers/tools/manifest.yaml
+!archive/old-tracks/DOCS/reading-papers/table.md
+!archive/old-tracks/DOCS/reading-papers/index.yaml
+!archive/old-tracks/DOCS/reading-papers/README.md
+!archive/old-tracks/DOCS/reading-papers/FUTURE-BLUEPRINT-REFERENCES.md
 # the extracted text layer of the PDFs is the FULL TEXT of IEEE/ACM papers.
 # Excluded by the blanket rule above; restated because it is the single worst
 # thing that could reach a public repo. Regenerable with tools/pdf_text.py.
-DOCS/reading-papers/tools/.cache/**
+archive/old-tracks/DOCS/reading-papers/tools/.cache/**
 
 # downloaded cluster results - large, and they live on Trillium
 results-download/

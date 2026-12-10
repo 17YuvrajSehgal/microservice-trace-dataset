@@ -55,3 +55,16 @@
 - v1.2 tagged: protocol section 9 lists everything since v1.1; batch-3/4 runs are development data for 65-74 and
   NOT the held-out set for 1-64 (not registered in section 8 before collection).
 - Next: rca-studio re-sync (vendored blueprints), an agent pilot on 65-74 when the user approves the API spend.
+
+## Repo clean-up (user request; session branch "repo-separation")
+- Moved with git mv (history kept): 7 unused folders -> archive/old-tracks/ (agent-first-mvp, DOCS, pdf_proofs_of_injection,
+  release, paper, img, research-papers-md-files); 14 stale top-level notes -> archive/old-notes/. Nothing active imports or
+  reads them; links in CLAUDE.md, README.md, READING-ORDER.md, msr-research.md updated.
+- .gitignore: the reading-papers DEFAULT-DENY rules moved with the folder - after the move 198 copyrighted PDFs/full texts
+  showed as untracked (public repo). Fixed before anything was staged.
+- Kept in place on purpose (user): stratatrace/ + agentic-rca/ (smoke_pilot runs agentic-rca's leak audit), blueprints/
+  (its build_ctf_index.py builds the trace indexes), nier-2027/ (test_paging's data). Moving them changes frozen v1.2 files.
+- Deleted local, untracked data (user): data-sample (one v2 run, in the Trillium dataset), bp_work (work output),
+  results-download (its write-ups are in git, blueprints/docs/). stratatrace-v1 (13 GB, partial local v1 copy) NOT yet:
+  v1 is not in dataset/runs, so it waits for a look at Trillium (needs the user's Duo login). Its unique small docs
+  (README, manifest, checksums, provenance) are saved in archive/stratatrace-v1-release/.

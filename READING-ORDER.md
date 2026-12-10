@@ -16,23 +16,23 @@ Read these in order. They are enough to understand what this project is and what
 | 1 | `CLAUDE.md` | The map. Current state, hard-won technical facts, where everything lives. Short |
 | 2 | `blueprints/README.md` | What a blueprint **is** — one solved investigation written down so a person or an agent can re-execute it. The core idea of the current work |
 | 3 | `blueprints/docs/DATASET-v2-INVENTORY.md` | What the dataset actually contains: 303 runs, sizes, per-family counts, and the caveats that affect analysis |
-| 4 | `research-agentic-rca.md` | The current research framing — agentic RCA under telemetry degradation |
+| 4 | `archive/old-notes/research-agentic-rca.md` | The current research framing — agentic RCA under telemetry degradation |
 | 5 | `CAMPAIGN-ISSUES.md` | Live list of what is wrong with the data and whether it needs re-collecting or only re-scoring. **Read before trusting any run** |
 
 ---
 
 ## Two things that will confuse you
 
-**`msr-research.md` vs `research-agentic-rca.md`.** `CLAUDE.md` calls `msr-research.md` "the
-research plan", but `research-agentic-rca.md` opens by saying it *supersedes the framing in
-`msr-research.md`*. Both are still here. Treat `research-agentic-rca.md` as current;
+**`msr-research.md` vs `archive/old-notes/research-agentic-rca.md`.** `CLAUDE.md` calls `msr-research.md` "the
+research plan", but `archive/old-notes/research-agentic-rca.md` opens by saying it *supersedes the framing in
+`msr-research.md`*. Both are still here. Treat `archive/old-notes/research-agentic-rca.md` as current;
 `msr-research.md` is the earlier modality-ablation framing, which the MSR paper still targets.
 
 **Three files are byte-identical duplicates.** Verified by checksum:
 
-- `DATASET_GUIDE.md` == `stratatrace-v1/DATASET_GUIDE.md`
+- `archive/old-notes/DATASET_GUIDE.md` == `stratatrace-v1/DATASET_GUIDE.md`
 - `fault_catalog.md` == `stratatrace-v1/fault_catalog.md`
-- `release/FREEZE-v1.md` == `stratatrace-v1/provenance/FREEZE-v1.md`
+- `archive/old-tracks/release/FREEZE-v1.md` == `stratatrace-v1/provenance/FREEZE-v1.md`
 
 Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged as a release.
 
@@ -42,8 +42,8 @@ Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged a
 
 | doc | what it is |
 |---|---|
-| `understanding-dataset.md` | Guide for someone opening the data for the first time, walked through one fault family |
-| `DATASET_GUIDE.md` | Longer from-scratch guide: what was collected, how, why, what it looks like, how many runs |
+| `archive/old-notes/understanding-dataset.md` | Guide for someone opening the data for the first time, walked through one fault family |
+| `archive/old-notes/DATASET_GUIDE.md` | Longer from-scratch guide: what was collected, how, why, what it looks like, how many runs |
 | `fault_catalog.md` | **Pre-registered** predictions — which modality should see which fault. Cannot be edited in place; changes go through its §7 amendment log |
 | `blueprints/docs/AUDIT-v2-full.md` | Every run checked. 59 of 303 not okay, split into "the injection did not take" and "the baseline is contaminated" |
 | `blueprints/docs/RECOLLECT-list.md` | What needs re-collecting — and, just as useful, the runs that look broken but are not |
@@ -84,9 +84,9 @@ Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged a
 |---|---|
 | `thesis/PROPOSAL.md` | M.Sc. thesis proposal — agentic software observability |
 | `thesis/ABSTRACT.md` | The short version |
-| `paper/fse-draft.md` | FSE 2027 draft: how much observability does an LLM agent need? |
+| `archive/old-tracks/paper/fse-draft.md` | FSE 2027 draft: how much observability does an LLM agent need? |
 | `blueprints/docs/COLLECTION-V2-SPEC.md` | The one-shot collection spec. Its rule: *we do not get a second run* |
-| `non-llm-baseline.md` | The non-LLM baseline we compare against (RCAEval + multi-source BARO) |
+| `archive/old-notes/non-llm-baseline.md` | The non-LLM baseline we compare against (RCAEval + multi-source BARO) |
 
 ---
 
@@ -100,7 +100,7 @@ Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged a
 | `microservice-lttng-data-collection-scripts/faults/README.md` | How the fault recipes work, including the Docker API traps |
 | `future.md` | Parked work, with enough detail to pick it up later. Each entry says why it waits |
 | `progress-notes/next-steps.md` | Where things stand right now, then read the latest `progress-notes/` day |
-| `blueprint-idea.md` | Where the blueprint idea came from (2026-08-26 meeting) |
+| `archive/old-notes/blueprint-idea.md` | Where the blueprint idea came from (2026-08-26 meeting) |
 
 ---
 
@@ -109,10 +109,10 @@ Read the root copy. The `stratatrace-v1/` copies exist because v1 was packaged a
 | what | why |
 |---|---|
 | `stratatrace-v1/DATASET_GUIDE.md`, `stratatrace-v1/fault_catalog.md`, `stratatrace-v1/provenance/FREEZE-v1.md` | Byte-identical to the root copies |
-| `DOCS/` | JSS-era. `CLAUDE.md` records that its paths point at the old `adaptive_tracer` workspace |
+| `archive/old-tracks/DOCS/` | JSS-era. `CLAUDE.md` records that its paths point at the old `adaptive_tracer` workspace |
 | `README_v1.md` | Describes the v1 Sock Shop dataset. Predates the four-modality work |
 | `archive/` | The LMAT/JSS modeling stack, archived 2026-08-08. Nothing current imports it |
-| `todolist.md`, `meeting-notes/update-09-09-2026.md`, `new_design.md` | Point-in-time snapshots. `progress-notes/` is the live log |
+| `archive/old-notes/todolist.md`, `meeting-notes/update-09-09-2026.md`, `archive/old-notes/new_design.md` | Point-in-time snapshots. `progress-notes/` is the live log |
 | `archive/progress-snapshots/` | Superseded dated progress files, same reason |
 
 ---

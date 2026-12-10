@@ -1,0 +1,111 @@
+app,family,fault_plain,run_id,run_type,target,scope,intensity,fault_start_utc,fault_end_utc,expected_modality,verification,has_l1,has_l2,has_l3,has_metrics,has_load,has_verif_png
+sockshop,anomaly_cpu,Host CPU overload,anomaly_cpu_aggressive_steady_r1,fault,host,host,aggressive,2026-07-28T22:44:53Z,2026-07-28T22:46:54Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_cpu,Host CPU overload,anomaly_cpu_aggressive_steady_r2,fault,host,host,aggressive,2026-07-28T22:59:09Z,2026-07-28T23:01:10Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_cpu,Host CPU overload,anomaly_cpu_aggressive_steady_r3,fault,host,host,aggressive,2026-07-28T23:12:39Z,2026-07-28T23:14:39Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_disk,Host disk overload,anomaly_disk_aggressive_steady_r1,fault,host,host,aggressive,2026-08-01T05:25:57Z,2026-08-01T05:27:58Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_disk,Host disk overload,anomaly_disk_aggressive_steady_r2,fault,host,host,aggressive,2026-08-01T05:35:56Z,2026-08-01T05:37:57Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_disk,Host disk overload,anomaly_disk_aggressive_steady_r3,fault,host,host,aggressive,2026-08-01T05:47:26Z,2026-08-01T05:49:27Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_mem,Host memory exhaustion,anomaly_mem_aggressive_steady_r1,fault,host,host,aggressive,2026-08-01T06:36:49Z,2026-08-01T06:38:53Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_mem,Host memory exhaustion,anomaly_mem_aggressive_steady_r2,fault,host,host,aggressive,2026-08-01T06:48:38Z,2026-08-01T06:50:41Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_mem,Host memory exhaustion,anomaly_mem_aggressive_steady_r3,fault,host,host,aggressive,2026-08-01T07:00:35Z,2026-08-01T07:02:39Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,anomaly_mem,Host memory exhaustion,anomaly_mem_bigheap_r1,fault,host,host,aggressive,2026-07-31T19:57:54Z,2026-07-31T19:59:55Z,kernel,confirmed,0,1,0,1,1,1
+sockshop,anomaly_mem,Host memory exhaustion,anomaly_mem_fix_r1,fault,host,host,aggressive,2026-07-31T19:00:00Z,2026-07-31T19:02:00Z,kernel,unconfirmed,0,1,0,1,1,1
+sockshop,anomaly_mem,Host memory exhaustion,anomaly_mem_swap_r1,fault,host,host,aggressive,2026-07-31T18:45:34Z,2026-07-31T18:47:34Z,kernel,unconfirmed,0,1,0,1,1,1
+sockshop,anomaly_mem,Host memory exhaustion,anomaly_mem_vmhang_r1,fault,host,host,aggressive,2026-07-31T20:30:57Z,2026-07-31T20:33:00Z,kernel,confirmed,0,1,0,1,1,1
+sockshop,anomaly_net,Host network degradation,anomaly_net_aggressive_steady_r1,fault,host,host,aggressive,2026-08-01T05:59:25Z,2026-08-01T06:01:26Z,traces,confirmed,1,1,1,1,1,1
+sockshop,anomaly_net,Host network degradation,anomaly_net_aggressive_steady_r2,fault,host,host,aggressive,2026-08-01T06:12:01Z,2026-08-01T06:14:02Z,traces,confirmed,1,1,1,1,1,1
+sockshop,anomaly_net,Host network degradation,anomaly_net_aggressive_steady_r3,fault,host,host,aggressive,2026-08-01T06:24:29Z,2026-08-01T06:26:29Z,traces,confirmed,1,1,1,1,1,1
+sockshop,dependency_outage,Frozen dependency,dependency_outage_aggressive_steady_r1,fault,payment,service,aggressive,2026-07-28T20:33:49Z,2026-07-28T20:35:49Z,traces,borderline,1,1,1,1,1,1
+sockshop,dependency_outage,Frozen dependency,dependency_outage_aggressive_steady_r2,fault,payment,service,aggressive,2026-07-28T20:47:56Z,2026-07-28T20:49:56Z,traces,borderline,1,1,1,1,1,1
+sockshop,dependency_outage,Frozen dependency,dependency_outage_aggressive_steady_r3,fault,payment,service,aggressive,2026-07-28T21:12:16Z,2026-07-28T21:14:16Z,traces,borderline,1,1,1,1,1,1
+sockshop,error_storm,Error burst,error_storm_aggressive_burst_r1,fault,catalogue,service,aggressive,2026-07-29T01:25:14Z,2026-07-29T01:27:14Z,logs,confirmed,1,1,1,1,1,1
+sockshop,error_storm,Error burst,error_storm_aggressive_burst_r2,fault,catalogue,service,aggressive,2026-07-29T01:41:44Z,2026-07-29T01:43:44Z,logs,confirmed,1,1,1,1,1,1
+sockshop,error_storm,Error burst,error_storm_aggressive_steady_r1,fault,catalogue,service,aggressive,2026-07-28T18:42:24Z,2026-07-28T18:44:24Z,logs,confirmed,1,1,1,1,1,1
+sockshop,error_storm,Error burst,error_storm_aggressive_steady_r2,fault,catalogue,service,aggressive,2026-07-28T18:54:00Z,2026-07-28T18:56:00Z,logs,confirmed,1,1,1,1,1,1
+sockshop,error_storm,Error burst,error_storm_aggressive_steady_r3,fault,catalogue,service,aggressive,2026-07-28T19:05:42Z,2026-07-28T19:07:42Z,logs,confirmed,1,1,1,1,1,1
+sockshop,lttng_only,No fault (tracing-overhead run),u200_r01,overhead,,,,,,,,0,0,0,0,0,0
+sockshop,lttng_only,No fault (tracing-overhead run),u200_r02,overhead,,,,,,,,0,0,0,0,0,0
+sockshop,lttng_only,No fault (tracing-overhead run),u200_r03,overhead,,,,,,,,0,0,0,0,0,0
+sockshop,lttng_only,No fault (tracing-overhead run),u200_r04,overhead,,,,,,,,0,0,0,0,0,0
+sockshop,noisy_neighbor,Noisy neighbour container,noisy_neighbor_aggressive_steady_r1,fault,host,host,aggressive,2026-07-28T22:04:49Z,2026-07-28T22:06:49Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,noisy_neighbor,Noisy neighbour container,noisy_neighbor_aggressive_steady_r2,fault,host,host,aggressive,2026-07-28T22:17:32Z,2026-07-28T22:19:33Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,noisy_neighbor,Noisy neighbour container,noisy_neighbor_aggressive_steady_r3,fault,host,host,aggressive,2026-07-28T22:31:56Z,2026-07-28T22:33:57Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,noisy_neighbor,Noisy neighbour container,noisy_neighbor_subtle_steady_r1,fault,host,host,subtle,2026-07-28T23:26:47Z,2026-07-28T23:28:47Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,noisy_neighbor,Noisy neighbour container,noisy_neighbor_subtle_steady_r2,fault,host,host,subtle,2026-07-28T23:42:29Z,2026-07-28T23:44:30Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,normal,No fault (control),gate01,smoke-test,,,,,,,,0,0,0,1,0,0
+sockshop,normal,No fault (control),normal_none_burst_r1,control,,,,,,,,0,0,0,1,1,0
+sockshop,normal,No fault (control),normal_none_burst_r2,control,,,,,,,,0,0,0,1,1,0
+sockshop,normal,No fault (control),normal_none_burst_r3,control,,,,,,,,0,0,0,1,1,0
+sockshop,normal,No fault (control),normal_none_steady_r1,control,,,,,,,,0,0,0,1,1,0
+sockshop,normal,No fault (control),normal_none_steady_r2,control,,,,,,,,0,0,0,1,1,0
+sockshop,normal,No fault (control),normal_none_steady_r3,control,,,,,,,,0,0,0,1,1,0
+sockshop,queue_backlog,Silent queue backlog,queue_backlog_aggressive_steady_r1,fault,queue-master,service,aggressive,2026-07-28T21:26:32Z,2026-07-28T21:28:32Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,queue_backlog,Silent queue backlog,queue_backlog_aggressive_steady_r2,fault,queue-master,service,aggressive,2026-07-28T21:39:11Z,2026-07-28T21:41:11Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,queue_backlog,Silent queue backlog,queue_backlog_aggressive_steady_r3,fault,queue-master,service,aggressive,2026-07-28T21:51:54Z,2026-07-28T21:53:54Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,slow_db,Slow database,slow_db_aggressive_burst_r1,fault,catalogue-db,service,aggressive,2026-07-29T00:54:47Z,2026-07-29T00:56:47Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,slow_db,Slow database,slow_db_aggressive_burst_r2,fault,catalogue-db,service,aggressive,2026-07-29T01:09:53Z,2026-07-29T01:11:53Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,slow_db,Slow database,slow_db_aggressive_steady_r1,fault,catalogue-db,service,aggressive,2026-07-28T18:09:35Z,2026-07-28T18:11:35Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,slow_db,Slow database,slow_db_aggressive_steady_r2,fault,catalogue-db,service,aggressive,2026-07-28T18:20:22Z,2026-07-28T18:22:22Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,slow_db,Slow database,slow_db_aggressive_steady_r3,fault,catalogue-db,service,aggressive,2026-07-28T18:31:12Z,2026-07-28T18:33:12Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,slow_db,Slow database,slow_db_subtle_steady_r1,fault,catalogue-db,service,subtle,2026-07-28T23:55:51Z,2026-07-28T23:57:51Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,slow_db,Slow database,slow_db_subtle_steady_r2,fault,catalogue-db,service,subtle,2026-07-29T00:11:26Z,2026-07-29T00:13:26Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,svc_cpu_cap,Service CPU limit,svc_cpu_cap_aggressive_steady_r1,fault,carts,service,aggressive,2026-07-28T19:17:44Z,2026-07-28T19:19:44Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,svc_cpu_cap,Service CPU limit,svc_cpu_cap_aggressive_steady_r2,fault,carts,service,aggressive,2026-07-28T19:28:58Z,2026-07-28T19:30:58Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,svc_cpu_cap,Service CPU limit,svc_cpu_cap_aggressive_steady_r3,fault,carts,service,aggressive,2026-07-28T19:40:07Z,2026-07-28T19:42:07Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,svc_cpu_cap,Service CPU limit,svc_cpu_cap_subtle_steady_r1,fault,carts,service,subtle,2026-07-29T00:27:12Z,2026-07-29T00:29:12Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,svc_cpu_cap,Service CPU limit,svc_cpu_cap_subtle_steady_r2,fault,carts,service,subtle,2026-07-29T00:40:28Z,2026-07-29T00:42:28Z,kernel,confirmed,1,1,1,1,1,1
+sockshop,svc_mem_cap,Service memory cap,svc_mem_cap_aggressive_steady_r1,fault,carts,service,aggressive,2026-08-01T07:12:38Z,2026-08-01T07:14:38Z,logs,confirmed,1,1,1,1,1,1
+sockshop,svc_mem_cap,Service memory cap,svc_mem_cap_aggressive_steady_r2,fault,carts,service,aggressive,2026-08-01T07:27:17Z,2026-08-01T07:29:17Z,logs,confirmed,1,1,1,1,1,1
+sockshop,svc_mem_cap,Service memory cap,svc_mem_cap_aggressive_steady_r3,fault,carts,service,aggressive,2026-08-01T07:41:53Z,2026-08-01T07:43:53Z,logs,confirmed,1,1,1,1,1,1
+sockshop,svc_net,Single-service network fault,svc_net_aggressive_steady_r1,fault,carts,service,aggressive,2026-08-01T07:56:36Z,2026-08-01T07:58:36Z,traces,confirmed,1,1,1,1,1,1
+sockshop,svc_net,Single-service network fault,svc_net_aggressive_steady_r2,fault,carts,service,aggressive,2026-08-01T08:08:41Z,2026-08-01T08:10:41Z,traces,confirmed,1,1,1,1,1,1
+sockshop,svc_net,Single-service network fault,svc_net_aggressive_steady_r3,fault,carts,service,aggressive,2026-08-01T08:20:41Z,2026-08-01T08:22:41Z,traces,confirmed,1,1,1,1,1,1
+trainticket,anomaly_cpu,Host CPU overload,tt_anomaly_cpu_aggressive_steady_r1,fault,host,host,aggressive,2026-08-05T08:43:40Z,2026-08-05T08:45:41Z,kernel,borderline,1,1,1,1,1,0
+trainticket,anomaly_cpu,Host CPU overload,tt_anomaly_cpu_aggressive_steady_r2,fault,host,host,aggressive,2026-08-05T09:14:39Z,2026-08-05T09:16:39Z,kernel,borderline,1,1,1,1,1,0
+trainticket,anomaly_cpu,Host CPU overload,tt_anomaly_cpu_aggressive_steady_r3,fault,host,host,aggressive,2026-08-05T09:43:57Z,2026-08-05T09:45:58Z,kernel,borderline,1,1,1,1,1,0
+trainticket,anomaly_disk,Host disk overload,tt_anomaly_disk_aggressive_steady_r1,fault,host,host,aggressive,2026-08-05T17:20:08Z,2026-08-05T17:22:09Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,anomaly_disk,Host disk overload,tt_anomaly_disk_aggressive_steady_r2,fault,host,host,aggressive,2026-08-05T18:04:03Z,2026-08-05T18:06:03Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,anomaly_disk,Host disk overload,tt_anomaly_disk_aggressive_steady_r3,fault,host,host,aggressive,2026-08-05T18:42:00Z,2026-08-05T18:44:00Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,anomaly_mem,Host memory exhaustion,tt_anomaly_mem_aggressive_steady_r1,fault,host,host,aggressive,2026-08-05T19:23:17Z,2026-08-05T19:25:19Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,anomaly_mem,Host memory exhaustion,tt_anomaly_mem_aggressive_steady_r2,fault,host,host,aggressive,2026-08-05T20:05:24Z,2026-08-05T20:07:26Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,anomaly_mem,Host memory exhaustion,tt_anomaly_mem_aggressive_steady_r3,fault,host,host,aggressive,2026-08-05T20:42:17Z,2026-08-05T20:44:19Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,anomaly_net,Host network degradation,tt_anomaly_net_aggressive_steady_r1,fault,host,host,aggressive,2026-08-05T21:16:39Z,2026-08-05T21:18:39Z,traces,unconfirmed,1,1,1,1,1,0
+trainticket,anomaly_net,Host network degradation,tt_anomaly_net_aggressive_steady_r2,fault,host,host,aggressive,2026-08-05T21:52:08Z,2026-08-05T21:54:08Z,traces,unconfirmed,1,1,1,1,1,0
+trainticket,anomaly_net,Host network degradation,tt_anomaly_net_aggressive_steady_r3,fault,host,host,aggressive,2026-08-05T22:26:34Z,2026-08-05T22:28:34Z,traces,unconfirmed,1,1,1,1,1,0
+trainticket,dependency_outage,Frozen dependency,tt_dependency_outage_aggressive_steady_r1,fault,ts-seat-service,service,aggressive,2026-08-05T06:13:47Z,2026-08-05T06:15:47Z,traces,borderline,1,1,1,1,1,0
+trainticket,dependency_outage,Frozen dependency,tt_dependency_outage_aggressive_steady_r2,fault,ts-seat-service,service,aggressive,2026-08-05T07:03:44Z,2026-08-05T07:05:44Z,traces,borderline,1,1,1,1,1,0
+trainticket,dependency_outage,Frozen dependency,tt_dependency_outage_aggressive_steady_r3,fault,ts-seat-service,service,aggressive,2026-08-05T07:53:15Z,2026-08-05T07:55:15Z,traces,borderline,1,1,1,1,1,0
+trainticket,error_storm,Error burst,tt_error_storm_aggressive_burst_r1,fault,mysql,service,aggressive,2026-08-05T23:56:54Z,2026-08-05T23:58:54Z,logs,borderline,1,1,1,1,1,0
+trainticket,error_storm,Error burst,tt_error_storm_aggressive_burst_r2,fault,mysql,service,aggressive,2026-08-06T00:41:04Z,2026-08-06T00:43:04Z,logs,borderline,1,1,1,1,1,0
+trainticket,error_storm,Error burst,tt_error_storm_aggressive_steady_r1,fault,mysql,service,aggressive,2026-08-05T01:40:10Z,2026-08-05T01:42:10Z,logs,borderline,1,1,1,1,1,0
+trainticket,error_storm,Error burst,tt_error_storm_aggressive_steady_r2,fault,mysql,service,aggressive,2026-08-05T02:09:11Z,2026-08-05T02:11:11Z,logs,borderline,1,1,1,1,1,0
+trainticket,error_storm,Error burst,tt_error_storm_aggressive_steady_r3,fault,mysql,service,aggressive,2026-08-05T02:37:54Z,2026-08-05T02:39:54Z,logs,borderline,1,1,1,1,1,0
+trainticket,noisy_neighbor,Noisy neighbour container,tt_noisy_neighbor_aggressive_steady_r1,fault,host,host,aggressive,2026-08-05T10:14:54Z,2026-08-05T10:16:55Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,noisy_neighbor,Noisy neighbour container,tt_noisy_neighbor_aggressive_steady_r2,fault,host,host,aggressive,2026-08-05T10:46:59Z,2026-08-05T10:48:59Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,noisy_neighbor,Noisy neighbour container,tt_noisy_neighbor_aggressive_steady_r3,fault,host,host,aggressive,2026-08-05T11:22:05Z,2026-08-05T11:24:05Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,noisy_neighbor,Noisy neighbour container,tt_noisy_neighbor_subtle_steady_r1,fault,host,host,subtle,2026-08-05T11:56:14Z,2026-08-05T11:58:14Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,noisy_neighbor,Noisy neighbour container,tt_noisy_neighbor_subtle_steady_r2,fault,host,host,subtle,2026-08-05T12:29:25Z,2026-08-05T12:31:26Z,kernel,confirmed,1,1,1,1,1,0
+trainticket,normal,No fault (control),tt_normal_none_burst_r1,control,,,,,,,,1,0,1,1,1,0
+trainticket,normal,No fault (control),tt_normal_none_burst_r2,control,,,,,,,,1,0,1,1,1,0
+trainticket,normal,No fault (control),tt_normal_none_burst_r3,control,,,,,,,,1,0,1,1,1,0
+trainticket,normal,No fault (control),tt_normal_none_steady_r1,control,,,,,,,,1,0,1,1,1,0
+trainticket,normal,No fault (control),tt_normal_none_steady_r2,control,,,,,,,,1,0,1,1,1,0
+trainticket,normal,No fault (control),tt_normal_none_steady_r3,control,,,,,,,,1,0,1,1,1,0
+trainticket,slow_db,Slow database,tt_slow_db_aggressive_burst_r1,fault,mysql,service,aggressive,2026-08-06T16:33:23Z,2026-08-06T16:35:23Z,kernel,borderline,1,1,1,1,1,0
+trainticket,slow_db,Slow database,tt_slow_db_aggressive_burst_r2,fault,mysql,service,aggressive,2026-08-05T23:04:31Z,2026-08-05T23:06:31Z,kernel,unconfirmed,1,1,1,1,1,0
+trainticket,slow_db,Slow database,tt_slow_db_aggressive_steady_r1,fault,mysql,service,aggressive,2026-08-04T23:59:21Z,2026-08-05T00:01:21Z,kernel,borderline,1,1,1,1,1,0
+trainticket,slow_db,Slow database,tt_slow_db_aggressive_steady_r2,fault,mysql,service,aggressive,2026-08-05T00:30:43Z,2026-08-05T00:32:43Z,kernel,borderline,1,1,1,1,1,0
+trainticket,slow_db,Slow database,tt_slow_db_aggressive_steady_r3,fault,mysql,service,aggressive,2026-08-05T01:05:58Z,2026-08-05T01:07:58Z,kernel,borderline,1,1,1,1,1,0
+trainticket,slow_db,Slow database,tt_slow_db_subtle_steady_r1,fault,mysql,service,subtle,2026-08-05T14:17:30Z,2026-08-05T14:19:30Z,kernel,unconfirmed,1,1,1,1,1,0
+trainticket,slow_db,Slow database,tt_slow_db_subtle_steady_r2,fault,mysql,service,subtle,2026-08-05T14:51:12Z,2026-08-05T14:53:12Z,kernel,unconfirmed,1,1,1,1,1,0
+trainticket,svc_cpu_cap,Service CPU limit,tt_svc_cpu_cap_aggressive_steady_r1,fault,ts-travel-service,service,aggressive,2026-08-05T03:07:43Z,2026-08-05T03:09:43Z,kernel,unconfirmed,1,1,1,1,1,0
+trainticket,svc_cpu_cap,Service CPU limit,tt_svc_cpu_cap_aggressive_steady_r2,fault,ts-travel-service,service,aggressive,2026-08-05T03:44:36Z,2026-08-05T03:46:36Z,kernel,unconfirmed,1,1,1,1,1,0
+trainticket,svc_cpu_cap,Service CPU limit,tt_svc_cpu_cap_aggressive_steady_r3,fault,ts-travel-service,service,aggressive,2026-08-05T04:13:03Z,2026-08-05T04:15:03Z,kernel,unconfirmed,1,1,1,1,1,0
+trainticket,svc_cpu_cap,Service CPU limit,tt_svc_cpu_cap_subtle_steady_r1,fault,ts-travel-service,service,subtle,2026-08-05T13:07:36Z,2026-08-05T13:09:36Z,kernel,unconfirmed,1,1,1,1,1,0
+trainticket,svc_cpu_cap,Service CPU limit,tt_svc_cpu_cap_subtle_steady_r2,fault,ts-travel-service,service,subtle,2026-08-05T13:47:26Z,2026-08-05T13:49:26Z,kernel,unconfirmed,1,1,1,1,1,0
+trainticket,svc_mem_cap,Service memory cap,tt_svc_mem_cap_aggressive_steady_r1,fault,ts-order-service,service,aggressive,2026-08-05T04:51:48Z,2026-08-05T04:53:48Z,logs,unconfirmed,1,1,1,1,1,0
+trainticket,svc_mem_cap,Service memory cap,tt_svc_mem_cap_aggressive_steady_r2,fault,ts-order-service,service,aggressive,2026-08-05T05:17:24Z,2026-08-05T05:19:24Z,logs,confirmed,1,1,1,1,1,0
+trainticket,svc_mem_cap,Service memory cap,tt_svc_mem_cap_aggressive_steady_r3,fault,ts-order-service,service,aggressive,2026-08-05T05:50:15Z,2026-08-05T05:52:15Z,logs,confirmed,1,1,1,1,1,0
+trainticket,svc_net,Single-service network fault,tt_svc_net_aggressive_steady_r1,fault,ts-basic-service,service,aggressive,2026-08-05T15:42:25Z,2026-08-05T15:44:25Z,traces,unconfirmed,1,1,1,1,1,0
+trainticket,svc_net,Single-service network fault,tt_svc_net_aggressive_steady_r2,fault,ts-basic-service,service,aggressive,2026-08-05T16:10:50Z,2026-08-05T16:12:50Z,traces,unconfirmed,1,1,1,1,1,0
+trainticket,svc_net,Single-service network fault,tt_svc_net_aggressive_steady_r3,fault,ts-basic-service,service,aggressive,2026-08-05T16:49:00Z,2026-08-05T16:51:00Z,traces,unconfirmed,1,1,1,1,1,0
