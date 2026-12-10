@@ -56,3 +56,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0052](0052-2026-12-10-last-10-papers-read-160-papers-have-notes-nothing-.md) 2026-12-10 · note · Last 10 papers read: 160 papers have notes; nothing left except 8 skipped long PDFs
 - [0053](0053-2026-12-10-gap-analysis-done-lit-matrix-160-rows-gap-position.md) 2026-12-10 · note · Gap analysis done: lit-matrix (160 rows), gap, position, novelty risk medium
 - [0054](0054-2026-12-10-plan-md-sections-1-3-drafted-problem-objective-rq1.md) 2026-12-10 · decision · PLAN.md sections 1-3 drafted: problem, objective, RQ1-RQ5
+- [0055](0055-2026-12-10-g1-request-withdrawn.md) 2026-12-10 · gate · G1 request withdrawn
+- [0056](0056-2026-12-10-rqs-checked-against-the-montreal-presentation-03-1.md) 2026-12-10 · decision · RQs checked against the Montreal presentation (03-12-2026): RQ6, RQ7 added

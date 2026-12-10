@@ -18,13 +18,17 @@ Show that kernel-trace expertise can be written as per-problem blueprints (a pro
 
 ## 3. Research questions
 
-- **RQ1 (tools):** How well do the blueprints' decision tools find their own problem in kernel traces, and how often do they fire on other problems and healthy runs? Measured per application and language, on development runs and on a held-out test set collected after the freeze.
-- **RQ2 (agent with blueprint):** Does giving the agent the correct blueprint improve diagnosis (problem type, culprit, time window, mechanism) compared with a free agent, a tools-only agent and an agent with blueprints as optional reading? Does the agent reject a wrong blueprint?
-- **RQ3 (selector and end to end):** Can the selector pick the right blueprint when the problem is unknown, and how much of the end-to-end error comes from selection versus from the agent?
+- **RQ1 (tools):** How well do the blueprints' decision tools find their own problem in kernel traces, and how often do they fire on other problems and healthy runs? Measured per application and language, on development runs and on a held-out test set collected after the freeze. Includes transfer: do blueprints built on one application work unchanged on other applications and languages?
+- **RQ2 (agent with blueprint):** Does giving the agent the correct blueprint improve diagnosis (problem type, culprit, time window, mechanism) compared with a free agent, a tools-only agent and an agent with blueprints as optional reading? Does the agent reject a wrong blueprint, and answer "normal" on healthy runs?
+- **RQ3 (selector and end to end):** Can the selector pick the right blueprint, or "normal", when the problem is unknown? How much of the end-to-end error comes from selection versus from the agent? Does selector accuracy hold as the library grows (65 blueprints today, about 100 planned)?
 - **RQ4 (where kernel traces matter):** On which problem types do kernel-trace blueprints succeed where metric baselines (BARO, NSigma, a fixed-threshold rule, a random floor) fail, and the other way round?
 - **RQ5 (cost and stability):** What does a diagnosis cost (tokens, time, tool calls), and how stable are answers across repeated runs and two models (one API model, one open model)?
+- **RQ6 (other data):** Does adding logs, metrics and source code to the kernel trace improve the diagnosis, and for which problem types does it help, not matter, or mislead?
+- **RQ7 (other agents):** Do the blueprints work unchanged when a different agent uses them (for example GitHub Copilot through the RCA Studio MCP server), or are they tied to our agent?
 
-Each RQ is answered on Sock Shop, Train Ticket and the controlled programs (C, Go, Java, Python, Node.js), reported per environment, with development and held-out numbers in separate columns (`Blueprint/EVALUATION-PROTOCOL.md`). The anonymised industry line-card traces serve as a case study for RQ1-RQ3.
+Each RQ is answered on Sock Shop, Train Ticket and the controlled programs (C, Go, Java, Python, Node.js), reported per environment, with development and held-out numbers in separate columns (`Blueprint/EVALUATION-PROTOCOL.md`). The anonymised industry line-card traces serve as a case study for RQ1-RQ3 (Q-012).
+
+**Data validity, reported with the dataset (not an RQ):** 677 injected faults were checked to take effect in the trace, and 893 of 895 development runs have no lost kernel events (Montreal presentation, 03-12-2026, p. 9). Held-out runs get the same two checks.
 
 ## 4. Position against prior work (gap)
 
