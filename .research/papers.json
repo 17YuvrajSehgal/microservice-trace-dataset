@@ -786,11 +786,12 @@
     "title": "2006 The-LTTng-Tracer-A-Low-Impact-Performance-and-Behavior-Monitor-for-GNU",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2006_The-LTTng-Tracer-A-Low-Impact-Performance-and-Behavior-Monitor-for-GNU.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/desnoyers-2006-lttng.md"
   },
   {
     "id": "P-087",
@@ -808,11 +809,12 @@
     "title": "2010 Dapper-a-Large-Scale-Distributed-Systems-Tracing-Infrastructure",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2010_Dapper-a-Large-Scale-Distributed-Systems-Tracing-Infrastructure.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/sigelman-2010-dapper.md"
   },
   {
     "id": "P-089",
@@ -841,11 +843,12 @@
     "title": "2018 Survey-and-Analysis-of-Kernel-and-Userspace-Tracers-on-Linux",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2018_Survey-and-Analysis-of-Kernel-and-Userspace-Tracers-on-Linux.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/gebai-2018-tracer-survey.md"
   },
   {
     "id": "P-092",
@@ -908,11 +911,12 @@
     "title": "2022 CIRCA-Causal-Inference-Based-Root-Cause-Analysis-for-Online-Service-Sy",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2022_CIRCA-Causal-Inference-Based-Root-Cause-Analysis-for-Online-Service-Sy.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/li-2022-circa.md"
   },
   {
     "id": "P-099",
@@ -930,22 +934,24 @@
     "title": "2022 RCD-Root-Cause-Analysis-of-Failures-in-Microservices-through-Causal-Di",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2022_RCD-Root-Cause-Analysis-of-Failures-in-Microservices-through-Causal-Di.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/ikram-2022-rcd.md"
   },
   {
     "id": "P-101",
     "title": "2023 Eadro-An-End-to-End-Troubleshooting-Framework-for-Microservices-on-Mul",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_Eadro-An-End-to-End-Troubleshooting-Framework-for-Microservices-on-Mul.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/lee-2023-eadro.md"
   },
   {
     "id": "P-102",
@@ -985,33 +991,36 @@
     "title": "2023 ReAct-Synergizing-Reasoning-and-Acting-in-Language-Models",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_ReAct-Synergizing-Reasoning-and-Acting-in-Language-Models.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/yao-2023-react.md"
   },
   {
     "id": "P-106",
     "title": "2023 Recommending-Root-Cause-and-Mitigation-Steps-for-Cloud-Incidents-using",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_Recommending-Root-Cause-and-Mitigation-Steps-for-Cloud-Incidents-using.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/ahmed-2023-llm-root-cause-mitigation.md"
   },
   {
     "id": "P-107",
     "title": "2023 Robust-Failure-Diagnosis-of-Microservice-System-through-Multimodal-Dat",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2023_Robust-Failure-Diagnosis-of-Microservice-System-through-Multimodal-Dat.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/zhang-2023-diagfusion.md"
   },
   {
     "id": "P-108",
@@ -1051,11 +1060,12 @@
     "title": "2024 BARO-Robust-Root-Cause-Analysis-for-Microservices-via-Multivariate-Bay",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2024_BARO-Robust-Root-Cause-Analysis-for-Microservices-via-Multivariate-Bay.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/pham-2024-baro.md"
   },
   {
     "id": "P-113",
@@ -1074,11 +1084,12 @@
     "title": "2024 LEMMA-RCA-A-Large-Multi-modal-Multi-domain-Dataset-for-Root-Cause-Anal",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2024_LEMMA-RCA-A-Large-Multi-modal-Multi-domain-Dataset-for-Root-Cause-Anal.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/zheng-2024-lemma-rca.md"
   },
   {
     "id": "P-115",
@@ -1120,11 +1131,12 @@
     "title": "2024 Root-Cause-Analysis-for-Microservices-based-on-Causal-Inference-How-Fa",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2024_Root-Cause-Analysis-for-Microservices-based-on-Causal-Inference-How-Fa.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/pham-2024-causal-rca-how-far.md"
   },
   {
     "id": "P-119",
@@ -1234,11 +1246,12 @@
     "title": "2025 TRAIL-Trace-Reasoning-and-Agentic-Issue-Localization",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2025_TRAIL-Trace-Reasoning-and-Agentic-Issue-Localization.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/deshpande-2025-trail.md"
   },
   {
     "id": "P-131",
@@ -1256,11 +1269,12 @@
     "title": "2025 Which-Agent-Causes-Task-Failures-and-When-Automated-Failure-Attributio",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2025_Which-Agent-Causes-Task-Failures-and-When-Automated-Failure-Attributio.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/zhang-2025-which-agent-fails.md"
   },
   {
     "id": "P-133",
@@ -1325,11 +1339,12 @@
     "title": "2815400.2815415",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/2815400.2815415.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/mace-2015-pivot-tracing.md"
   },
   {
     "id": "P-139",
@@ -1369,22 +1384,24 @@
     "title": "3297858.3304013",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3297858.3304013.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/gan-2019-deathstarbench.md"
   },
   {
     "id": "P-143",
     "title": "3308558.3313653",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3308558.3313653.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/shan-2019-epsilon-diagnosis.md"
   },
   {
     "id": "P-144",
@@ -1402,11 +1419,12 @@
     "title": "3442381.3449905",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3442381.3449905.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/yu-2021-microrank.md"
   },
   {
     "id": "P-146",
@@ -1446,22 +1464,24 @@
     "title": "3611643.3616249",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3611643.3616249.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/yu-2023-nezha.md"
   },
   {
     "id": "P-150",
     "title": "3663529.3663827",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/3663529.3663827.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/yao-2024-chain-of-event.md"
   },
   {
     "id": "P-151",
@@ -1479,44 +1499,48 @@
     "title": "Fault Analysis and Debugging of Microservice Systems Industrial Survey Benchmark System and Empirical Study",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/Fault_Analysis_and_Debugging_of_Microservice_Systems_Industrial_Survey_Benchmark_System_and_Empirical_Study.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/zhou-2018-train-ticket.md"
   },
   {
     "id": "P-155",
     "title": "Localizing Failure Root Causes in a Microservice through Causality Inference",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/Localizing_Failure_Root_Causes_in_a_Microservice_through_Causality_Inference.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/meng-2020-microcause.md"
   },
   {
     "id": "P-156",
     "title": "MicroRCA Root Cause Localization of Performance Issues in Microservices",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/MicroRCA_Root_Cause_Localization_of_Performance_Issues_in_Microservices.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/wu-2020-microrca.md"
   },
   {
     "id": "P-157",
     "title": "Practical Root Cause Localization for Microservice Systems via Trace Analysis",
     "url": "",
     "file": "research-docs/papers/claude-recommendations/Practical_Root_Cause_Localization_for_Microservice_Systems_via_Trace_Analysis.pdf",
-    "status": "got",
-    "note": "registered from existing files",
+    "status": "read",
+    "note": "Classic set; 3 numbers spot-checked against the PDF text (all match)",
     "added": "2026-12-10T00:08-05:00",
     "confirmed_by": "Yuvraj Sehgal",
-    "confirmed_at": "2026-12-10T00:32-05:00"
+    "confirmed_at": "2026-12-10T13:25-05:00",
+    "note_file": "research-docs/notes/li-2021-tracerca.md"
   },
   {
     "id": "P-158",

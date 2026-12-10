@@ -36,3 +36,6 @@ One line per entry. Read this first, then open only the entries you need.
 - [0032](0032-2026-12-10-round-1-candidates-read-19-papers-spot-checked-key.md) 2026-12-10 · note · Round-1 candidates read: 19 papers, spot-checked; key threats and baselines for the plan
 - [0033](0033-2026-12-10-publisher-pdfs-pushed-to-the-public-repo-by-mistak.md) 2026-12-10 · lesson · Publisher PDFs pushed to the public repo by mistake; ignore rule added
 - [0034](0034-2026-12-10-last-8-papers-read-incl-oscope-pdf-history-purged-.md) 2026-12-10 · note · Last 8 papers read (incl. OScope); PDF history purged from GitHub
+- [0035](0035-2026-12-10-classic-rca-reading-set-started-24-papers-user-cho.md) 2026-12-10 · note · Classic RCA reading set started (24 papers, user choice)
+- [0036](0036-2026-12-10-classic-rca-set-about-half-the-notes-written.md) 2026-12-10 · note · Classic RCA set: about half the notes written
+- [0037](0037-2026-12-10-classic-rca-set-read-24-papers-spot-checked-baseli.md) 2026-12-10 · note · Classic RCA set read: 24 papers, spot-checked; baseline choice

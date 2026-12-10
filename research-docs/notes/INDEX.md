@@ -83,3 +83,44 @@ One row per paper. Read this first, then open only the notes you need. Round 1 (
 | [muhammad-2026-where-rca-fails](muhammad-2026-where-rca-fails.md) | (Muhammad et al., 2026) | Splits error into retrieval vs reranking; maps to selector vs agent error, plus a recovery term for wrong blueprints. |
 | [kim-2026-why-agents-fail](kim-2026-why-agents-fail.md) | (Kim et al., 2026) | 12 agent pitfalls on OpenRCA; no code for a false "normal"; claims prompts alone do not fix misreading. |
 | [clark-2026-sregym](clark-2026-sregym.md) | (Clark et al., 2026) | Live benchmark; agents fail on OS/hardware and silent CPU/memory-cap problems (our area); no kernel data; no held-out split. |
+
+## Classic (non-LLM) RCA methods: related work and baseline candidates (added 10-12-2026)
+
+All need metrics, traces or labels; none reads kernel data or names the mechanism; none runs on the v4 programs or the industry case.
+
+| Notes | Cite | Why it matters |
+|---|---|---|
+| [pham-2024-baro](pham-2024-baro.md) | (Pham et al., 2024) | Main metric baseline: public code, metrics only, about 0.95 Avg@5 on Sock Shop; assumes faults move latency/errors, so it should fail on our quiet families. |
+| [pham-2024-causal-rca-how-far](pham-2024-causal-rca-how-far.md) | (Pham et al., 2024) | 21 RCA methods compared: NSigma and BARO beat causal methods; random floor about 0.35 on Sock Shop; a 60 s time error breaks NSigma on Train Ticket. |
+| [shan-2019-epsilon-diagnosis](shan-2019-epsilon-diagnosis.md) | (Shan et al., 2019) | Cheap two-window statistical test; runs on our metrics. |
+| [ikram-2022-rcd](ikram-2022-rcd.md) | (Ikram et al., 2022) | Causal discovery on metrics; already tried on Sock Shop (top-1 about 0.36-0.41); public code. |
+| [li-2022-circa](li-2022-circa.md) | (Li et al., 2022) | Causal regression; gain mostly from a heuristic; needs call graph and metric mapping. |
+| [meng-2020-microcause](meng-2020-microcause.md) | (Meng et al., 2020) | Causal graph + random walk; a hand-made priority table may do most of the work. |
+| [wu-2020-microrca](wu-2020-microrca.md) | (Wu et al., 2020) | Graph + PageRank on Sock Shop; needs per-call latency from a service mesh we do not run. |
+| [yu-2021-microrank](yu-2021-microrank.md) | (Yu et al., 2021) | Trace-based spectrum ranking; needs full spans; tuned on its main dataset. |
+| [li-2021-tracerca](li-2021-tracerca.md) | (Li et al., 2021) | Trace-based RCA; needs full spans; given the true fault window. |
+| [yu-2023-nezha](yu-2023-nezha.md) | (Yu et al., 2023) | Multi-modal interpretable RCA; its dataset (used by HybridRCA) has no kernel data. |
+| [zhang-2023-diagfusion](zhang-2023-diagfusion.md) | (Zhang et al., 2023) | Supervised multi-modal; needs labelled training runs we lack. |
+| [lee-2023-eadro](lee-2023-eadro.md) | (Lee et al., 2023) | Supervised multi-modal; 3 fault types at light load. |
+| [yao-2024-chain-of-event](yao-2024-chain-of-event.md) | (Yao et al., 2024) | Learned event chains "beat experts"; random split, gap about one incident on one dataset. |
+| [ahmed-2023-llm-root-cause-mitigation](ahmed-2023-llm-root-cause-mitigation.md) | (Ahmed et al., 2023) | Early fine-tuned LLMs on incident text; text-only, overstated "beats all baselines". |
+| [zheng-2024-lemma-rca](zheng-2024-lemma-rca.md) | (Zheng et al., 2024) | Multi-modal RCA dataset: metrics and logs only, about 4 scored cases per IT system. |
+
+## Systems, apps and tracing foundations (added 10-12-2026)
+
+| Notes | Cite | Why it matters |
+|---|---|---|
+| [zhou-2018-train-ticket](zhou-2018-train-ticket.md) | (Zhou et al., 2021) | Train Ticket origin (TSE); its memory-limit and SSL faults were never located with logs or app traces. |
+| [gan-2019-deathstarbench](gan-2019-deathstarbench.md) | (Gan et al., 2019) | Benchmark suite without labelled faults; low CPU use can hide the blocking culprit (supports wait-based blueprints). |
+| [desnoyers-2006-lttng](desnoyers-2006-lttng.md) | (Desnoyers & Dagenais, 2006) | LTTng design; "about 2%" overhead excludes a 9.5% syscall-heavy load. |
+| [gebai-2018-tracer-survey](gebai-2018-tracer-survey.md) | (Gebai & Dagenais, 2018) | LTTng 92 ns/event vs ftrace 116, perf 121, eBPF 128-140; micro-benchmarks only, so we need our own overhead numbers. |
+| [sigelman-2010-dapper](sigelman-2010-dapper.md) | (Sigelman et al., 2010) | App tracing shows where, not why; says kernel events would help (p. 13). |
+| [mace-2015-pivot-tracing](mace-2015-pivot-tracing.md) | (Mace et al., 2015) | Targeted dynamic tracing needs to know where to look; queries can run offline on stored events. |
+
+## Agent foundations and failure attribution (added 10-12-2026)
+
+| Notes | Cite | Why it matters |
+|---|---|---|
+| [yao-2023-react](yao-2023-react.md) | (Yao et al., 2023) | Base agent loop; prompts alone move results 48 to 71 (best picked on test): wording-sensitivity threat for blueprints. |
+| [deshpande-2025-trail](deshpande-2025-trail.md) | (Deshpande et al., 2025) | 20-category error taxonomy for agent runs; LLM judges score poorly, so human-check any LLM labelling of our transcripts. |
+| [zhang-2025-which-agent-fails](zhang-2025-which-agent-fails.md) | (Zhang et al., 2025) | Failure attribution to agent and step; our correct/wrong/no-blueprint reruns do the fix-and-rerun test it only defines. |
