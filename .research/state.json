@@ -10,7 +10,7 @@
   "gate_requests": {},
   "tasks": {
     "T0.1": {
-      "title": "Collect the 15 missing problem families",
+      "title": "Collect the missing problem families (15 + T0.0 picks)",
       "status": "todo",
       "scope": [
         "dataset/preparation/*",
@@ -204,6 +204,17 @@
       "status": "todo",
       "scope": [
         "Blueprint/eval/t10_1/*"
+      ]
+    },
+    "T0.0": {
+      "title": "Mine the partner's Jira tickets for uncovered problems",
+      "status": "todo",
+      "scope": [
+        "Blueprint/ticket-mining/*",
+        "Blueprint/latency/CANDIDATE-PROBLEMS.md",
+        "dataset/preparation/fault_catalog.md",
+        ".gitignore",
+        "Blueprint/eval/t0_0/*"
       ]
     }
   },

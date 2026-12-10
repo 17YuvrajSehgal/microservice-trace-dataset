@@ -416,5 +416,41 @@
     "options": [],
     "recommend": "",
     "after": ""
+  },
+  {
+    "id": "Q-016",
+    "text": "Jira ticket mining for new blueprints: is it part of this paper's plan (before the final freeze), and where may the NDA ticket data be processed?",
+    "blocking": true,
+    "needs": "owner",
+    "context": "Decides whether a mining task is added before T0.1 (it changes how many families are collected) and which machine and model may read the tickets.",
+    "status": "answered",
+    "asked_at": "2026-12-10T17:29-05:00",
+    "asked_by": "claude",
+    "answer": "A: in this plan, capped, before T0.1. Machine: laptop if its performance is enough, otherwise Nibi.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-10T17:29-05:00",
+    "issue": null,
+    "default": "",
+    "found": "User idea: thousands of partner Jira tickets (JSON, under NDA) could show real problems we have no blueprint for. Tickets have no traces we can publish, so each new problem must still be reproduced and collected on our testbed. Cloud LLM APIs must not read the raw tickets; a local model on the laptop or on Nibi can.",
+    "sources": [
+      "research-docs/PLAN.md",
+      "Blueprint/latency/CANDIDATE-PROBLEMS.md"
+    ],
+    "options": [
+      {
+        "label": "A",
+        "tradeoff": "in this plan, time-boxed, before T0.1; cap on new families"
+      },
+      {
+        "label": "B",
+        "tradeoff": "coverage analysis only in this paper"
+      },
+      {
+        "label": "C",
+        "tradeoff": "follow-up work"
+      }
+    ],
+    "recommend": "A with a cap of about 10 uncovered problems.",
+    "after": ""
   }
 ]

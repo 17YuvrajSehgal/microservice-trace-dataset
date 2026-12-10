@@ -154,3 +154,7 @@
 - **Blueprint compartments (supervisor idea, Q-015).** Today's yaml already has six fixed groups in all 75
   blueprints; missing are fixed categories, a shared tool library (585 copies of 92 tools), structured links and
   a knowledge graph. Explainer for her: research-docs/docs/blueprint-structure.md. T0.2 waits for her answer.
+- **Jira ticket mining (T0.0, Q-016).** Mine the partner's tickets for problems we have no blueprint for; at most
+  10 go into the collection. NDA rule: local model only (laptop, else Nibi), no cloud LLM, nothing raw in git; only
+  a reviewed table of generic problems and counts leaves the machine. Why capped: each new problem still needs
+  reproduction, collection and a blueprint.

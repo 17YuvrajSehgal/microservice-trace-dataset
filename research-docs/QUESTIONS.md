@@ -27,6 +27,17 @@ None.
 
 ## Answered or skipped (newest first)
 
+- **Q-016** [blocking] (needs: owner; asked 2026-12-10 by claude)
+  Jira ticket mining for new blueprints: is it part of this paper's plan (before the final freeze), and where may the NDA ticket data be processed?
+  _Why it matters:_ Decides whether a mining task is added before T0.1 (it changes how many families are collected) and which machine and model may read the tickets.
+  _What was found:_ User idea: thousands of partner Jira tickets (JSON, under NDA) could show real problems we have no blueprint for. Tickets have no traces we can publish, so each new problem must still be reproduced and collected on our testbed. Cloud LLM APIs must not read the raw tickets; a local model on the laptop or on Nibi can.
+  _Where it comes from:_ [research-docs/PLAN.md](PLAN.md); [Blueprint/latency/CANDIDATE-PROBLEMS.md](../Blueprint/latency/CANDIDATE-PROBLEMS.md)
+  - option **A**: in this plan, time-boxed, before T0.1; cap on new families
+  - option **B**: coverage analysis only in this paper
+  - option **C**: follow-up work
+  _Recommendation:_ A with a cap of about 10 uncovered problems.
+  **Answer:** A: in this plan, capped, before T0.1. Machine: laptop if its performance is enough, otherwise Nibi.  
+  _by Yuvraj Sehgal on 2026-12-10T17:29_
 - **Q-014** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Where do AI-assisted blueprint authoring and self-evolving blueprints (Q-006 feedback) go: this method paper or a follow-up?
   _Why it matters:_ Decides the RQs and tasks before G2, and the evaluation design (self-evolution changes blueprints, so it needs its own fair test).
