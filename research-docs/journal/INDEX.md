@@ -83,3 +83,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0079](0079-2026-12-10-t0-1-recipe-designs-drafted-for-the-15-missing-fam.md) 2026-12-10 · note · T0.1 recipe designs drafted for the 15 missing families (design only)
 - [0080](0080-2026-12-10-ticket-mining-first-745-tickets-reviewed-script-v2.md) 2026-12-10 · note · Ticket mining: first 745 tickets reviewed; script v2; cluster run planned
 - [0081](0081-2026-12-10-q-019-answered-a-thinking-off-for-all-tickets-for-.md) 2026-12-10 · question · Q-019 answered: A: thinking off for all tickets for now.
+- [0082](0082-2026-12-10-ticket-mining-run-complete-on-trillium-620-problem.md) 2026-12-10 · result · Ticket mining run complete on Trillium: 620 problem records from 2,405 tickets (384 shareable)
