@@ -59,7 +59,7 @@ if [[ -n "${PROG_CGROUP:-}" ]]; then
     ENTER_CG="echo \$\$ | sudo tee $PROG_CGROUP/cgroup.procs > /dev/null; "
 fi
 # shellcheck disable=SC2086
-setsid bash -c "${ENTER_CG}${ULIMIT_N:+ulimit -n $ULIMIT_N; }exec ${PIN:+taskset -c $PIN }$CMD" > >(python3 -u "$V4/lib/stamp.py" > "$OUT/logs/program.log") 2>&1 &
+setsid bash -c "${ENTER_CG}${ULIMIT_N:+ulimit -n $ULIMIT_N; }${ULIMIT_C:+ulimit -c $ULIMIT_C; }exec ${PIN:+taskset -c $PIN }$CMD" > >(python3 -u "$V4/lib/stamp.py" > "$OUT/logs/program.log") 2>&1 &
 PID=$!
 cd - > /dev/null
 sleep 2

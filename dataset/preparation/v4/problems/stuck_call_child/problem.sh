@@ -1,0 +1,5 @@
+# stuck_call_child - the `child` setting of stuck_call: each client worker waits for a child process that sleeps
+# for ever. Same family, same recipe; see ../stuck_call/problem.sh.
+STUCK_KIND=child
+# shellcheck source=/dev/null
+source "$V4/problems/stuck_call/problem.sh"
