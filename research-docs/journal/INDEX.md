@@ -99,3 +99,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0095](0095-2026-12-11-moved-to-stage-3-execute.md) 2026-12-11 · stage · moved to stage 3 Execute
 - [0096](0096-2026-12-11-g3-approved-for-t0-0.md) 2026-12-11 · gate · G3 approved for T0.0
 - [0097](0097-2026-12-11-t0-0-complete-mine-the-partner-s-jira-tickets-for-.md) 2026-12-11 · task-done · T0.0 complete: Mine the partner's Jira tickets for uncovered problems
+- [0098](0098-2026-12-11-t0-1-started-batch-5a-recipes-written-pilots-runni.md) 2026-12-11 · note · T0.1 started: batch 5a recipes written, pilots running on both VMs
