@@ -113,3 +113,6 @@ ciena*.json
 Blueprint/ticket-mining/data/
 Blueprint/ticket-mining/out/
 Blueprint/ticket-mining/out_v2/
+Blueprint/ticket-mining/*.json
+Blueprint/ticket-mining/*.jsonl
+Blueprint/ticket-mining/out*/

@@ -480,3 +480,7 @@ Look-alikes to rule out when the blueprints are built (predictions): `v4_signal_
 `v4_oom_kill` and `crash_loop` all end in "a worker dies and is started again"; they differ only in who ended it
 (another process, the kernel after a fault, the OOM killer, the worker itself). `v4_stuck_call`, `deadlock` and
 `dependency_outage` all end in "a thread asleep for ever"; they differ in what it waits on.
+
+Note added 2026-12-11, before any run: `v4_oom_kill` is registered as a new SETTING of the existing `svc_mem_cap`
+mechanism (a process ended by the OOM killer) in the controlled programs, not as a new family. Its prediction in
+the table above stands. The batch therefore adds nine families and one setting.

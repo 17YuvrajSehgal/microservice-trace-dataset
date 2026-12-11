@@ -1,60 +1,39 @@
-# T0.0: final problem list from the partner's tickets (11-12-2026)
+# T0.0: problem list from the partner's tickets (rewritten 11-12-2026 after review)
 
-All 620 problem records were read in full by eight reader agents (about 78 records each) and labelled against one
-brief: one of our 79 existing problems, a new candidate family, or "not an operating-system problem". The labels
-were merged and counted by `Blueprint/ticket-mining/coverage.py`. Label files and records stay git-ignored.
-Method limits are at the end.
+All numbers below come from `Blueprint/ticket-mining/coverage.py` over one label file (git-ignored). Population:
+**all 620 problem records**, unless a line says otherwise. An independent review of this task found gaps; the
+section "Limits and open review points" lists them. This file replaces the family tables of
+`t0_0-ticket-findings.md`, which was a first reading by hand.
 
-## Correction, 11-12-2026 (after the list below was written)
+## How the labels were made
 
-Before registering the families, each was checked against the mechanisms we already have. **"Blocked on a silent
-network peer" (13 records) is our existing `dependency_outage`** (one service frozen, its callers block), so it is
-counted there now. The new family 1 is narrower: a thread stuck for ever on a pipe, a terminal or a child (9
-records). With that, the existing library covers **95 of the 207** operating-system-level problems (46%), and the
-ten new families registered for collection (`Blueprint/latency/CANDIDATE-PROBLEMS.md` section I) would raise it to
-**181 of 207 (87%)**. The table "what to build next" below still shows the first grouping; the exact counts further
-down are regenerated and current.
+- A local model on the cluster rewrote each ticket as a generic record (2,405 tickets mined, 620 problems).
+- Eight reader agents each read about 78 records in full and gave every record one label: one of our 79 existing
+  problems, a new group, or "not operating-system-level". **One reading. No second rater, no human check.**
+- 33 records labelled "new, other" were grouped by hand from the readers' short notes.
+- Two reader labels are counted under an existing family by our rule "one family, one mechanism": a thread
+  waiting on a network peer that stopped answering (13) is `dependency_outage`; a process ended by the OOM killer
+  (11) is `svc_mem_cap`. The readers had both families on their list and did not choose them, so the coverage
+  below is given both ways.
 
-## Result in three numbers
+## Counts
 
-- **620** real problems. **207 (33%)** have a cause at operating-system level; **413 (67%)** do not (wrong build
-  logic, wrong settings, an outside service down, no cause given).
-- Of the 207, our existing library covers **82 (40%)**, in 24 families.
-- The other **125** fall into 15 new candidate families.
+Population: 620 records.
 
-## The problem list: what to build next
+- Operating-system-level cause: 207 (33%). Not operating-system-level: 413 (67%).
+- In an existing family: **106** = 51% of the operating-system-level records, 17% of all records.
+  - by the readers' labels alone: 82 (40% of operating-system-level)
+  - plus 13 records folded into `dependency_outage` by rule 1
+  - plus 11 records folded into `svc_mem_cap` by rule 1
+- In the nine new families registered for collection: 68. With them: 174 of 207 operating-system-level records (84%), 28% of all records.
 
-Ranked by ticket count and by how well a kernel trace should show the cause. "Yes" in the last column means
-kernel-visible in most of its records.
+### Existing families (26 families, 106 records)
 
-| # | New family | Tickets | Kernel trace | What the tickets describe | Proposal |
-|---|---|---|---|---|---|
-| 1 | **Blocked for ever in one system call** | 22 | yes | a thread sleeps for hours in `read`, `recv`, `poll`, `open` or `wait`: the network peer went silent, a named pipe or terminal has no writer, a child never exits; no timeout | **Build.** One family, three settings (socket, pipe, child) |
-| 2 | **Killed by the OOM killer** | 11 | yes | too many parallel compile or link jobs; the kernel kills one | **Build**, or extend the memory-limit family |
-| 3 | **Network file system** | 11 | yes | very many small file operations, each waiting a round trip; stale handles; files visible late | **Build.** Needs an NFS server on the testbed |
-| 4 | **Killed by an unknown sender** | 8 | yes | SIGTERM or SIGKILL arrives; nobody knows from where | **Build.** Cheap, and only a kernel trace names the sender |
-| 5 | **Timeout too short** | 13 | partly | limits of 1 s to 1 min cut operations that normally need longer | **Build.** This is synthetic candidate E2 |
-| 6 | **Crash by signal** | 15 | partly | SIGSEGV, SIGBUS, SIGABRT from bad memory, an assertion, a wrong library | **Build small**, next to `crash_loop` |
-| 7 | **Leftover lock** | 7 | partly | a lock file from a dead process blocks later work | Build if cheap: retries on "file exists" |
-| 8 | **Orphaned processes** | 5 | yes | children outlive a killed job and use CPU and memory | **Build small** |
-| 9 | **A system call fails on a kernel limit** | 4 | yes | no memory to start a process, argument list too long, semaphore limit, entropy | Extend the error-return tool (as for `pid_limit`) |
-| 10 | **Overhead on every file call** | 3 | yes | an audit service slows each operation | **Build.** A realistic form of synthetic candidate H1 |
-| - | The virtual machine's host | 14 | no | CPU steal, emulated devices, resets, migration | Skip: not visible from inside the guest |
-| - | Reboot, boot or hardware fault | 6 | no | | Skip |
-| - | Synchronized retries, runaway writer, application races | 6 | partly | | Skip: too few, or covered by `retry_storm` and `disk_full` |
-
-With families 1 to 10 the library would cover **181 of the 207** operating-system-level problems (87%), up from 82.
-
-## Exact counts
-
-Records: 620. Operating-system-level: 207 (33%) = existing families 95 + new candidates 112. Not operating-system-level: 413 (67%).
-
-### Existing families (25 families, 95 records)
-
-| Family | Records | Kernel trace shows the cause: yes | partly | no |
+| Family | Records | Reader judged a kernel trace would show the cause: yes | partly | no |
 |---|---|---|---|---|
 | `disk_full` | 30 | 11 | 19 | 0 |
 | `dependency_outage` | 13 | 6 | 7 | 0 |
+| `svc_mem_cap` | 11 | 9 | 2 | 0 |
 | `anomaly_cpu` | 6 | 6 | 0 | 0 |
 | `slow_query` | 5 | 0 | 5 | 0 |
 | `db_table_lock` | 5 | 0 | 5 | 0 |
@@ -79,29 +58,30 @@ Records: 620. Operating-system-level: 207 (33%) = existing families 95 + new can
 | `anomaly_disk` | 1 | 0 | 1 | 0 |
 | `code_regex_backtrack` | 1 | 0 | 1 | 0 |
 
-### New candidate families (112 records)
+### New groups (101 records); the first nine are registered for collection
 
-| Family | Records | Kernel trace shows the cause: yes | partly | no |
+| Family | Records | Reader judged a kernel trace would show the cause: yes | partly | no |
 |---|---|---|---|---|
-| Process crashes with SIGSEGV, SIGBUS or SIGABRT | 15 | 3 | 12 | 0 |
+| **Process crashes on a fault signal (SIGSEGV, SIGBUS, SIGABRT)** (`crash_signal`) | 15 | 3 | 12 | 0 |
+| **A configured timeout shorter than the operation normally needs** (`short_timeout`) | 13 | 0 | 10 | 3 |
+| **Stuck for ever in one system call on a pipe, a terminal or a child** (`stuck_call`) | 9 | 6 | 3 | 0 |
+| **Killed by a signal from another process** (`signal_kill`) | 8 | 8 | 0 | 0 |
+| **Network file system: many small operations, each waiting a round trip** (`slow_network_fs`) | 7 | 5 | 2 | 0 |
+| **A leftover lock file or lock blocks later work** (`stale_lock`) | 7 | 0 | 7 | 0 |
+| **Children outlive their killed parent and keep using resources** (`orphan_procs`) | 5 | 3 | 2 | 0 |
+| **An audit service or interception library slows every file call** (`audit_overhead`) | 3 | 2 | 1 | 0 |
+| **Leaked System V semaphores use up a kernel limit** (`sem_leak`) | 1 | 1 | 0 | 0 |
 | The virtual machine's host: CPU steal, emulated devices, resets, migration | 14 | 0 | 9 | 5 |
-| A configured timeout is shorter than the operation normally needs | 13 | 0 | 10 | 3 |
-| Network file system: slow per-operation round trips, stale handles, late visibility | 11 | 6 | 5 | 0 |
-| The kernel's OOM killer ends a process (too much in parallel, too little memory) | 11 | 9 | 2 | 0 |
-| Stuck for ever in one system call on a local object (pipe or terminal with no writer, child that never exits) | 9 | 6 | 3 | 0 |
-| Killed by SIGTERM or SIGKILL from an unknown sender | 8 | 8 | 0 | 0 |
-| A leftover lock file or lock blocks later operations | 7 | 0 | 7 | 0 |
 | Reboot, boot-time or hardware fault | 6 | 0 | 4 | 2 |
-| Children outlive their parent or a job timeout and keep using resources | 5 | 3 | 2 | 0 |
-| A system call fails on a kernel limit (ENOMEM on spawn, E2BIG, semaphore limit, entropy) | 4 | 3 | 1 | 0 |
+| Network file system: stale handle, late visibility, truncated file | 4 | 1 | 3 | 0 |
+| Another kernel limit: no memory to start a process, argument list too long, entropy | 3 | 2 | 1 | 0 |
 | Application-level race or worker crash | 3 | 0 | 3 | 0 |
-| An audit service or interception library slows every file call | 3 | 2 | 1 | 0 |
 | Many clients retry at the same moment | 2 | 1 | 1 | 0 |
 | A loop writes without end and fills a disk | 1 | 1 | 0 | 0 |
 
 ### Not operating-system-level (413 records)
 
-| Family | Records | Kernel trace shows the cause: yes | partly | no |
+| Family | Records | Reader judged a kernel trace would show the cause: yes | partly | no |
 |---|---|---|---|---|
 | Wrong script or tool logic | 159 | 0 | 15 | 144 |
 | Wrong setting, permission, credential | 98 | 0 | 21 | 77 |
@@ -110,20 +90,61 @@ Records: 620. Operating-system-level: 207 (33%) = existing families 95 + new can
 | No cause given | 43 | 0 | 17 | 26 |
 | Too few machines for the work | 23 | 0 | 5 | 18 |
 
-## What this means for the 15 synthetic candidates of T0.1
+Keyword filter, problems of any kind in 300 random dropped tickets: 15 (5.0%; 95% interval 3.1% to 8.1%), so 367 to 972 in the 12,019 dropped tickets.
 
-Supported by tickets: E2 wrong timeout (13 records), H1 kernel hot path as audit overhead (3), B1 slow memory leak
-(seen inside the OOM and heap records), E4 partly (synchronized retries, 2). No ticket support: A5, A6, A7, B6, B7,
-C6, C8, D7, E9, E14, H5. Replacing the unsupported ones by families 1 to 10 is decision Q-018 (a change to the
-locked plan).
+Keyword filter, operating-system-level problems in 300 random dropped tickets: 2 (0.7%; 95% interval 0.2% to 2.4%), so 22 to 288 in the 12,019 dropped tickets.
 
-## Limits
+For the 548 records that remain after 72 were set aside (possibly identifying items):
 
-- **The ticket set is about build and CI infrastructure.** 32 of 620 problems are product software on a device.
-- **Labels come from one reading by a language model**, not from two human raters. Each reader listed its doubtful
-  choices (about 40 records); they were not re-labelled. Counts of small families can move by one or two.
-- **"Existing family" is a strict match of mechanism.** A looser hand reading on 10-12 found more matches.
-- **The keyword filter drops about half of all problems** (15 of 300 sampled dropped tickets were problems).
-- **The records are not fully anonymous.** The readers reported 72 of 620 records (12%) that may still hold an
-  identifying item (release and build numbers, internal tool or component names, site names, exact dates). The
-  automatic check cannot find these. The record file must not be published.
+Population: 548 records (72 set aside).
+
+- Operating-system-level cause: 195 (36%). Not operating-system-level: 353 (64%).
+- In an existing family: **101** = 52% of the operating-system-level records, 18% of all records.
+  - by the readers' labels alone: 79 (41% of operating-system-level)
+  - plus 11 records folded into `dependency_outage` by rule 1
+  - plus 11 records folded into `svc_mem_cap` by rule 1
+- In the nine new families registered for collection: 63. With them: 164 of 195 operating-system-level records (84%), 30% of all records.
+
+## What this supports, and what it does not
+
+- **Supported:** most problems in this ticket set (two thirds) are not operating-system-level. Of the ones that
+  are, about half fall in families we have, between 40% (readers' labels alone) and 51% (with the two fold-ins).
+- **Supported:** nine mechanisms with no family in the library, registered for collection as v4 batch 5
+  (`Blueprint/latency/CANDIDATE-PROBLEMS.md` section I). `oom_kill` is collected too, as a new setting of the
+  existing `svc_mem_cap` mechanism in the controlled programs, not as a new family.
+- **An upper bound, not a result:** "174 of 207 with the nine new families". It counts records by label. Whether
+  a blueprint for a family diagnoses those incidents is not tested by anything here.
+- **Not supported:** any statement about the partner's product in the field. 465 of 620 problems are build and CI
+  infrastructure; 32 are product software on a device.
+- **Not measured:** the column "reader judged a kernel trace would show the cause". No ticket has a trace. Three
+  registered families have no or few "yes" judgements (`short_timeout` 0 of 13, `stale_lock` 0 of 7,
+  `crash_signal` 3 of 15). They are registered because we predict a signal (see the fault catalog entry), and each
+  is dropped if the first labelled run shows no clear difference between fault and baseline.
+
+## Groups not registered, and why
+
+| Group | Records | Reason |
+|---|---|---|
+| The virtual machine's host | 14 | The cause is outside the traced machine (argued, not measured) |
+| Reboot, boot-time or hardware fault | 6 | Not a software fault we can switch on and off in a run |
+| Network file system: stale handle, late visibility, truncated file | 4 | Three different mechanisms with 1 to 2 records each |
+| Another kernel limit (no memory to start a process, argument list too long, entropy) | 3 | One record each; the same error-return pattern as families we have |
+| Application-level race or worker crash | 3 | No operating-system mechanism in common |
+| Many clients retry at the same moment | 2 | Too few records; close to `retry_storm` but not the same |
+| A loop writes without end and fills a disk | 1 | One record; it ends as `disk_full` |
+
+## Limits and open review points
+
+1. **The pilot of the task contract was not done.** The plan asks the owner to label 50 tickets by hand and to
+   report agreement with the model before the full run. Without it the 1,784 "not a problem" decisions and the
+   207 / 413 split have no measured accuracy.
+2. **Labels from one model reading.** The readers listed about 40 doubtful choices; these were not re-labelled.
+   94 of 620 records were rated "poor" (vague or no cause).
+3. **The keyword filter.** Its misses are estimated from 300 random dropped tickets (last lines of the counts): 15
+   problems of any kind, 2 of them operating-system-level. The intervals are wide. The 620 records mix 605 from
+   kept tickets with these 15 unweighted.
+4. **Ticket selection.** One ticket file, mostly one infrastructure project.
+5. **Data rule.** The plan says only a cleaned table leaves the cluster after the owner has read it. In practice
+   the owner allowed the assistant, and then reader agents, to read the generic records; the readers found
+   possibly identifying items in 72 of them. This departure needs a recorded owner decision (see QUESTIONS.md).
+6. **Result files** are in `research-docs/docs/` (the engine's place for documents), not in `Blueprint/eval/t0_0/`.

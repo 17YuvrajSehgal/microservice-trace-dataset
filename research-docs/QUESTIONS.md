@@ -51,9 +51,26 @@ None.
   - option **D**: leave both as they are
   _Recommendation:_ B now (cheap), A only if product-team tickets are expected among the dropped ones.
   _Deferred. Default for now:_ Do not mine the dropped tickets and leave the 236 blocked records on Trillium, until the owner has looked at the 384 shareable records.
+- **Q-022** (needs: owner; asked 2026-12-11 by claude)
+  T0.0 review: accept the departures from the plan's data rule, and how to close the pilot and labelling gaps?
+  _Why it matters:_ An independent review found T0.0 not done against its locked contract. Two points only the owner can decide. T0.1 (collection scripts) cannot formally start until T0.0 is closed.
+  _What was found:_ (1) Data rule: the plan says the tickets never go to a cloud LLM and only a cleaned table of generic names, mechanisms and counts leaves the cluster after the owner has read it. In practice the owner allowed the assistant (a cloud model) to read the generic records, then the blocked records, and eight reader agents read all 620; they found possibly identifying items in 72 records. (2) Pilot: the plan asks the owner to label 50 tickets by hand and report agreement with the model before the full run; it was skipped. (3) Labels come from one model reading with no second rater. Fixed already without a decision: one population in every table, stale numbers removed, coverage given as a range (40% to 51% of OS-level records), the kernel column renamed to 'reader judged', incident-level detail removed from the public findings document, filter recall with its interval.
+  _Where it comes from:_ [research-docs/docs/t0_0-problem-list.md](docs/t0_0-problem-list.md); [research-docs/PLAN.md](PLAN.md)
+  - option **A**: owner labels 50 tickets now (about 1 hour) and accepts the data-rule departure in writing; then G3
+  - option **B**: change the plan (/major-change): drop the pilot, accept single-reading labels as a stated limit, restate the data rule as 'generic records may be read by the assistant with the owner's permission'
+  - option **C**: add a second independent labelling of the 207 OS-level records by agents (about 0.5M tokens) and report agreement, plus A or B for the pilot
+  _Recommendation:_ A plus C: the pilot is one hour of the owner's time and gives the only human check; a second reading gives an agreement number a reviewer will ask for.
+  _Deferred. Default for now:_ Until decided: the record files stay git-ignored and are not read further by any cloud model; T0.0 stays open (no G3); the nine families and the oom_kill setting stay registered.
 
 ## Answered or skipped (newest first)
 
+- **Q-023** (needs: owner; asked 2026-12-11 by claude)
+  Which ticket-derived problems does the owner pick for the T0.1 collection?
+  _Why it matters:_ The plan lets the owner pick at most 10 uncovered problems from the ticket mining.
+  _What was found:_ Ten were listed; a check against existing mechanisms made oom_kill a setting of svc_mem_cap and the silent-peer group part of dependency_outage.
+  _Where it comes from:_ [Blueprint/latency/CANDIDATE-PROBLEMS.md](../Blueprint/latency/CANDIDATE-PROBLEMS.md)
+  **Answer:** Add the new ticket-derived problems to the candidates and collect them (the nine families plus oom_kill as a setting).  
+  _by Yuvraj Sehgal on 2026-12-11T12:39_
 - **Q-021** (needs: owner; asked 2026-12-11 by claude)
   The 72 ticket records that may still hold an identifying item: clean them, or keep the file private as it is?
   _Why it matters:_ Decides whether more work goes into the record file, and whether any record text could ever be shown in a paper or released.

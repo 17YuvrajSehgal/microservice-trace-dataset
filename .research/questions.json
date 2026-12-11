@@ -624,5 +624,63 @@
     ],
     "recommend": "B for now. A only if record text is needed in a paper, and then with the partner's review first.",
     "after": ""
+  },
+  {
+    "id": "Q-022",
+    "text": "T0.0 review: accept the departures from the plan's data rule, and how to close the pilot and labelling gaps?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "An independent review found T0.0 not done against its locked contract. Two points only the owner can decide. T0.1 (collection scripts) cannot formally start until T0.0 is closed.",
+    "status": "open",
+    "asked_at": "2026-12-11T12:39-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Until decided: the record files stay git-ignored and are not read further by any cloud model; T0.0 stays open (no G3); the nine families and the oom_kill setting stay registered.",
+    "found": "(1) Data rule: the plan says the tickets never go to a cloud LLM and only a cleaned table of generic names, mechanisms and counts leaves the cluster after the owner has read it. In practice the owner allowed the assistant (a cloud model) to read the generic records, then the blocked records, and eight reader agents read all 620; they found possibly identifying items in 72 records. (2) Pilot: the plan asks the owner to label 50 tickets by hand and report agreement with the model before the full run; it was skipped. (3) Labels come from one model reading with no second rater. Fixed already without a decision: one population in every table, stale numbers removed, coverage given as a range (40% to 51% of OS-level records), the kernel column renamed to 'reader judged', incident-level detail removed from the public findings document, filter recall with its interval.",
+    "sources": [
+      "research-docs/docs/t0_0-problem-list.md",
+      "research-docs/PLAN.md"
+    ],
+    "options": [
+      {
+        "label": "A",
+        "tradeoff": "owner labels 50 tickets now (about 1 hour) and accepts the data-rule departure in writing; then G3"
+      },
+      {
+        "label": "B",
+        "tradeoff": "change the plan (/major-change): drop the pilot, accept single-reading labels as a stated limit, restate the data rule as 'generic records may be read by the assistant with the owner's permission'"
+      },
+      {
+        "label": "C",
+        "tradeoff": "add a second independent labelling of the 207 OS-level records by agents (about 0.5M tokens) and report agreement, plus A or B for the pilot"
+      }
+    ],
+    "recommend": "A plus C: the pilot is one hour of the owner's time and gives the only human check; a second reading gives an agreement number a reviewer will ask for.",
+    "after": ""
+  },
+  {
+    "id": "Q-023",
+    "text": "Which ticket-derived problems does the owner pick for the T0.1 collection?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "The plan lets the owner pick at most 10 uncovered problems from the ticket mining.",
+    "status": "answered",
+    "asked_at": "2026-12-11T12:39-05:00",
+    "asked_by": "claude",
+    "answer": "Add the new ticket-derived problems to the candidates and collect them (the nine families plus oom_kill as a setting).",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T12:39-05:00",
+    "issue": null,
+    "default": "The nine families I1 and I3 to I10 plus oom_kill as a setting of svc_mem_cap, as registered on 11-12-2026.",
+    "found": "Ten were listed; a check against existing mechanisms made oom_kill a setting of svc_mem_cap and the silent-peer group part of dependency_outage.",
+    "sources": [
+      "Blueprint/latency/CANDIDATE-PROBLEMS.md"
+    ],
+    "options": [],
+    "recommend": "",
+    "after": ""
   }
 ]

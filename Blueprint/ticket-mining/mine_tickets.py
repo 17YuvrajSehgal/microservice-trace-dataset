@@ -295,7 +295,7 @@ systemd journald syslog cron docker kubernetes cgroup cgroups ext4 ext3 ext2 xfs
 overlayfs futex mutex semaphore spinlock rwlock rcu softirq hardirq ksoftirqd kworker kswapd kthreadd khugepaged jbd2
 kcompactd migration watchdog strace ltrace perf ftrace lttng ebpf bpf gdb valgrind top htop vmstat iostat mpstat dmesg
 tcpdump wireshark netstat sar ps free pmap lsof ss ethtool iperf malloc calloc realloc mmap munmap brk fsync fdatasync
-fork vfork exec execve clone epoll select poll x86 x86_64 amd64 arm arm64 aarch64 mips powerpc ppc risc riscv lru tlb
+fork vfork exec execve clone epoll select poll x86 x86_64 amd64 arm arm64 aarch64 mips ppc risc riscv lru tlb
 mmu dram ddr sram bios uefi ethernet wifi lan wan vpn nat acl gpu led eeprom tcam sfp qsfp optical dwdm otn sonet sdh
 serdes pll adc dac pwm gpio jtag mib yang netconf restconf telnet ftp sftp tftp scp glibc libc musl pthread pthreads
 openssl zlib gcc clang llvm make cmake elf dwarf core coredump sigkill sigterm sigsegv sigabrt sigbus sigpipe sighup
@@ -329,12 +329,10 @@ o_rdonly o_wronly o_rdwr o_creat o_excl o_trunc o_append o_cloexec o_directory o
 at_fdcwd st_mode st_size st_ino st_nlink stat64 lstat64 fstat64 fopen64 open64 recv_into inet_ntop inet_pton uint8
 uint16 uint32 uint64 int8 int16 int32 int64 size_t ssize_t gfp_mask oom_score_adj futex_wait_queue_me
 trace_do_page_fault netif_receive_skb_internal sys_ioctl sys_read sys_write sys_futex switch_root ld_preload
-ld_library_path glibc_2 collect2 sysrq virbr0 ssh_exchange_identification lock_timeout egg_info ih_magic
-luad_precall luav_execute lua_pcall lua psycopg2 sqlite3 postgresql mysql mongodb qemu kvm git lfs smtp tacacs
-radius khtml gecko applewebkit chrome safari edg firefox win64 x64 url urls vms pids tids acls ips vcpus gcs
+ld_library_path glibc_2 collect2 sysrq ssh_exchange_identification lock_timeout egg_info psycopg2 sqlite3 postgresql mysql mongodb qemu kvm git lfs smtp chrome safari firefox win64 x64 url urls vms pids tids acls ips vcpus gcs
 vmexits vmexit get post put head from err it pm am utc gmt jan feb mar apr may jun jul aug sep oct nov dec mon tue
-wed thu fri sat sun el7 el8 el8uek red hat rhel centos ubuntu debian oracle useconcmarksweepgc useg1gc
-xshowsettings powerpc e500 ascii unicode html css javascript""".split())
+wed thu fri sat sun el7 el8 red hat rhel centos ubuntu debian oracle useconcmarksweepgc useg1gc
+xshowsettings powerpc ascii unicode html css javascript""".split())
 SAFE_TOKEN = re.compile(r"^(xm[sx]\d+[gmk]|[rxf]\d{1,2}|x[0-9a-f]{2}|u[0-9a-f]{4}|v\d|\d{2}p\d{2})$", re.I)
 try:  # on Linux every kernel symbol name is public: allow them (kernel functions in stack traces)
     with open("/proc/kallsyms") as _f:
