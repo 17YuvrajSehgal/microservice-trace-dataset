@@ -5,11 +5,11 @@
 - **Gates passed:** G1 by Yuvraj Sehgal on 2026-12-10, G2 by Yuvraj Sehgal on 2026-12-11
 - **Next gate:** G3 for each task; stage 3 ends when all 25 tasks are done
 - **Plan:** version 2, locked
-- **Tasks:** 0 of 25 done
-- **Active task:** T0.0: Mine the partner's Jira tickets for uncovered problems
-- **Task scope:** Blueprint/ticket-mining/*, Blueprint/latency/CANDIDATE-PROBLEMS.md, dataset/preparation/fault_catalog.md, .gitignore, Blueprint/eval/t0_0/*
-- **Next step:** T0.0: wait for the ticket run, review the pilot records, tune the leak check, then match records to the 79 problems. Meanwhile: design the T0.1 recipes for A6, C6, E4, E9.
+- **Tasks:** 1 of 25 done
+- **Active task:** T0.1: Collect the missing problem families (15 + T0.0 picks)
+- **Task scope:** dataset/preparation/*, dataset/catalog/*, Blueprint/latency/CANDIDATE-PROBLEMS.md, Blueprint/eval/t0_1/*
+- **Next step:** T0.1: write and pilot the v4 batch 5 recipes. First the five that need no program change (slow_network_fs, audit_overhead, signal_kill, oom_kill, orphan_procs), then the five that need code (short_timeout, crash_signal, stuck_call, stale_lock, sem_leak).
 - **Open questions:** 0 blocking, 6 other (see research-docs/QUESTIONS.md)
 - **Papers:** 169 registered: 160 read, 8 downloaded and not read yet, 0 candidates, 0 waiting for manual download, 1 unreadable, 0 unavailable
 - **Papers waiting for you to download:** 0 (see research-docs/literature/MISSING.md)
-- **Waiting for approval:** G3
+- **Waiting for approval:** nothing

@@ -97,3 +97,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0093](0093-2026-12-11-plan-version-2-t0-0-without-the-manual-50-ticket-p.md) 2026-12-11 · major-change · Plan version 2: T0.0 without the manual 50-ticket pilot; data rule as practised
 - [0094](0094-2026-12-11-g2-approved.md) 2026-12-11 · gate · G2 approved
 - [0095](0095-2026-12-11-moved-to-stage-3-execute.md) 2026-12-11 · stage · moved to stage 3 Execute
+- [0096](0096-2026-12-11-g3-approved-for-t0-0.md) 2026-12-11 · gate · G3 approved for T0.0
+- [0097](0097-2026-12-11-t0-0-complete-mine-the-partner-s-jira-tickets-for-.md) 2026-12-11 · task-done · T0.0 complete: Mine the partner's Jira tickets for uncovered problems
