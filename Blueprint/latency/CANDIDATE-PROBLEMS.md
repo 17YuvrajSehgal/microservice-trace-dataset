@@ -1,16 +1,20 @@
 # Candidate problems for the next collection (towards about 100)
 
-**Updated 08-12-2026**, from `dataset/catalog/` (the previous update, 28-11, was before the v4 batches). Status of every candidate, in one place:
+**Updated 10-12-2026**, from `dataset/catalog/` (1079 runs, 79 problems; includes v4 batches 3 and 4). The row
+notes inside tables A to H below were last edited on 08-12: for the 10 candidates of batches 3 and 4, this status
+table and the section "Collected in v4" are the current state. Status of every candidate, in one place:
 
 | status | count | which |
 |---|---|---|
 | collected in v3 | 32 | A1, A2, A3, A4, A8, C1, D1, D3, D4, D5, D6, D8, D9, D11, E5, E6, E11, F1, F2, F3, F4, F5, F6, F7, F8, G1, G2, G3, G5, H2, H3, and `slow_client` (new, in place of E3) |
-| collected in v4 only (controlled test programs) | 8 | B4, C3, D2, E1, E7, E8, E10, H4 (see "Collected in v4") |
-| parked | 7 | D7, D10, B1, B6, E2, H5, H6 (reasons in "Parked") |
-| removed (cancelled) | 8 | B3, B8, C2, C4, D12, E3, E13, G4 (reasons in "Removed") |
-| left, not started (no data) | 16 | see "Left" below |
+| collected in v4 only (controlled test programs) | 18 | B2, B4, B5, C2, C3, C4, C5, C7, D2, D10, E1, E7, E8, E10, E12, G6, H4, H6 (see "Collected in v4") |
+| parked | 5 | D7, B1, B6, E2, H5 (reasons in "Parked") |
+| removed (cancelled) | 6 | B3, B8, D12, E3, E13, G4 (reasons in "Removed") |
+| left, not started (no data) | 10 | A5, A6, A7, B7, C6, C8, E4, E9, E14, H1 (see "Left") |
 
-So 40 candidates have data and 30 do not (16 left, 7 parked, 7 removed; E3 is counted as removed and its replacement `slow_client` as collected).
+So 50 candidates have data and 21 do not (10 left, 5 parked, 6 removed; E3 is counted as removed and its
+replacement `slow_client` as collected). **The 10 left and the 5 parked are the collection list of plan task T0.1**
+(`research-docs/PLAN.md`), together with at most 10 problems from the partner's tickets (task T0.0).
 
 The 32 collected families have 5 aggressive runs each (Sock Shop, on Trillium) and three of
 them also 3 subtle runs. Rows in the tables are marked with their status.
@@ -194,7 +198,7 @@ Group 2 (code defects, images `catalogue-bugs:v3` and `frontend-bugs:v3`) collec
 ## Collected in v4 (controlled test programs, 08-12-2026 from the catalog)
 
 v4 runs small test programs in five languages (C, Go, Java, Node, Python) on one host, each problem with fault runs
-and healthy twins (the same program with nothing switched on). These 8 candidates exist ONLY there: no Sock Shop or
+and healthy twins (the same program with nothing switched on). These 18 candidates exist ONLY there: no Sock Shop or
 Train Ticket runs yet.
 
 | # | family | fault runs | healthy twins | languages | blueprint |
@@ -207,6 +211,19 @@ Train Ticket runs yet.
 | E8 | `slow_consumer` | 15 | 5 | all five | 64 |
 | E10 | `crash_loop` | 15 | 5 | all five | 60 |
 | H4 | `io_stall` | 15 | 5 | all five | 58 |
+| C5 | `slow_device` | 15 | 5 | all five | 65 |
+| C4 | `io_cap` | 15 | 5 | all five | 66 |
+| B5 | `page_cache_stolen` | 15 | 5 | all five | 67 |
+| B2 | `swap_thrash` | 3 | 1 | Go only | 68 |
+| H6 | `compound` (a new connection per request plus a CPU quota) | 15 | 5 | all five | 69 |
+| G6 | `file_scan` | 15 | 5 | all five | 70 |
+| E12 | `bad_port` | 15 | 5 | all five | 71 |
+| D10 | `wrong_dns` | 15 | 5 | all five | 72 |
+| C2 | `inode_full` | 15 | 5 | all five | 73 |
+| C7 | `writeback_throttle` | 15 | 5 | all five | 74 |
+
+The last ten rows are v4 batches 3 and 4 (collected 10-12-2026). C2 and C4 were "removed" and D10 and H6 "parked"
+for Sock Shop; in the controlled programs the fault can be switched on at run time, so they were collected there.
 
 v4 also re-collected 15 existing families in the same programs (422 v4 runs in all): from v3 `code_spin_loop`,
 `rt_hog`, `slow_reader`, `code_conn_churn`, `code_thread_leak`, `code_fd_leak`, `port_scan`, `syn_flood`,
@@ -226,15 +243,15 @@ v4 also re-collected 15 existing families in the same programs (422 v4 runs in a
 | H6 | compound fault | needs a wrapper that runs two recipes |
 | - | `io_cap` (C4) | kept as a possible kernel-only family: the limit holds the database's writes back (68.6 -> 16.0 KB/s) but no service notices. User decision 25-11: leave for now |
 
-## Left, not started (16; no data)
+## Left, not started (10; no data)
 
 | group | candidates | what they need |
 |---|---|---|
-| ready with what we have | A6, B5, C6, E4, E9, E12 | a recipe and a calibration; E4 needs a cache in the app, E12 a restart (front-end crash risk) |
-| needed events we did not record (profile v5 since 08-12-2026 records them; still to check on a recorded trace) | A5 (irq_*; needs traffic from another machine), A7 (power_*; the VM must allow frequency changes), B2 and B7 (mm_vmscan_*, page faults), C5 and C8 (block_* errors; a device-mapper target on the VM), C7 (writeback_*), G6 (openat paths, already in all syscalls), H1 (kernel function timing: still NOT in the profile) | a recipe, and the gate run's check_profile.py |
+| ready with what we have | A6, C6, E4, E9 | a recipe and a calibration; E4 needs a cache in the app |
+| needed events we did not record (profile v5 since 08-12-2026 records them; still to check on a recorded trace) | A5 (irq_*; needs traffic from another machine), A7 (power_*; the VM must allow frequency changes), B7 (mm_vmscan_*, page faults), C8 (block_* errors; a device-mapper target on the VM), H1 (kernel function timing: still NOT in the profile) | a recipe, and the gate run's check_profile.py |
 | need a change to the application or load | E14 (a correctness check in the load generator) | |
 
-Counted in "ready" are 6; "events" 9; "application" 1. (C3 and the three that needed a start-up change - B4, D2, E10 - were collected in v4 as test programs, where the fault can be switched on at run time.)
+Counted in "ready" are 4; "events" 5; "application" 1. (C3 and the three that needed a start-up change - B4, D2, E10 - were collected in v4 as test programs, where the fault can be switched on at run time.)
 
 ## Removed (cancelled)
 
