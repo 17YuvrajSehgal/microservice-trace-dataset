@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"runtime/debug"
+	"strings"
+	"syscall"
 	"time"
 )
 
@@ -14,6 +17,14 @@ func main() {
 		flag = "/dev/shm/v4_fault"
 	}
 	if os.Getenv("V4_ROLE") == "worker" {
+		if b, _ := os.ReadFile(flag); strings.TrimSpace(string(b)) == "abort" {
+			// crash_signal: run normally for 2 s, then die on a signal instead of an exit code
+			fmt.Printf("worker %d: up\n", os.Getpid())
+			time.Sleep(2 * time.Second)
+			debug.SetTraceback("crash") // without it the Go runtime catches SIGABRT and exits with code 2
+			syscall.Kill(os.Getpid(), syscall.SIGABRT)
+			select {} // the signal may arrive on another thread; do not run on meanwhile
+		}
 		if _, err := os.Stat(flag); err == nil {
 			fmt.Fprintf(os.Stderr, "worker %d: fatal: bad configuration, exiting\n", os.Getpid())
 			os.Exit(1)

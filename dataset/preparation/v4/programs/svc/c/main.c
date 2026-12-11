@@ -7,22 +7,30 @@
 #include <fcntl.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
+#include <poll.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
 #include <sys/socket.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
 static atomic_long reqs, errs, calls, accepted, open_conns, nth, opens, ferrs, tmpn;
 static const char *host = "127.0.0.1", *tmp_dir;          // V4_HOST, V4_TMP_DIR (batch 4)
+// batch 5: V4_SERVER_SLEEP_MS, V4_STUCK (1 fifo, 2 child), V4_FIFO, V4_LOCK_FILE, V4_SEM
+static int sleep_ms, stuck, sem_env;
+static const char *fifo = "/dev/shm/v4_fifo", *lock_file;
+static atomic_long lock_waits, sem_errs, semn;
 static char **files; static int nfiles;                    // file_scan: /usr/share/doc/*/copyright
 static pthread_mutex_t lat_m = PTHREAD_MUTEX_INITIALIZER;
 static double lat[40000];
@@ -65,6 +73,12 @@ static void work(void) {
     case THREAD: if (atomic_fetch_add(&nth, 1) % 10 == 0) { pthread_t t; pthread_create(&t, NULL, forever, NULL); pthread_detach(t); } break;
     case SLOW_SERVER: usleep(30000); break;
     }
+    if (sem_env && atomic_fetch_add(&semn, 1) % 10 == 0) {  // every 10th request: a semaphore set, removed at once unless sem_leak
+        int id = semget(IPC_PRIVATE, 1, IPC_CREAT | 0600);
+        if (id < 0) atomic_fetch_add(&sem_errs, 1);
+        else if (atomic_load(&mode) != SEM_LEAK) semctl(id, 0, IPC_RMID);
+    }
+    if (sleep_ms) usleep(sleep_ms * 1000);
 }
 
 static void *conn(void *a) {
@@ -124,6 +138,8 @@ static int one_request(int *fd, int timeout_ms, int to_port) {
     if (*fd < 0 && (*fd = dial(timeout_ms, to_port)) < 0) return -1;
     char b[1024]; size_t got = 0;
     if (send_all(*fd, "R 1024\n", 7)) goto bad;
+    // short_timeout: the socket timeout is rounded up to kernel ticks (5 ms waited 8 to 12 ms at 250 Hz); poll is exact
+    if (timeout_ms == 5 && poll(&(struct pollfd){.fd = *fd, .events = POLLIN}, 1, 5) <= 0) goto bad;
     while (got < sizeof b) { ssize_t k = recv(*fd, b, sizeof b - got, 0); if (k <= 0) goto bad; got += k; }
     return 0;
 bad:
@@ -131,18 +147,38 @@ bad:
 }
 
 static void *client(void *a) {
-    int fd = -1;
+    int fd = -1, tmo = retry_env ? 20 : 3000, stuck_done = 0;
+    char lock[600] = "";
+    if (lock_file) snprintf(lock, sizeof lock, "%s.%d", lock_file, (int)(long)a);
     double next = now_ms();
     for (;;) {
         next += 10;
         double d = next - now_ms();
         if (d > 0) usleep((useconds_t)(d * 1000)); else next = now_ms();
+        int m = atomic_load(&mode), st = m == SHORT_TIMEOUT, want = st ? 5 : retry_env ? 20 : 3000;
+        if (m != STUCK_CALL) stuck_done = 0;
+        else if (stuck && !stuck_done) {                    // one blocking call, no timeout, once per time the word is on
+            stuck_done = 1;
+            if (stuck == 1) { int f = open(fifo, O_RDONLY); if (f >= 0) close(f); }
+            else {
+                pid_t p = fork();
+                if (p == 0) { execlp("sleep", "sleep", "1000000", (char *)NULL); _exit(127); }
+                if (p > 0) waitpid(p, NULL, 0);
+            }
+        }
+        if (want != tmo) { tmo = want; if (fd >= 0) { close(fd); fd = -1; } }   // the timeout is set when dialling
+        if (*lock) {                                        // stale_lock: an existing lock file is waited for, for ever
+            int lf;
+            while ((lf = open(lock, O_WRONLY | O_CREAT | O_EXCL, 0644)) < 0 && errno == EEXIST) { atomic_fetch_add(&lock_waits, 1); usleep(10000); }
+            if (lf >= 0) close(lf);
+        }
         double t0 = now_ms();
         int ok = 0;
         // bad_port: a client set to the wrong port - it drops its connection and dials one where nothing listens
         int bad = atomic_load(&mode) == BAD_PORT;
         if (bad && fd >= 0) { close(fd); fd = -1; }
-        for (int i = 0; i < (retry_env ? 4 : 1) && !ok; i++) ok = one_request(&fd, retry_env ? 20 : 3000, bad ? port + 1 : port) == 0;
+        for (int i = 0; i < (retry_env && !st ? 4 : 1) && !ok; i++) ok = one_request(&fd, tmo, bad ? port + 1 : port) == 0;
+        if (*lock) unlink(lock);
         if (churn_env || atomic_load(&mode) == CHURN) { if (fd >= 0) close(fd); fd = -1; }
         if (!ok) { atomic_fetch_add(&errs, 1); continue; }
         atomic_fetch_add(&reqs, 1);
@@ -163,6 +199,11 @@ int main(void) {
     if (getenv("V4_READ_FILE") && (read_fd = open(getenv("V4_READ_FILE"), O_RDONLY)) >= 0) read_size = lseek(read_fd, 0, SEEK_END);
     if (getenv("V4_HOST") && *getenv("V4_HOST")) host = getenv("V4_HOST");
     if (getenv("V4_TMP_DIR") && *getenv("V4_TMP_DIR")) tmp_dir = getenv("V4_TMP_DIR");
+    if (getenv("V4_SERVER_SLEEP_MS")) sleep_ms = atoi(getenv("V4_SERVER_SLEEP_MS"));
+    if (getenv("V4_STUCK")) stuck = !strcmp(getenv("V4_STUCK"), "fifo") ? 1 : !strcmp(getenv("V4_STUCK"), "child") ? 2 : 0;
+    if (getenv("V4_FIFO") && *getenv("V4_FIFO")) fifo = getenv("V4_FIFO");
+    if (getenv("V4_LOCK_FILE") && *getenv("V4_LOCK_FILE")) lock_file = getenv("V4_LOCK_FILE");
+    sem_env = getenv("V4_SEM") && atoi(getenv("V4_SEM"));
     DIR *dd = opendir("/usr/share/doc");                   // file_scan's list, built once, in name order
     for (struct dirent *e; dd && (e = readdir(dd));) {
         if (e->d_name[0] == '.') continue;
@@ -177,9 +218,9 @@ int main(void) {
     pthread_t t;
     pthread_create(&t, NULL, acceptor, NULL);
     usleep(300000);
-    for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, NULL);
+    for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
@@ -193,9 +234,9 @@ int main(void) {
         double p99 = nlat ? lat[nlat * 99 / 100] : 0; nlat = 0;
         pthread_mutex_unlock(&lat_m);
         long r = atomic_exchange(&reqs, 0), c = atomic_exchange(&calls, 0), e = atomic_exchange(&errs, 0);
-        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld\n",
+        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld\n",
                r, p99, e, c, r + e ? (double)c / (r + e) : 0.0, atomic_exchange(&accepted, 0), atomic_load(&open_conns),
-               atomic_exchange(&opens, 0), atomic_exchange(&ferrs, 0));
+               atomic_exchange(&opens, 0), atomic_exchange(&ferrs, 0), atomic_exchange(&lock_waits, 0), atomic_exchange(&sem_errs, 0));
         fflush(stdout);
     }
 }

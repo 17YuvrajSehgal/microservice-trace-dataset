@@ -9,6 +9,7 @@ import (
 	"math/rand"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"sort"
@@ -32,6 +33,12 @@ var leaked []*os.File
 var readFile *os.File
 var readSize int64
 var workUs = 100
+
+// batch 5: each one is off unless its setting is given
+var sleepMs int                  // V4_SERVER_SLEEP_MS: the server sleeps this long in every request
+var stuck, fifo, lockFile string // V4_STUCK (fifo|child), V4_FIFO, V4_LOCK_FILE
+var sem bool                     // V4_SEM=1: every 10th request makes a semaphore set
+var semn, lockWaits, semErrs int64
 
 func env(k string, d int) int {
 	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
@@ -98,6 +105,17 @@ func work() {
 	case "slow_server":
 		time.Sleep(30 * time.Millisecond)
 	}
+	if sem && atomic.AddInt64(&semn, 1)%10 == 0 {
+		// semget(IPC_PRIVATE, 1, IPC_CREAT|0600); sem_leak keeps the set, otherwise semctl(id, 0, IPC_RMID)
+		if id, _, e := syscall.Syscall(syscall.SYS_SEMGET, 0, 1, 01000|0600); e != 0 {
+			atomic.AddInt64(&semErrs, 1)
+		} else if mode.Load().(string) != "sem_leak" {
+			syscall.Syscall(syscall.SYS_SEMCTL, id, 0, 0)
+		}
+	}
+	if sleepMs > 0 {
+		time.Sleep(time.Duration(sleepMs) * time.Millisecond)
+	}
 }
 
 func conn(c net.Conn) {
@@ -148,13 +166,16 @@ func listen(port, backlog int) net.Listener {
 	return ln
 }
 
-func client(port int, churn, retry bool) {
+func client(w, port int, churn, retry bool) {
 	var c net.Conn
 	buf := make([]byte, 1024)
-	timeout := 3 * time.Second
+	base := 3 * time.Second
 	if retry {
-		timeout = 20 * time.Millisecond
+		base = 20 * time.Millisecond
 	}
+	timeout := base
+	wasStuck := false // stuck_call: block once per time the word is switched on
+	lock := lockFile + "." + strconv.Itoa(w)
 	one := func(to int) bool {
 		if c == nil {
 			var err error
@@ -181,6 +202,33 @@ func client(port int, churn, retry bool) {
 		} else {
 			next = time.Now()
 		}
+		if mode.Load().(string) != "stuck_call" {
+			wasStuck = false
+		} else if !wasStuck && stuck != "" {
+			wasStuck = true
+			if stuck == "fifo" { // syscall.Open, not os.Open: the worker must sit in the open() call itself
+				fd, err := syscall.Open(fifo, syscall.O_RDONLY, 0)
+				for err == syscall.EINTR {
+					fd, err = syscall.Open(fifo, syscall.O_RDONLY, 0)
+				}
+				if err == nil {
+					syscall.Close(fd)
+				}
+			} else if stuck == "child" {
+				exec.Command("sleep", "1000000").Run()
+			}
+		}
+		for lockFile != "" { // stale_lock: a lock file left by someone else is waited for, for ever
+			fd, err := syscall.Open(lock, syscall.O_WRONLY|syscall.O_CREAT|syscall.O_EXCL, 0644)
+			if err == nil {
+				syscall.Close(fd)
+			}
+			if err != syscall.EEXIST {
+				break
+			}
+			atomic.AddInt64(&lockWaits, 1)
+			time.Sleep(10 * time.Millisecond)
+		}
 		t0 := time.Now()
 		ok := false
 		// bad_port: a client set to the wrong port drops its connection and dials one where nothing listens
@@ -196,8 +244,15 @@ func client(port int, churn, retry bool) {
 		if retry {
 			tries = 4
 		}
+		timeout = base
+		if mode.Load().(string) == "short_timeout" { // 5 ms and one attempt, also with V4_RETRY
+			timeout, tries = 5*time.Millisecond, 1
+		}
 		for i := 0; i < tries && !ok; i++ {
 			ok = one(to)
+		}
+		if lockFile != "" {
+			os.Remove(lock)
 		}
 		if (churn || mode.Load().(string) == "conn_churn") && c != nil {
 			c.Close()
@@ -232,6 +287,11 @@ func main() {
 		host = h
 	}
 	tmpDir = os.Getenv("V4_TMP_DIR")
+	sleepMs, sem = env("V4_SERVER_SLEEP_MS", 0), env("V4_SEM", 0) == 1
+	stuck, lockFile = os.Getenv("V4_STUCK"), os.Getenv("V4_LOCK_FILE")
+	if fifo = os.Getenv("V4_FIFO"); fifo == "" {
+		fifo = "/dev/shm/v4_fifo"
+	}
 	if ents, err := os.ReadDir("/usr/share/doc"); err == nil { // ReadDir returns name order
 		for _, e := range ents {
 			p := filepath.Join("/usr/share/doc", e.Name(), "copyright")
@@ -257,7 +317,7 @@ func main() {
 	}()
 	time.Sleep(300 * time.Millisecond)
 	for i := 0; i < 4; i++ {
-		go client(port, env("V4_CHURN", 0) == 1, env("V4_RETRY", 0) == 1)
+		go client(i, port, env("V4_CHURN", 0) == 1, env("V4_RETRY", 0) == 1)
 	}
 	for tick := 1; ; tick++ {
 		time.Sleep(100 * time.Millisecond)
@@ -282,8 +342,8 @@ func main() {
 		if r+e > 0 {
 			cpr = float64(c) / float64(r+e)
 		}
-		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d\n",
+		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d sem_errs=%d\n",
 			r, p99, e, c, cpr, atomic.SwapInt64(&accepted, 0), atomic.LoadInt64(&openConns),
-			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0))
+			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0), atomic.SwapInt64(&lockWaits, 0), atomic.SwapInt64(&semErrs, 0))
 	}
 }

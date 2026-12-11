@@ -5,14 +5,28 @@ import sys
 import time
 
 flag = os.environ.get("V4_FLAG", "/dev/shm/v4_fault")
+
+def word():
+    try:
+        with open(flag) as f:
+            return f.read().strip()
+    except OSError:
+        return None                  # no flag file
+
+
 if os.environ.get("V4_ROLE") == "worker":
-    if os.path.exists(flag):
+    start = time.monotonic()
+    if word() not in (None, "abort"):
         print(f"worker {os.getpid()}: fatal: bad configuration, exiting", file=sys.stderr, flush=True)
         sys.exit(1)
     print(f"worker {os.getpid()}: up", flush=True)
     while True:                      # the worker re-reads its configuration every 100 ms
         time.sleep(0.1)
-        if os.path.exists(flag):
+        w = word()
+        if w == "abort":             # crash_signal: run 2 s, then die on SIGABRT
+            if time.monotonic() - start >= 2:
+                os.abort()
+        elif w is not None:
             print(f"worker {os.getpid()}: fatal: bad configuration after reload, exiting", file=sys.stderr, flush=True)
             sys.exit(1)
 

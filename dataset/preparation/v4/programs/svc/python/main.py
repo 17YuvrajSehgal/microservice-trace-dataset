@@ -1,7 +1,9 @@
 # svc (Python, a thread per connection). See ../README.md.
+import ctypes
 import os
 import random
 import socket
+import subprocess
 import threading
 import time
 
@@ -19,9 +21,15 @@ HOST = os.environ.get("V4_HOST") or "127.0.0.1"      # looked up on every new co
 TMP = os.environ.get("V4_TMP_DIR") or None              # every 10th request: a small temp file (batch 4: inode_full)
 FILES = [p for p in (os.path.join("/usr/share/doc", d, "copyright") for d in sorted(os.listdir("/usr/share/doc")))
          if os.access(p, os.R_OK)]                       # file_scan's list, in name order
+SLEEP_MS = int(os.environ.get("V4_SERVER_SLEEP_MS") or 0)   # batch 5: the server sleeps in every request (short_timeout)
+STUCK = os.environ.get("V4_STUCK")                       # batch 5: fifo or child, the kind of blocking call (stuck_call)
+FIFO = os.environ.get("V4_FIFO") or "/dev/shm/v4_fifo"
+LOCKF = os.environ.get("V4_LOCK_FILE") or None           # batch 5: a lock file per client worker (stale_lock)
+libc = ctypes.CDLL(None, use_errno=True) if os.environ.get("V4_SEM") == "1" else None   # batch 5: sem_leak
 mode = ""
 lock = threading.Lock()
-cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0, "opens": 0, "ferrs": 0, "tmpn": 0}
+cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0, "opens": 0, "ferrs": 0, "tmpn": 0,
+       "semn": 0, "lockw": 0, "semerrs": 0}
 lat = []
 leaked = []
 
@@ -72,6 +80,14 @@ def work():
         threading.Thread(target=threading.Event().wait, daemon=True).start()
     elif m == "slow_server":
         time.sleep(0.03)
+    if libc and add("semn") % 10 == 0:
+        i = libc.semget(0, 1, 0o1600)            # IPC_PRIVATE, one semaphore, IPC_CREAT | 0600
+        if i < 0:
+            add("semerrs")
+        elif m != "sem_leak":
+            libc.semctl(i, 0, 0)                 # IPC_RMID; sem_leak keeps the set
+    if SLEEP_MS:
+        time.sleep(SLEEP_MS / 1e3)
 
 
 def conn(s):
@@ -109,8 +125,9 @@ def acceptor():
         threading.Thread(target=conn, args=(s,), daemon=True).start()
 
 
-def client():
+def client(i):
     c = None
+    stuck = False                         # this worker already blocked for the current stuck_call
     nxt = time.monotonic()
     while True:
         nxt += 0.01
@@ -119,17 +136,36 @@ def client():
             time.sleep(d)
         else:
             nxt = time.monotonic()
+        if mode != "stuck_call":
+            stuck = False
+        elif STUCK and not stuck:         # one blocking call with no timeout, once per time the word is switched on
+            stuck = True
+            try:
+                if STUCK == "fifo":
+                    os.close(os.open(FIFO, os.O_RDONLY))
+                elif STUCK == "child":
+                    subprocess.call(["sleep", "1000000"])
+            except OSError:
+                pass
+        while LOCKF:
+            try:
+                os.close(os.open(f"{LOCKF}.{i}", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644))
+                break
+            except FileExistsError:       # somebody holds the lock: wait for ever
+                add("lockw")
+                time.sleep(0.01)
         t0 = time.monotonic()
         ok = False
+        short = mode == "short_timeout"   # 5 ms per call, one attempt
         bad = mode == "bad_port"          # a client set to the wrong port: drop the connection, dial where nothing listens
         if bad and c:
             c.close()
             c = None
-        for _ in range(4 if RETRY else 1):
+        for _ in range(4 if RETRY and not short else 1):
             try:
                 if c is None:
                     c = socket.create_connection((HOST, PORT + 1 if bad else PORT), timeout=3)
-                c.settimeout(0.02 if RETRY else 3)
+                c.settimeout(0.005 if short else 0.02 if RETRY else 3)
                 c.sendall(b"R 1024\n")
                 got = 0
                 while got < 1024:
@@ -146,6 +182,8 @@ def client():
         if (CHURN or mode == "conn_churn") and c:
             c.close()
             c = None
+        if LOCKF:
+            os.unlink(f"{LOCKF}.{i}")
         if not ok:
             add("errs")
             continue
@@ -156,8 +194,8 @@ def client():
 
 threading.Thread(target=acceptor, daemon=True).start()
 time.sleep(0.3)
-for _ in range(4):
-    threading.Thread(target=client, daemon=True).start()
+for i in range(4):
+    threading.Thread(target=client, args=(i,), daemon=True).start()
 tick = 0
 while True:
     time.sleep(0.1)
@@ -174,6 +212,7 @@ while True:
         p99 = lat[len(lat) * 99 // 100] if lat else 0.0
         lat.clear()
         r, c, e, a, op, fe = cnt["reqs"], cnt["calls"], cnt["errs"], cnt["accepted"], cnt["opens"], cnt["ferrs"]
-        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0)
+        lw, se = cnt["lockw"], cnt["semerrs"]
+        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0, lockw=0, semerrs=0)
         o = cnt["open"]
-    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe}", flush=True)
+    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se}", flush=True)

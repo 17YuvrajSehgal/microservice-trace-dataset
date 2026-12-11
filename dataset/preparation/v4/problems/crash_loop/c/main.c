@@ -7,12 +7,25 @@
 #include <time.h>
 #include <unistd.h>
 
+// 0 = no flag file, 2 = the word "abort", 1 = anything else
+static int flag_word(const char *flag) {
+    if (access(flag, F_OK)) return 0;
+    char w[64] = ""; FILE *f = fopen(flag, "r");
+    if (f) { if (!fgets(w, sizeof w, f)) w[0] = 0; fclose(f); w[strcspn(w, "\r\n")] = 0; }
+    return strcmp(w, "abort") ? 1 : 2;
+}
+
 static void worker(const char *flag) {
-    if (access(flag, F_OK) == 0) { fprintf(stderr, "worker %d: fatal: bad configuration, exiting\n", getpid()); exit(1); }
+    struct timespec s; clock_gettime(CLOCK_MONOTONIC, &s);
+    if (flag_word(flag) == 1) { fprintf(stderr, "worker %d: fatal: bad configuration, exiting\n", getpid()); exit(1); }
     printf("worker %d: up\n", getpid()); fflush(stdout);
     for (;;) {                       // the worker re-reads its configuration every 100 ms
         usleep(100000);
-        if (access(flag, F_OK) == 0) { fprintf(stderr, "worker %d: fatal: bad configuration after reload, exiting\n", getpid()); exit(1); }
+        int w = flag_word(flag);
+        if (w == 1) { fprintf(stderr, "worker %d: fatal: bad configuration after reload, exiting\n", getpid()); exit(1); }
+        struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
+        // abort: 2 s after its start the worker dies on SIGSEGV (volatile keeps the null write)
+        if (w == 2 && (t.tv_sec - s.tv_sec) + (t.tv_nsec - s.tv_nsec) / 1e9 >= 2.0) { volatile int *p = NULL; *p = 1; }
     }
 }
 

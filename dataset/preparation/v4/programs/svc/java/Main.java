@@ -10,7 +10,7 @@ public class Main {
     static volatile String mode = "";
     static final AtomicLong reqs = new AtomicLong(), errs = new AtomicLong(), calls = new AtomicLong(),
             accepted = new AtomicLong(), openConns = new AtomicLong(), nth = new AtomicLong(),
-            opens = new AtomicLong(), ferrs = new AtomicLong(), tmpn = new AtomicLong();
+            opens = new AtomicLong(), ferrs = new AtomicLong(), tmpn = new AtomicLong(), lockWaits = new AtomicLong();
     static String host = "127.0.0.1", tmpDir;            // V4_HOST, V4_TMP_DIR (batch 4)
     static final List<String> files = new ArrayList<>(); // file_scan: /usr/share/doc/*/copyright
     static final List<Double> lat = new ArrayList<>();
@@ -18,7 +18,8 @@ public class Main {
     static final byte[] big = new byte[1 << 20];
     static RandomAccessFile readFile;
     static long readSize;
-    static int port, workUs;
+    static int port, workUs, srvSleep;                   // V4_SERVER_SLEEP_MS (batch 5)
+    static String stuck, fifo, lockFile;                 // V4_STUCK, V4_FIFO, V4_LOCK_FILE (batch 5)
 
     static int env(String k, int d) { try { return Integer.parseInt(System.getenv(k)); } catch (Exception e) { return d; } }
     static void spinUs(long us) { long t0 = System.nanoTime(); while (System.nanoTime() - t0 < us * 1000) { } }
@@ -55,6 +56,7 @@ public class Main {
                 break;
             case "slow_server": sleepMs(30); break;
         }
+        if (srvSleep > 0) sleepMs(srvSleep);
     }
 
     static void conn(Socket s) {
@@ -76,23 +78,38 @@ public class Main {
         } finally { openConns.decrementAndGet(); }
     }
 
-    static void client(boolean churn, boolean retry) {
+    static void client(boolean churn, boolean retry, int id) {
         Socket c = null;
+        boolean stuckDone = false;                          // stuck_call: block once per time the word is switched on
+        Path lock = lockFile == null ? null : Paths.get(lockFile + "." + id);
         byte[] buf = new byte[1024];
         long next = System.nanoTime();
         for (;;) {
             next += 10_000_000L;
             long d = next - System.nanoTime();
             if (d > 0) sleepMs(d / 1_000_000); else next = System.nanoTime();
+            if (!mode.equals("stuck_call")) stuckDone = false;
+            else if (!stuckDone && stuck != null) {
+                stuckDone = true;
+                try {
+                    if (stuck.equals("fifo")) new FileInputStream(fifo).close();   // the open blocks until a writer appears
+                    else if (stuck.equals("child")) new ProcessBuilder("sleep", "1000000").start().waitFor();
+                } catch (Exception e) { }
+            }
+            while (lock != null) {                          // stale_lock: a lock file left behind is waited for, for ever
+                try { Files.createFile(lock); break; }
+                catch (FileAlreadyExistsException e) { lockWaits.incrementAndGet(); sleepMs(10); }
+                catch (IOException e) { break; }
+            }
             long t0 = System.nanoTime();
             boolean ok = false;
             // bad_port: a client set to the wrong port drops its connection and dials one where nothing listens
-            boolean bad = mode.equals("bad_port");
+            boolean bad = mode.equals("bad_port"), shortT = mode.equals("short_timeout");
             if (bad && c != null) { try { c.close(); } catch (IOException x) { } c = null; }
-            for (int i = 0; i < (retry ? 4 : 1) && !ok; i++) {
+            for (int i = 0; i < (retry && !shortT ? 4 : 1) && !ok; i++) {
                 try {
                     if (c == null) { c = new Socket(); c.connect(new InetSocketAddress(host, bad ? port + 1 : port), 3000); }
-                    c.setSoTimeout(retry ? 20 : 3000);
+                    c.setSoTimeout(shortT ? 5 : retry ? 20 : 3000);
                     c.getOutputStream().write("R 1024\n".getBytes());
                     new DataInputStream(c.getInputStream()).readFully(buf);
                     ok = true;
@@ -101,6 +118,7 @@ public class Main {
                     c = null;
                 }
             }
+            if (lock != null) try { Files.deleteIfExists(lock); } catch (IOException x) { }
             if ((churn || mode.equals("conn_churn")) && c != null) { try { c.close(); } catch (IOException x) { } c = null; }
             if (!ok) { errs.incrementAndGet(); continue; }
             reqs.incrementAndGet();
@@ -112,6 +130,10 @@ public class Main {
         String flag = System.getenv().getOrDefault("V4_FLAG", "/dev/shm/v4_fault");
         port = env("V4_PORT", 9100);
         workUs = env("V4_WORK_US", 100);
+        srvSleep = env("V4_SERVER_SLEEP_MS", 0);
+        stuck = System.getenv("V4_STUCK");
+        fifo = System.getenv().getOrDefault("V4_FIFO", "/dev/shm/v4_fifo");
+        String lf = System.getenv("V4_LOCK_FILE"); if (lf != null && !lf.isEmpty()) lockFile = lf;
         String rf = System.getenv("V4_READ_FILE");
         if (rf != null && !rf.isEmpty()) { readFile = new RandomAccessFile(rf, "r"); readSize = readFile.length(); }
         String h = System.getenv("V4_HOST"); if (h != null && !h.isEmpty()) host = h;
@@ -138,7 +160,7 @@ public class Main {
         a.start();
         sleepMs(300);
         boolean churn = env("V4_CHURN", 0) == 1, retry = env("V4_RETRY", 0) == 1;
-        for (int i = 0; i < 4; i++) { Thread t = new Thread(() -> client(churn, retry), "client"); t.setDaemon(true); t.start(); }
+        for (int i = 0; i < 4; i++) { int id = i; Thread t = new Thread(() -> client(churn, retry, id), "client"); t.setDaemon(true); t.start(); }
         for (int tick = 1;; tick++) {
             sleepMs(100);
             String w = "";
@@ -148,9 +170,9 @@ public class Main {
             double p99;
             synchronized (lat) { Collections.sort(lat); p99 = lat.isEmpty() ? 0 : lat.get(lat.size() * 99 / 100); lat.clear(); }
             long r = reqs.getAndSet(0), c = calls.getAndSet(0), e = errs.getAndSet(0);
-            System.out.printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d%n",
+            System.out.printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d%n",
                     r, p99, e, c, r + e > 0 ? (double) c / (r + e) : 0.0, accepted.getAndSet(0), openConns.get(),
-                    opens.getAndSet(0), ferrs.getAndSet(0));
+                    opens.getAndSet(0), ferrs.getAndSet(0), lockWaits.getAndSet(0));
         }
     }
 }

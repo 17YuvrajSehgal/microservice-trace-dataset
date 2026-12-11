@@ -4,6 +4,7 @@
 // spin_loop and slow_accept block the event loop, so in Node they stop the whole program.
 const net = require('net');
 const fs = require('fs');
+const { spawn } = require('child_process');
 const FLAG = process.env.V4_FLAG || '/dev/shm/v4_fault';
 const PORT = +(process.env.V4_PORT || 9100);
 const BACKLOG = +(process.env.V4_BACKLOG || 128);
@@ -18,11 +19,15 @@ const HOST = process.env.V4_HOST || '127.0.0.1';     // looked up on every new c
 const TMP = process.env.V4_TMP_DIR || null;           // every 10th request: a small temp file (batch 4: inode_full)
 const FILES = fs.readdirSync('/usr/share/doc').sort().map((d) => `/usr/share/doc/${d}/copyright`)
   .filter((p) => { try { fs.accessSync(p, fs.constants.R_OK); return true; } catch (e) { return false; } });
+const SLEEP_MS = +(process.env.V4_SERVER_SLEEP_MS || 0);   // batch 5: the server sleeps this long in every request
+const STUCK = process.env.V4_STUCK;                       // batch 5: fifo or child, used only under the word stuck_call
+const FIFO = process.env.V4_FIFO || '/dev/shm/v4_fifo';
+const LOCK = process.env.V4_LOCK_FILE;                    // batch 5: worker i holds <path>.<i> around every request
 const scanBuf = Buffer.alloc(4096);
 const now = () => Number(process.hrtime.bigint()) / 1e6;
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 let mode = '';
-const c = { reqs: 0, errs: 0, calls: 0, accepted: 0, open: 0, nth: 0, opens: 0, ferrs: 0, tmpn: 0 };
+const c = { reqs: 0, errs: 0, calls: 0, accepted: 0, open: 0, nth: 0, opens: 0, ferrs: 0, tmpn: 0, lockw: 0 };
 let lat = [];
 const leaked = [];
 const readBuf = Buffer.alloc(65536);
@@ -42,7 +47,8 @@ function work(done) {
   }
   if (mode === 'spin_loop') spinUs(2000);
   else if (mode === 'fd_leak' && ++c.nth % 10 === 0) leaked.push(fs.openSync('/etc/passwd', 'r'));
-  if (mode === 'slow_server') setTimeout(done, 30); else done();
+  const ms = (mode === 'slow_server' ? 30 : 0) + SLEEP_MS;   // a timer, so the event loop stays free
+  if (ms) setTimeout(done, ms); else done();
 }
 
 const server = net.createServer((s) => {
@@ -86,30 +92,53 @@ function request(s, timeoutMs) {
     s.write('R 1024\n');
   });
 }
-async function client() {
-  let s = null, next = now();
+// One blocking call with no timeout. fs.open waits in the thread pool, so the stats line keeps printing.
+function block() {
+  return new Promise((r) => {
+    if (STUCK === 'fifo') fs.open(FIFO, 'r', (e, fd) => { if (e) r(); else fs.close(fd, r); });
+    else if (STUCK === 'child') spawn('sleep', ['1000000'], { stdio: 'ignore' }).on('exit', r).on('error', r);
+    else r();
+  });
+}
+function takeLock(p) {
+  return new Promise((r) => {
+    const go = () => fs.open(p, 'wx', 0o644, (e, fd) => {
+      if (!e) return fs.close(fd, r);
+      if (e.code === 'EEXIST') c.lockw++;
+      setTimeout(go, 10);
+    });
+    go();
+  });
+}
+async function client(id) {
+  let s = null, next = now(), stuck = false;
   for (;;) {
+    if (mode !== 'stuck_call') stuck = false;   // block once each time the word is switched on
+    else if (!stuck) { stuck = true; await block(); }
     next += 10;
     const d = next - now();
     if (d > 0) await new Promise((r) => setTimeout(r, d)); else next = now();
+    if (LOCK) await takeLock(`${LOCK}.${id}`);
     const t0 = now();
     let ok = false;
     const badPort = mode === 'bad_port';   // a client set to the wrong port: drop the connection, dial where nothing listens
     if (badPort && s) { s.destroy(); s = null; }
-    for (let i = 0; i < (RETRY ? 4 : 1) && !ok; i++) {
+    const short = mode === 'short_timeout';   // 5 ms per call and one attempt, even with V4_RETRY
+    for (let i = 0; i < (RETRY && !short ? 4 : 1) && !ok; i++) {
       try {
         if (!s) s = await dial(badPort ? PORT + 1 : PORT);
-        await request(s, RETRY ? 20 : 3000);
+        await request(s, short ? 5 : RETRY ? 20 : 3000);
         ok = true;
       } catch (e) { if (s) s.destroy(); s = null; }
     }
+    if (LOCK) await new Promise((r) => fs.unlink(`${LOCK}.${id}`, r));
     if ((CHURN || mode === 'conn_churn') && s) { s.destroy(); s = null; }
     if (!ok) { c.errs++; continue; }
     c.reqs++;
     lat.push(now() - t0);
   }
 }
-setTimeout(() => { for (let i = 0; i < 4; i++) client(); }, 300);
+setTimeout(() => { for (let i = 0; i < 4; i++) client(i); }, 300);
 
 let tick = 0;
 setInterval(() => {
@@ -117,6 +146,6 @@ setInterval(() => {
   if (++tick % 10) return;
   lat.sort((a, b) => a - b);
   const p99 = lat.length ? lat[Math.floor(lat.length * 99 / 100)] : 0;
-  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open} opens=${c.opens} file_errs=${c.ferrs}`);
-  lat = []; c.reqs = c.errs = c.calls = c.accepted = c.opens = c.ferrs = 0;
+  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open} opens=${c.opens} file_errs=${c.ferrs} lock_waits=${c.lockw}`);
+  lat = []; c.reqs = c.errs = c.calls = c.accepted = c.opens = c.ferrs = c.lockw = 0;
 }, 100);

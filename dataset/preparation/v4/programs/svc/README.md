@@ -81,10 +81,19 @@ as before. All five languages must behave the same; where a language cannot, it 
   exit with code 1. New: if the content is the word `abort`, the worker instead runs normally for 2 seconds after
   its start and then dies on a fault signal:
   - C: write through a null pointer (SIGSEGV; use a `volatile` pointer so the compiler keeps it);
-  - Python: `os.abort()`; Node: `process.abort()`; Go: `syscall.Kill(os.Getpid(), syscall.SIGABRT)`;
+  - Python: `os.abort()`; Node: `process.abort()`; Go: `debug.SetTraceback("crash")` then `syscall.Kill(os.Getpid(), syscall.SIGABRT)` (measured: without the first call the Go runtime catches the signal and exits with code 2);
   - Java: an invalid memory write through `sun.misc.Unsafe` (`putAddress(0, 0)`), which makes the JVM crash.
 - Any other content keeps today's behaviour (exit code 1 at once). The supervisor is unchanged: it restarts the
   worker 100 ms after any exit and counts it in `restarts`.
+
+### Measured while implementing (11-12-2026)
+
+- C, `short_timeout`: the socket receive timeout is rounded up to kernel ticks (5 ms became 8 to 12 ms), so only half the
+  calls failed. The C client waits with `poll(fd, 5 ms)` in this mode. The other languages time out in their runtime.
+- The program never creates the FIFO; the recipe does. Lock wait time is not part of `p99_ms`.
+- The word `abort` written while a worker is already up: C, Java, Python and Node crash that worker within 100 ms; the Go
+  worker first leaves once with exit code 1 (its old reload path) and every later worker aborts after 2 s.
+- `lock_waits` and `sem_errs` are always printed, 0 when the setting is absent.
 
 ### Stats line
 
