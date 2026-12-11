@@ -548,5 +548,45 @@
     ],
     "recommend": "C: fast and complete, and the careful pass goes where it matters.",
     "after": ""
+  },
+  {
+    "id": "Q-020",
+    "text": "Ticket mining follow-up: mine the 12,019 tickets the keyword filter dropped, and what to do with the 236 records still blocked by the leak check?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "Decides whether more GPU time goes into this ticket set, and how complete the coverage number for the paper can be.",
+    "status": "open",
+    "asked_at": "2026-12-10T23:33-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Do not mine the dropped tickets and leave the 236 blocked records on Trillium, until the owner has looked at the 384 shareable records.",
+    "found": "Run of 10-12-2026: 620 problems in 2,405 mined tickets; 384 shareable, 236 blocked (copied text 114, name-like words 131, versions 46, paths 32). 15 of 300 random dropped tickets were problems (5%), so about 600 more problems may be in the 12,019 dropped tickets (about 2 GPU-hours to mine). 75% of the problems are build and CI infrastructure; 32 are product software on a device.",
+    "sources": [
+      "research-docs/RUNLOG.md",
+      "Blueprint/ticket-mining/mine_tickets.py"
+    ],
+    "options": [
+      {
+        "label": "A",
+        "tradeoff": "mine the dropped tickets too (about 2 GPU-hours)"
+      },
+      {
+        "label": "B",
+        "tradeoff": "one more repair round for the 236 blocked records (about 5 GPU-minutes)"
+      },
+      {
+        "label": "C",
+        "tradeoff": "owner runs --review on Trillium and allows harmless words, then --recheck"
+      },
+      {
+        "label": "D",
+        "tradeoff": "leave both as they are"
+      }
+    ],
+    "recommend": "B now (cheap), A only if product-team tickets are expected among the dropped ones.",
+    "after": ""
   }
 ]

@@ -40,6 +40,17 @@ None.
   - option **C**: keep the 15 and add ticket problems (current plan)
   _Recommendation:_ B, decided after the full run, because the first third of the tickets yields few new kernel-visible problems.
   _Deferred. Default for now:_ Wait for the full ticket run. Then build the T0.1 list from ticket-supported problems first, keep only the synthetic candidates that tickets support (so far E2 timeouts, E4-like synchronized retries, H1-like audit overhead), and change the locked plan through /major-change.
+- **Q-020** (needs: owner; asked 2026-12-10 by claude)
+  Ticket mining follow-up: mine the 12,019 tickets the keyword filter dropped, and what to do with the 236 records still blocked by the leak check?
+  _Why it matters:_ Decides whether more GPU time goes into this ticket set, and how complete the coverage number for the paper can be.
+  _What was found:_ Run of 10-12-2026: 620 problems in 2,405 mined tickets; 384 shareable, 236 blocked (copied text 114, name-like words 131, versions 46, paths 32). 15 of 300 random dropped tickets were problems (5%), so about 600 more problems may be in the 12,019 dropped tickets (about 2 GPU-hours to mine). 75% of the problems are build and CI infrastructure; 32 are product software on a device.
+  _Where it comes from:_ [research-docs/RUNLOG.md](RUNLOG.md); [Blueprint/ticket-mining/mine_tickets.py](../Blueprint/ticket-mining/mine_tickets.py)
+  - option **A**: mine the dropped tickets too (about 2 GPU-hours)
+  - option **B**: one more repair round for the 236 blocked records (about 5 GPU-minutes)
+  - option **C**: owner runs --review on Trillium and allows harmless words, then --recheck
+  - option **D**: leave both as they are
+  _Recommendation:_ B now (cheap), A only if product-team tickets are expected among the dropped ones.
+  _Deferred. Default for now:_ Do not mine the dropped tickets and leave the 236 blocked records on Trillium, until the owner has looked at the 384 shareable records.
 
 ## Answered or skipped (newest first)
 

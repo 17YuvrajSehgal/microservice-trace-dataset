@@ -7,7 +7,7 @@ Updated 2026-12-10T23:33-05:00. Engine 0.7.0.
 
 ## Waiting for you
 
-- Blocking questions: 0. Other questions: 5. See [QUESTIONS.md](QUESTIONS.md) or the GitHub issues labelled `question`.
+- Blocking questions: 0. Other questions: 6. See [QUESTIONS.md](QUESTIONS.md) or the GitHub issues labelled `question`.
 - Approvals requested: none. Comment `approve G<n>` on the gate issue to approve.
 
 ## Tasks (sub-objectives)
