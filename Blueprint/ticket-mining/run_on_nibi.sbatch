@@ -29,6 +29,8 @@ export MODEL_DIR=$BASE/models/Qwen3.8-27B NAME=qwen3.8-27b TP=1 MAXLEN=131072 MA
 export EXTRA_ARGS="--enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-prefix-caching"
 
 echo "node $(hostname), job $SLURM_JOB_ID, start $(date -Is)"
+# no ticket file -> stop before the model is loaded, so nothing is charged for an empty run
+[ -s $W/combined.json ] || { echo "$W/combined.json is missing or empty: copy it, then submit again"; exit 2; }
 bash $BASE/serve-llm.sbatch &          # its log: $BASE/logs/serve-$SLURM_JOB_ID.out
 SERVE=$!
 up=0
