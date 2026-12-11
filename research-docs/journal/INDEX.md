@@ -88,3 +88,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0084](0084-2026-12-10-ticket-records-cleaned-620-shareable-0-blocked-lea.md) 2026-12-10 · result · Ticket records cleaned: 620 shareable, 0 blocked; leak check extended
 - [0085](0085-2026-12-11-final-problem-list-from-the-tickets-207-of-620-pro.md) 2026-12-11 · result · Final problem list from the tickets: 207 of 620 problems are OS-level; library covers 82; 10 new families proposed
 - [0086](0086-2026-12-11-q-021-answered-remove-the-72-flagged-records-from-.md) 2026-12-11 · question · Q-021 answered: Remove the 72 flagged records from the shareable file...
+- [0087](0087-2026-12-11-ten-ticket-derived-families-added-to-the-candidate.md) 2026-12-11 · decision · Ten ticket-derived families added to the candidates and registered for v4 batch 5

@@ -5,6 +5,16 @@ brief: one of our 79 existing problems, a new candidate family, or "not an opera
 were merged and counted by `Blueprint/ticket-mining/coverage.py`. Label files and records stay git-ignored.
 Method limits are at the end.
 
+## Correction, 11-12-2026 (after the list below was written)
+
+Before registering the families, each was checked against the mechanisms we already have. **"Blocked on a silent
+network peer" (13 records) is our existing `dependency_outage`** (one service frozen, its callers block), so it is
+counted there now. The new family 1 is narrower: a thread stuck for ever on a pipe, a terminal or a child (9
+records). With that, the existing library covers **95 of the 207** operating-system-level problems (46%), and the
+ten new families registered for collection (`Blueprint/latency/CANDIDATE-PROBLEMS.md` section I) would raise it to
+**181 of 207 (87%)**. The table "what to build next" below still shows the first grouping; the exact counts further
+down are regenerated and current.
+
 ## Result in three numbers
 
 - **620** real problems. **207 (33%)** have a cause at operating-system level; **413 (67%)** do not (wrong build
@@ -37,13 +47,14 @@ With families 1 to 10 the library would cover **181 of the 207** operating-syste
 
 ## Exact counts
 
-Records: 620. Operating-system-level: 207 (33%) = existing families 82 + new candidates 125. Not operating-system-level: 413 (67%).
+Records: 620. Operating-system-level: 207 (33%) = existing families 95 + new candidates 112. Not operating-system-level: 413 (67%).
 
-### Existing families (24 families, 82 records)
+### Existing families (25 families, 95 records)
 
 | Family | Records | Kernel trace shows the cause: yes | partly | no |
 |---|---|---|---|---|
 | `disk_full` | 30 | 11 | 19 | 0 |
+| `dependency_outage` | 13 | 6 | 7 | 0 |
 | `anomaly_cpu` | 6 | 6 | 0 | 0 |
 | `slow_query` | 5 | 0 | 5 | 0 |
 | `db_table_lock` | 5 | 0 | 5 | 0 |
@@ -68,16 +79,16 @@ Records: 620. Operating-system-level: 207 (33%) = existing families 82 + new can
 | `anomaly_disk` | 1 | 0 | 1 | 0 |
 | `code_regex_backtrack` | 1 | 0 | 1 | 0 |
 
-### New candidate families (125 records)
+### New candidate families (112 records)
 
 | Family | Records | Kernel trace shows the cause: yes | partly | no |
 |---|---|---|---|---|
-| Blocked for ever in one system call (silent network peer, pipe or terminal with no writer, child that never exits) | 22 | 12 | 10 | 0 |
 | Process crashes with SIGSEGV, SIGBUS or SIGABRT | 15 | 3 | 12 | 0 |
 | The virtual machine's host: CPU steal, emulated devices, resets, migration | 14 | 0 | 9 | 5 |
 | A configured timeout is shorter than the operation normally needs | 13 | 0 | 10 | 3 |
 | Network file system: slow per-operation round trips, stale handles, late visibility | 11 | 6 | 5 | 0 |
 | The kernel's OOM killer ends a process (too much in parallel, too little memory) | 11 | 9 | 2 | 0 |
+| Stuck for ever in one system call on a local object (pipe or terminal with no writer, child that never exits) | 9 | 6 | 3 | 0 |
 | Killed by SIGTERM or SIGKILL from an unknown sender | 8 | 8 | 0 | 0 |
 | A leftover lock file or lock blocks later operations | 7 | 0 | 7 | 0 |
 | Reboot, boot-time or hardware fault | 6 | 0 | 4 | 2 |

@@ -31,8 +31,8 @@ OTHER_OF = {rid: g for g, ids in OTHER.items() for rid in ids}
 
 # New candidate families: merged groups -> the labels they contain
 NEW = collections.OrderedDict([
-    ("blocked_forever", ("Blocked for ever in one system call (silent network peer, pipe or terminal with no "
-                         "writer, child that never exits)", ["new_silent_peer_hang", "new_wait_on_child"])),
+    ("blocked_forever", ("Stuck for ever in one system call on a local object (pipe or terminal with no "
+                         "writer, child that never exits)", ["new_wait_on_child"])),
     ("crash_signal", ("Process crashes with SIGSEGV, SIGBUS or SIGABRT", ["new_crash_signal"])),
     ("timeout_too_short", ("A configured timeout is shorter than the operation normally needs",
                            ["new_timeout_too_short"])),
@@ -69,6 +69,8 @@ def main():
         if f == "new_other":
             g = OTHER_OF[r["id"]]
             f = g.split(":", 1)[1] if g.startswith("existing:") else "NEW:" + g
+        elif f == "new_silent_peer_hang":
+            f = "dependency_outage"      # rule 1: a thread waiting on a frozen network peer is this existing family
         elif f in LABEL_TO_NEW:
             f = "NEW:" + LABEL_TO_NEW[f]
         fam[f].append(r)
