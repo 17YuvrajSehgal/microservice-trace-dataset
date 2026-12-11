@@ -418,9 +418,9 @@ def http_json(url, payload=None, timeout=300):
         return json.loads(r.read().decode("utf-8", errors="replace"))
 
 
-def ask_model(base, model, text, timeout, retries=3, reasoning=True, max_tokens=3000):
+def ask_model(base, model, text, timeout, retries=3, reasoning=True, max_tokens=3000, prompt=None):
     body = {"model": model, "temperature": 0, "max_tokens": max_tokens,
-            "messages": [{"role": "user", "content": PROMPT.replace("{TICKET}", text)}],
+            "messages": [{"role": "user", "content": prompt or PROMPT.replace("{TICKET}", text)}],
             "response_format": {"type": "json_schema",
                                 "json_schema": {"name": "ticket_record", "strict": True, "schema": SCHEMA}}}
     if not reasoning:
@@ -468,6 +468,60 @@ def validate(rec):
         out[k] = v
     return out
 
+
+REPAIR_PROMPT = """You wrote the JSON record below from a confidential engineering ticket. An automatic check found
+that the record still contains confidential or copied material. Rewrite the record so that it passes.
+
+PROBLEMS FOUND:
+{PROBLEMS}
+
+HOW TO FIX:
+- A flagged word that is the company's own name for something (a program, process, thread, function, variable,
+  config key, test, tool, product, board, team) -> replace it with a short description of its ROLE
+  ("a statistics daemon", "a function that walks the route table", "a configuration option for the queue size").
+- A flagged word that is only a capitalised ordinary word or a label -> write it in lower case, in a normal sentence.
+- Version numbers, release names, hashes, commit ids, long hex ids -> remove them ("an older release", "a commit").
+- File paths -> describe the file ("a configuration file", "a log directory"). Paths under /proc, /sys, /dev may stay.
+- Copied text -> say the same thing in new words; never reuse a sentence of the ticket.
+- KEEP every other fact exactly: numbers, durations, counts, Linux system calls, Linux kernel functions, error
+  codes, signals, standard tools. Do not make the record vaguer than needed.
+- Do not add anything new.
+Output only the corrected JSON object, with the same fields.
+
+RECORD:
+{RECORD}"""
+
+
+def describe_problems(why):
+    out = []
+    for x in why:
+        if x.startswith("looks like an internal name: "):
+            out.append("- these words look like internal names: " + x.split(": ", 1)[1])
+        elif "copied" in x:
+            out.append("- some sentences are copied from the ticket")
+        elif x.startswith("term from"):
+            out.append("- it contains the name of a person, project, component or version taken from the ticket's fields")
+        else:
+            out.append("- it contains a " + x)
+    return "\n".join(out)
+
+
+def repair(base, model, rec, why, text, terms, allow, timeout, max_tokens, tries=2):
+    """Ask the local model to remove what the leak check found. Returns (record, remaining reasons)."""
+    body_rec = {k: v for k, v in rec.items() if k in SCHEMA["properties"]}
+    for _ in range(tries):
+        prompt = REPAIR_PROMPT.replace("{PROBLEMS}", describe_problems(why)).replace(
+            "{RECORD}", json.dumps(body_rec, ensure_ascii=False, indent=1))
+        try:
+            new = ask_model(base, model, None, timeout, reasoning=False, max_tokens=max_tokens, prompt=prompt)
+        except RuntimeError:
+            break
+        body_rec = new
+        why = leak_reasons(pieces(new), text, terms, allow)
+        if not why:
+            break
+    return dict({k: v for k, v in rec.items() if k not in SCHEMA["properties"]}, **body_rec), why
+
 # ---------- local review of the quarantine ----------
 
 def read_map(p_map):
@@ -494,7 +548,7 @@ def review_or_recheck(a, allow, deny):
     tid_of = {r[0]: r[1] for r in rows}
     quar = [json.loads(l) for l in open(p_q, encoding="utf-8")] if os.path.exists(p_q) else []
     src = load_sources(a.tickets, {tid_of.get(r["id"]) for r in quar}, a.max_chars)
-    words, kinds, keep, release = collections.Counter(), collections.Counter(), [], []
+    words, kinds, keep, release, fix = collections.Counter(), collections.Counter(), [], [], []
     for r in quar:
         text, terms = src.get(tid_of.get(r["id"]), ("", set()))
         clean = {k: v for k, v in r.items() if k != "leak_reasons"}
@@ -505,8 +559,28 @@ def review_or_recheck(a, allow, deny):
                 kinds["name-like word"] += 1
             else:
                 kinds[x] += 1
+        fix.append((clean, why, text, terms | deny))
+    if a.repair:
+        model = a.model or http_json(a.base_url + "/models", timeout=15)["data"][0]["id"]
+        def one(x):
+            clean, why, text, terms = x
+            if not why or not text:
+                return clean, why
+            rec, why = repair(a.base_url, model, clean, why, text, terms, allow, a.timeout, a.max_tokens)
+            rec["repaired"] = True
+            return rec, why
+        with concurrent.futures.ThreadPoolExecutor(max(1, a.workers)) as ex:
+            done_ = list(ex.map(one, fix))
+        words, kinds = collections.Counter(), collections.Counter()
+        for rec, why in done_:
+            for x in why:
+                kinds["name-like word" if x.startswith("looks like") else x] += 1
+    else:
+        done_ = [(c_, w_) for c_, w_, _t, _s in fix]
+    for clean, why in done_:
         (release if not why else keep).append(dict(clean, leak_reasons=why) if why else clean)
-    print("%d quarantined records: %d would be released, %d stay blocked" % (len(quar), len(release), len(keep)))
+    print("%d quarantined records: %d %s released, %d stay blocked" % (
+        len(quar), len(release), "would be" if a.review else "are", len(keep)))
     for k, v in kinds.most_common():
         print("  %5d  blocked by: %s" % (v, k))
     if a.review:
@@ -551,6 +625,10 @@ def main():
                     help="turn the model's thinking off: about 2x faster, less detail in the records")
     ap.add_argument("--workers", type=int, default=2,
                     help="tickets sent to the model at the same time; keep it <= the server's parallel setting")
+    ap.add_argument("--no-repair", action="store_true",
+                    help="do not ask the model to fix a record that fails the leak check")
+    ap.add_argument("--repair", action="store_true",
+                    help="go through the quarantine and ask the model to fix each record; clean ones are released")
     ap.add_argument("--review", action="store_true", help="LOCAL: list the words that blocked records; no model")
     ap.add_argument("--recheck", action="store_true", help="run the leak check again on the quarantine; no model")
     ap.add_argument("--allow-remote", action="store_true", help="allow a non-local server (e.g. an ssh tunnel)")
@@ -566,7 +644,7 @@ def main():
     words_of = lambda p: {l.strip() for l in open(p, encoding="utf-8") if len(l.strip()) >= 2} if p else set()
     deny, allow = words_of(a.deny_file), frozenset(w.lower() for w in words_of(a.allow_file))
     os.makedirs(a.out, exist_ok=True)
-    if a.review or a.recheck:
+    if a.review or a.recheck or a.repair:
         return review_or_recheck(a, allow, deny)
 
     p_map = os.path.join(a.out, "id_map_local.tsv")
@@ -618,11 +696,22 @@ def main():
         next_id += 1
 
     def call(item):
+        rid, tid, t, text, origin = item
         try:
-            return ask_model(a.base_url, model, item[3], a.timeout, reasoning=not a.no_reasoning,
-                             max_tokens=a.max_tokens)
+            rec = ask_model(a.base_url, model, text, a.timeout, reasoning=not a.no_reasoning,
+                            max_tokens=a.max_tokens)
         except RuntimeError as e:
             return e
+        if not rec["is_problem"]:
+            return rec
+        rec = dict(id=rid, origin=origin, model=model, **rec)
+        terms = sensitive_terms(t) | deny
+        why = leak_reasons(pieces(rec), text, terms, allow)
+        if why and not a.no_repair:
+            rec, why = repair(a.base_url, model, rec, why, text, terms, allow, a.timeout, a.max_tokens)
+            rec["repaired"] = True
+        rec["_why"] = why
+        return rec
 
     f_map = open(p_map, "a", encoding="utf-8")
     f_ok = open(os.path.join(a.out, "records_shareable.jsonl"), "a", encoding="utf-8")
@@ -637,8 +726,7 @@ def main():
             elif not rec["is_problem"]:
                 status = "not_a_problem"
             else:
-                rec = dict(id=rid, origin=origin, model=model, **rec)   # model: a run may be finished on another machine
-                why = leak_reasons(pieces(rec), text, sensitive_terms(t) | deny, allow)
+                why = rec.pop("_why")
                 if why:
                     status = "quarantined"
                     f_q.write(json.dumps(dict(rec, leak_reasons=why), ensure_ascii=False) + "\n")
