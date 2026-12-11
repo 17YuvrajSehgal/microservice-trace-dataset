@@ -81,3 +81,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0077](0077-2026-12-10-g2-approved.md) 2026-12-10 · gate · G2 approved
 - [0078](0078-2026-12-10-moved-to-stage-3-execute.md) 2026-12-10 · stage · moved to stage 3 Execute
 - [0079](0079-2026-12-10-t0-1-recipe-designs-drafted-for-the-15-missing-fam.md) 2026-12-10 · note · T0.1 recipe designs drafted for the 15 missing families (design only)
+- [0080](0080-2026-12-10-ticket-mining-first-745-tickets-reviewed-script-v2.md) 2026-12-10 · note · Ticket mining: first 745 tickets reviewed; script v2; cluster run planned
+- [0081](0081-2026-12-10-q-019-answered-a-thinking-off-for-all-tickets-for-.md) 2026-12-10 · question · Q-019 answered: A: thinking off for all tickets for now.

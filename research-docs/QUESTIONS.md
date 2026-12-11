@@ -30,9 +30,30 @@ None.
   _What was found:_ A6 as written is the same recipe as v4 cpu_starvation; C6 repeats slow_device or fsync_storm; E2 repeats retry_storm. All 15 fit the v4 controlled tier. A7 needs a CPU frequency driver that a GCP VM normally lacks; H5 corrupts the run's own timestamps.
   _Where it comes from:_ [research-docs/docs/t0_1-recipe-designs.md](docs/t0_1-recipe-designs.md); [dataset/preparation/v4/README.md](../dataset/preparation/v4/README.md); [Blueprint/latency/CANDIDATE-PROBLEMS.md](../Blueprint/latency/CANDIDATE-PROBLEMS.md)
   _Deferred. Default for now:_ Follow the proposals in research-docs/docs/t0_1-recipe-designs.md: A6 redesigned as timer slack, C6 as a slow log volume, E2 as a no-retry short timeout, E14 kept as a negative control, A7 and H5 recorded as blocked if the checks confirm it.
+- **Q-018** (needs: owner; asked 2026-12-10 by claude)
+  Replace the 15 synthetic candidate families of T0.1 with problems found in the partner's tickets?
+  _Why it matters:_ T0.1 is in the locked plan (G2). Replacing its family list is a plan change. Decides what is collected on the next VM campaign.
+  _What was found:_ First 161 shared records (about a third of the run): the tickets come from build, CI and release infrastructure, not from product software on devices. About 20 of 161 describe an OS-level mechanism; most map to blueprints we already have (disk full x9, DNS failure, slow query, DB lock, GC starving a neighbour, OOM kill). New candidates seen: network file system stalls (4 tickets), entropy exhaustion, audit overhead on file deletes, synchronized retries after a restart, timeouts set too short or too long (3 tickets). Even ticket-derived problems must be reproduced on our testbed, since tickets carry no traces.
+  _Where it comes from:_ [Blueprint/ticket-mining/out/records_shareable.jsonl](../Blueprint/ticket-mining/out/records_shareable.jsonl); [research-docs/docs/t0_1-recipe-designs.md](docs/t0_1-recipe-designs.md)
+  - option **A**: replace all 15 with ticket problems
+  - option **B**: ticket problems first, keep only ticket-supported synthetic candidates
+  - option **C**: keep the 15 and add ticket problems (current plan)
+  _Recommendation:_ B, decided after the full run, because the first third of the tickets yields few new kernel-visible problems.
+  _Deferred. Default for now:_ Wait for the full ticket run. Then build the T0.1 list from ticket-supported problems first, keep only the synthetic candidates that tickets support (so far E2 timeouts, E4-like synchronized retries, H1-like audit overhead), and change the locked plan through /major-change.
 
 ## Answered or skipped (newest first)
 
+- **Q-019** [blocking] (needs: owner; asked 2026-12-10 by claude)
+  Ticket mining on Trillium: keep the model's thinking on, turn it off, or do a fast pass with thinking off and a second pass with thinking on for the valuable tickets?
+  _Why it matters:_ Decides how the remaining ~2,300 tickets are mined and how many 1-hour GPU jobs are used.
+  _What was found:_ Measured on Trillium (Qwen3.8-27B, 1 H100): thinking on, 16 tickets at once = about 10 s per ticket (about 6.5 h for 2,404 tickets). One invented ticket on the same server: thinking off 744 answer tokens, thinking on 4,408 tokens; both records had the same facts (30 ms waits, 70 threads, nice 0, nr_running 71, sched_setaffinity mask, the fix), thinking on added one extra line. One ticket is thin evidence.
+  _Where it comes from:_ [Blueprint/ticket-mining/run_on_trillium.sbatch](../Blueprint/ticket-mining/run_on_trillium.sbatch); [research-docs/RUNLOG.md](RUNLOG.md)
+  - option **A**: thinking off for all (about 1 job)
+  - option **B**: thinking on for all, 48 at once (about 3 more jobs)
+  - option **C**: thinking off for all, then thinking on again only for product and kernel-visible tickets
+  _Recommendation:_ C: fast and complete, and the careful pass goes where it matters.
+  **Answer:** A: thinking off for all tickets for now.  
+  _by Yuvraj Sehgal on 2026-12-10T22:46_
 - **Q-016** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Jira ticket mining for new blueprints: is it part of this paper's plan (before the final freeze), and where may the NDA ticket data be processed?
   _Why it matters:_ Decides whether a mining task is added before T0.1 (it changes how many families are collected) and which machine and model may read the tickets.
