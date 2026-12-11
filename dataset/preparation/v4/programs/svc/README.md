@@ -32,3 +32,62 @@ also reads 64 KB at a random place in this file).
 
 Faults from outside the program (SYN flood, port scan, slow readers, a real-time hog, CPU and
 memory limits) need no word: the program runs as it is.
+
+## Batch 5 additions (11-12-2026): the specification every language follows
+
+Five new behaviours. Each one is OFF unless its environment setting is given, so every older family runs exactly
+as before. All five languages must behave the same; where a language cannot, it is said here.
+
+### 1. `V4_SERVER_SLEEP_MS=<n>` and the word `short_timeout` (family short_timeout)
+
+- Setting (healthy runs too): the SERVER sleeps `n` ms in every request, after its normal work (a sleep, not CPU).
+- Word `short_timeout`: the CLIENT's per-call timeout becomes 5 ms (it is 3 s normally; 20 ms with `V4_RETRY=1`).
+  A call that times out counts in `errs`, the client closes that connection, and the next call opens a new one.
+  No retry: one attempt per call, as without `V4_RETRY`.
+
+### 2. `V4_STUCK=fifo|child` and the word `stuck_call` (family stuck_call)
+
+- Setting only selects the kind; nothing changes until the word is on.
+- Word `stuck_call`: each CLIENT worker, before its next request, makes ONE blocking call and stays in it:
+  - `fifo`: open the named pipe `V4_FIFO` (default `/dev/shm/v4_fifo`) for READING (blocks until a writer opens it),
+    then close it and carry on;
+  - `child`: start the child process `sleep 1000000` and WAIT for it to exit, then carry on.
+- No timeout around the blocking call. While blocked, a worker sends nothing, so `reqs` falls to 0 and `errs` stays 0.
+- A worker blocks at most once per time the word is switched on: after its blocking call returns it sends requests
+  again and does not block again until the word has been off and on again.
+- Node: the client is asynchronous. `fifo`: `fs.open` (the callback or promise form, so the wait is in the thread
+  pool, not the event loop). `child`: `child_process.spawn` and wait for the `exit` event. The stats line must keep
+  printing every second.
+
+### 3. `V4_LOCK_FILE=<path>` (family stale_lock; no word, the fault comes from outside)
+
+- Each client worker `i` (0..3) takes its own lock file `<path>.<i>` before every request: create it with
+  create-exclusive (`O_CREAT|O_EXCL`, mode 0644). If it exists (EEXIST), sleep 10 ms and try again, for ever.
+  After the request (answered or failed) it removes the file.
+- New stats field `lock_waits=<n>`: how many create attempts failed with "exists" in that second (0 normally).
+
+### 4. `V4_SEM=1` and the word `sem_leak` (family sem_leak; C, Go and Python only)
+
+- Setting (healthy runs too): on every 10th request the SERVER makes one System V semaphore set
+  (`semget(IPC_PRIVATE, 1, IPC_CREAT | 0600)`) and removes it at once (`semctl(id, 0, IPC_RMID)`).
+- Word `sem_leak`: it makes the set and does NOT remove it.
+- New stats field `sem_errs=<n>`: `semget` calls that failed in that second.
+- Go: raw system calls (`syscall.Syscall(syscall.SYS_SEMGET, ...)`, `SYS_SEMCTL`). Python: `ctypes` on libc.
+  Java and Node do not implement this; they ignore the setting.
+
+### 5. crash_loop program: the word `abort` in the flag file (family crash_signal)
+
+- In `problems/crash_loop/<language>/`. Today ANY content of the flag file makes the worker print a fatal error and
+  exit with code 1. New: if the content is the word `abort`, the worker instead runs normally for 2 seconds after
+  its start and then dies on a fault signal:
+  - C: write through a null pointer (SIGSEGV; use a `volatile` pointer so the compiler keeps it);
+  - Python: `os.abort()`; Node: `process.abort()`; Go: `syscall.Kill(os.Getpid(), syscall.SIGABRT)`;
+  - Java: an invalid memory write through `sun.misc.Unsafe` (`putAddress(0, 0)`), which makes the JVM crash.
+- Any other content keeps today's behaviour (exit code 1 at once). The supervisor is unchanged: it restarts the
+  worker 100 ms after any exit and counts it in `restarts`.
+
+### Stats line
+
+Existing fields keep their order. New fields are added at the END of the line, in this order, only by the languages
+that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python).
+
