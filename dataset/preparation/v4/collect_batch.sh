@@ -1,7 +1,7 @@
 #!/bin/bash
 # collect_batch.sh - one v4 batch on the collection VM: every problem and language, 3 fault runs and 1
 # healthy twin each. Run 1 of each pair is checked first; a pair whose run 1 is not "confirmed" is
-# skipped (and listed). Ends by shutting the VM down.
+# skipped (and listed). Ends by shutting the VM down, unless NO_SHUTDOWN=1.
 #   PROBLEMS="..." setsid nohup bash v4/collect_batch.sh > ~/v4_batch.log 2>&1 &
 # Batch 1 (28-11-2026) ran this file under its first name, run_pilot.sh, logging to ~/v4_pilot.log.
 cd ~/microservice-trace-dataset && git pull -q --ff-only; git log --oneline -1 | cut -c1-70
@@ -27,4 +27,6 @@ done
 echo "BATCH END $(date -u +%H:%M)"
 cut -d, -f6 "${V4_MANIFEST:-$HOME/v4_manifest.csv}" | sort | uniq -c
 du -sh ~/archive/runs/v4_* 2>/dev/null; df -h / | tail -1
+# NO_SHUTDOWN=1 (batch 5, 11-12-2026): several batches run one after another on the same VM
+[[ "${NO_SHUTDOWN:-}" == 1 ]] && { echo "VM left running (NO_SHUTDOWN=1)"; exit 0; }
 echo "stopping the VM $(date -u +%H:%M)"; sleep 60; sudo shutdown -h now
