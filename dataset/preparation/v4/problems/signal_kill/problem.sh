@@ -14,12 +14,15 @@ PROGRAM=crash_loop
 KPI=restarts; KPI_DIR=up; KPI_FACTOR=10
 KILLER=/dev/shm/v4_killer.pid
 inject_fault() {
-    # the sender is this loop's `pkill`; -P = children of the supervisor (the worker), never the supervisor itself
-    setsid bash -c "exec -a v4_cleanup_job bash -c 'while :; do pkill -KILL -P $1; sleep 1; done'" > /dev/null 2>&1 &
+    # CHANGED AFTER THE PILOT (11-12-2026): the first killer was `pkill -KILL -P <supervisor>`. The supervisor has TWO
+    # children: the worker and the process that stamps and writes the program's log (it is forked before the exec).
+    # Killing the log writer broke the supervisor's pipe and the supervisor died too. The killer now picks only the
+    # child that was started as a worker (V4_ROLE=worker in its environment). The sender is this loop's own bash.
+    setsid bash "$V4/problems/signal_kill/killer.sh" "$1" > /dev/null 2>&1 &
     echo $! > $KILLER; sleep 2
-    echo "[v4] killer loop pid $(cat $KILLER): SIGKILL to the children of $1 every second; worker now: $(pgrep -P "$1" | tr '\n' ' ')"
+    echo "[v4] killer loop pid $(cat $KILLER): SIGKILL to the worker of supervisor $1 every second; its children now: $(pgrep -P "$1" | tr '\n' ' ')"
 }
 stop_killer() { [[ -s $KILLER ]] && { kill -- -"$(cat $KILLER)" 2> /dev/null; kill "$(cat $KILLER)" 2> /dev/null; }; rm -f $KILLER; return 0; }
 cleanup_fault() { stop_killer; }
 teardown_run() { stop_killer; }
-fault_state() { echo "killer: $([[ -s $KILLER ]] && echo "on, pid $(cat $KILLER)" || echo off); worker pids: $(pgrep -P "$1" | tr '\n' ' ')"; }
+fault_state() { echo "killer: $([[ -s $KILLER ]] && echo "on, pid $(cat $KILLER)" || echo off); supervisor alive: $(kill -0 "$1" 2> /dev/null && echo yes || echo NO); its children: $(pgrep -P "$1" | tr '\n' ' ')"; }

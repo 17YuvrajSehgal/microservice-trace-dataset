@@ -20,7 +20,9 @@ nfs_tc_off() { sudo tc qdisc del dev lo root 2> /dev/null; return 0; }
 setup_run() {
     command -v exportfs > /dev/null || { echo "[v4] no NFS server: apt install nfs-kernel-server nfs-common"; exit 1; }
     nfs_tc_off
-    sudo mkdir -p $EXP $MNT && sudo chown "$USER" $EXP
+    # CHANGED AFTER THE PILOT (11-12-2026): /etc/exports.d does not exist on a fresh install, so the export file was
+    # never written and the mount was refused ("access denied by server").
+    sudo mkdir -p $EXP $MNT /etc/exports.d && sudo chown "$USER" $EXP
     echo "$EXP 127.0.0.1(rw,sync,no_subtree_check,no_root_squash,insecure)" | sudo tee /etc/exports.d/v4nfs.exports > /dev/null
     sudo systemctl start nfs-kernel-server && sudo exportfs -ra || { echo "[v4] the NFS server did not start"; exit 1; }
     mountpoint -q $MNT || sudo mount -t nfs -o vers=4.2,noac,hard,timeo=600 127.0.0.1:$EXP $MNT || { echo "[v4] NFS mount failed"; exit 1; }

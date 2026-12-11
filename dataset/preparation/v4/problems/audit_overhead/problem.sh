@@ -12,8 +12,13 @@ LANGS="c go java python node"
 SHORT=svc
 PROGRAM=svc
 export V4_TMP_DIR=/mnt/v4io/tmp
-# first guess, to be set from the pilot: the program's own CPU should rise (kernel work per call)
-KPI=m:cpu_cores; KPI_DIR=up; KPI_FACTOR=1.5
+# CHANGED AFTER THE PILOT (11-12-2026): the first check was the program's own CPU. The fault worked (rule loaded,
+# 35 MB of audit log in 90 s, 0 records lost) but the service did not notice: p99 0.319 -> 0.318 ms, its CPU 0.08
+# -> 0.08 cores, 400 requests a second before and during. At a few thousand system calls a second the extra cost
+# per call is too small to see from the service. What moved is the HOST: 0.18 -> 1.04 busy cores (the audit
+# daemon and the kernel's audit thread). So this is a kernel-only family: the check is the host's busy CPU, and
+# the per-call cost has to be read from the trace (system call entry to exit, on CPU).
+KPI=m:host_busy_cores; KPI_DIR=up; KPI_FACTOR=3
 audit_off() { sudo auditctl -D > /dev/null 2>&1; sudo systemctl stop auditd 2> /dev/null; sudo auditctl -e 0 > /dev/null 2>&1; return 0; }
 setup_run() {
     command -v auditctl > /dev/null || { echo "[v4] no audit tools: apt install auditd"; exit 1; }
