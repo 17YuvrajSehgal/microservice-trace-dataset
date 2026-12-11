@@ -1,18 +1,19 @@
 {
-  "stage": 3,
+  "stage": 2,
   "gates": {
     "G1": {
       "by": "Yuvraj Sehgal",
       "at": "2026-12-10T15:11-05:00",
       "how": "typed in chat"
-    },
-    "G2": {
-      "by": "Yuvraj Sehgal",
-      "at": "2026-12-10T21:51-05:00",
-      "how": "typed in chat"
     }
   },
-  "gate_requests": {},
+  "gate_requests": {
+    "G2": {
+      "at": "2026-12-11T13:03-05:00",
+      "summary": "Plan version 2, one change: task T0.0 (ticket mining). The pilot where the owner labels 50 tickets by hand is removed; the contract now states that labels come from one model reading with no human check. The data rule is written as practised: raw tickets stay on owner-controlled machines with a local model; the generic records were read by the assistant and reader agents with the owner's permission and stay unpublished. All other tasks unchanged (25 tasks).",
+      "plan_sha": "8b654b730fccab1c48780d6f373b4bd3361502982fddb1f492018cb069f60ddf"
+    }
+  },
   "tasks": {
     "T0.1": {
       "title": "Collect the missing problem families (15 + T0.0 picks)",
@@ -227,7 +228,7 @@
   "next_step": "T0.0: wait for the ticket run, review the pilot records, tune the leak check, then match records to the 79 problems. Meanwhile: design the T0.1 recipes for A6, C6, E4, E9.",
   "plan": {
     "version": 1,
-    "locked": true,
+    "locked": false,
     "sha": "a8a946c8fc28e9eec6dd74079f0c119316cd17dfdef3f10f1dd742be29012cf6"
   }
 }

@@ -5,15 +5,7 @@ Blocking questions must be answered (or skipped with a reason) before work chang
 
 ## Open, blocking
 
-- **Q-024** [blocking] (needs: owner; asked 2026-12-11 by claude)
-  Unlock the plan to change task T0.0: remove the owner's 50-ticket manual labelling pilot, state that labels come from one model reading, and write the data rule as it was practised?
-  _Why it matters:_ The plan is locked since G2. The review of T0.0 found the pilot skipped; the owner decided on 11-12-2026 that the manual labelling is not needed. A locked plan can only be changed after the owner types 'unlock plan'; then the change goes back through G2.
-  _What was found:_ T0.0 contract, method step 3: 'pilot on 50 tickets that the owner labels by hand and report the agreement before the full run'; evidence: 'pilot agreement table'. Not done. Also not as written: the data rule (only a cleaned table leaves the cluster after the owner has read it); in practice the owner let the assistant and reader agents read the generic records.
-  _Where it comes from:_ [research-docs/PLAN.md](PLAN.md); [research-docs/docs/t0_0-problem-list.md](docs/t0_0-problem-list.md)
-  - option **A**: unlock; remove the pilot and its evidence item; add 'labels from one model reading, no human check' as a stated limit; restate the data rule as practised (cost: G2 again, the claim 'validated against a human' is given up)
-  - option **B**: keep the plan; owner labels 50 tickets (about 1 hour)
-  - option **C**: unlock; replace the human pilot by a second independent model reading with an agreement number (about 0.5M tokens)
-  _Recommendation:_ A if speed matters most, C if a reviewer-proof agreement number is wanted; the owner has chosen to drop the manual labelling.
+None.
 
 ## Open, other
 
@@ -62,6 +54,17 @@ Blocking questions must be answered (or skipped with a reason) before work chang
 
 ## Answered or skipped (newest first)
 
+- **Q-024** [blocking] (needs: owner; asked 2026-12-11 by claude)
+  Unlock the plan to change task T0.0: remove the owner's 50-ticket manual labelling pilot, state that labels come from one model reading, and write the data rule as it was practised?
+  _Why it matters:_ The plan is locked since G2. The review of T0.0 found the pilot skipped; the owner decided on 11-12-2026 that the manual labelling is not needed. A locked plan can only be changed after the owner types 'unlock plan'; then the change goes back through G2.
+  _What was found:_ T0.0 contract, method step 3: 'pilot on 50 tickets that the owner labels by hand and report the agreement before the full run'; evidence: 'pilot agreement table'. Not done. Also not as written: the data rule (only a cleaned table leaves the cluster after the owner has read it); in practice the owner let the assistant and reader agents read the generic records.
+  _Where it comes from:_ [research-docs/PLAN.md](PLAN.md); [research-docs/docs/t0_0-problem-list.md](docs/t0_0-problem-list.md)
+  - option **A**: unlock; remove the pilot and its evidence item; add 'labels from one model reading, no human check' as a stated limit; restate the data rule as practised (cost: G2 again, the claim 'validated against a human' is given up)
+  - option **B**: keep the plan; owner labels 50 tickets (about 1 hour)
+  - option **C**: unlock; replace the human pilot by a second independent model reading with an agreement number (about 0.5M tokens)
+  _Recommendation:_ A if speed matters most, C if a reviewer-proof agreement number is wanted; the owner has chosen to drop the manual labelling.
+  **Answer:** A: unlock the plan; remove the manual pilot from T0.0, state single-reading labels as a limit, write the data rule as practised.  
+  _by Yuvraj Sehgal on 2026-12-11T13:02_
 - **Q-023** (needs: owner; asked 2026-12-11 by claude)
   Which ticket-derived problems does the owner pick for the T0.1 collection?
   _Why it matters:_ The plan lets the owner pick at most 10 uncovered problems from the ticket mining.
