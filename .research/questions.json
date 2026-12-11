@@ -631,12 +631,12 @@
     "blocking": false,
     "needs": "owner",
     "context": "An independent review found T0.0 not done against its locked contract. Two points only the owner can decide. T0.1 (collection scripts) cannot formally start until T0.0 is closed.",
-    "status": "open",
+    "status": "answered",
     "asked_at": "2026-12-11T12:39-05:00",
     "asked_by": "claude",
-    "answer": "",
-    "answered_by": "",
-    "answered_at": "",
+    "answer": "Drop the manual 50-ticket labelling: remove it from the plan. (Data-rule departure and second reading: not answered yet; they are written into the plan revision for approval at G2.)",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T12:58-05:00",
     "issue": null,
     "default": "Until decided: the record files stay git-ignored and are not read further by any cloud model; T0.0 stays open (no G3); the nine families and the oom_kill setting stay registered.",
     "found": "(1) Data rule: the plan says the tickets never go to a cloud LLM and only a cleaned table of generic names, mechanisms and counts leaves the cluster after the owner has read it. In practice the owner allowed the assistant (a cloud model) to read the generic records, then the blocked records, and eight reader agents read all 620; they found possibly identifying items in 72 records. (2) Pilot: the plan asks the owner to label 50 tickets by hand and report agreement with the model before the full run; it was skipped. (3) Labels come from one model reading with no second rater. Fixed already without a decision: one population in every table, stale numbers removed, coverage given as a range (40% to 51% of OS-level records), the kernel column renamed to 'reader judged', incident-level detail removed from the public findings document, filter recall with its interval.",
@@ -681,6 +681,42 @@
     ],
     "options": [],
     "recommend": "",
+    "after": ""
+  },
+  {
+    "id": "Q-024",
+    "text": "Unlock the plan to change task T0.0: remove the owner's 50-ticket manual labelling pilot, state that labels come from one model reading, and write the data rule as it was practised?",
+    "blocking": true,
+    "needs": "owner",
+    "context": "The plan is locked since G2. The review of T0.0 found the pilot skipped; the owner decided on 11-12-2026 that the manual labelling is not needed. A locked plan can only be changed after the owner types 'unlock plan'; then the change goes back through G2.",
+    "status": "open",
+    "asked_at": "2026-12-11T12:58-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "",
+    "found": "T0.0 contract, method step 3: 'pilot on 50 tickets that the owner labels by hand and report the agreement before the full run'; evidence: 'pilot agreement table'. Not done. Also not as written: the data rule (only a cleaned table leaves the cluster after the owner has read it); in practice the owner let the assistant and reader agents read the generic records.",
+    "sources": [
+      "research-docs/PLAN.md",
+      "research-docs/docs/t0_0-problem-list.md"
+    ],
+    "options": [
+      {
+        "label": "A",
+        "tradeoff": "unlock; remove the pilot and its evidence item; add 'labels from one model reading, no human check' as a stated limit; restate the data rule as practised (cost: G2 again, the claim 'validated against a human' is given up)"
+      },
+      {
+        "label": "B",
+        "tradeoff": "keep the plan; owner labels 50 tickets (about 1 hour)"
+      },
+      {
+        "label": "C",
+        "tradeoff": "unlock; replace the human pilot by a second independent model reading with an agreement number (about 0.5M tokens)"
+      }
+    ],
+    "recommend": "A if speed matters most, C if a reviewer-proof agreement number is wanted; the owner has chosen to drop the manual labelling.",
     "after": ""
   }
 ]
