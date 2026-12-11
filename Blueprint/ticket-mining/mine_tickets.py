@@ -353,11 +353,13 @@ def name_like(piece, src_words, allow=frozenset()):
     bad = []
     piece = re.sub(r"/(?:proc|sys|dev)(?:/[\w.-]+)*", " ", piece)   # public kernel paths are fine
     piece = ERROR_TEXT.sub(" ", piece)
+    piece = re.sub(r"\b0x[0-9a-fA-F]{1,8}\b", " ", piece)          # masks and flags such as 0x4
+    piece = re.sub(r"(?<![\w-])-{1,2}[A-Za-z][\w-]*", " ", piece)  # command-line options such as -T, --pid
     piece = re.sub(r"[(\[\"'`]\s*", ". ", piece)                     # a quote or bracket starts a new "sentence"
     for sent in re.split(r"(?<=[.!?;:])\s+", piece):
         for i, w in enumerate(re.findall(r"[A-Za-z0-9_]+", sent)):
             lw = w.lower()
-            if lw in PUBLIC or lw in allow or UNIT.match(w) or w.isdigit():
+            if len(w) == 1 or lw in PUBLIC or lw in allow or UNIT.match(w) or w.isdigit():
                 continue
             odd = ("_" in w or (re.search(r"[A-Za-z]", w) and re.search(r"\d", w))        # snake_case, letters+digits
                    or re.search(r"[a-z][A-Z]", w))                                         # camelCase
@@ -422,7 +424,8 @@ def ask_model(base, model, text, timeout, retries=3, reasoning=True, max_tokens=
             "response_format": {"type": "json_schema",
                                 "json_schema": {"name": "ticket_record", "strict": True, "schema": SCHEMA}}}
     if not reasoning:
-        body["reasoning_effort"] = "none"  # about 2x faster, but drops details (measured)
+        body["reasoning_effort"] = "none"                          # LM Studio
+        body["chat_template_kwargs"] = {"enable_thinking": False}  # vLLM with a Qwen chat template
     last = None
     for attempt in range(retries):
         try:
@@ -691,6 +694,7 @@ def self_test():
     assert lk("The OOM killer ended a daemon after 2 h; RSS grew 40 MB per hour on ext4.",
               "A thread waited 30ms at nice 0 on x86_64 in futex_wait; errno EAGAIN, then SIGKILL.",
               "Error codes were returned.", "dmesg showed 'Permission denied' and (Error) lines") == []  # field starts
+    assert lk("strace -T showed a mask of 0x4 on CPU 2; perf record --pid was used; column D was high.") == []
     assert lk("The tool Git hung.") and lk("The tool Git hung.", allow=frozenset({"git"})) == []        # allow list
     assert is_local("http://localhost:1234/v1") and not is_local("https://api.example.com/v1")
     good = dict({f: "n/a" for f in TEXT_FIELDS}, **{f: [] for f in LIST_FIELDS}, is_problem=False,

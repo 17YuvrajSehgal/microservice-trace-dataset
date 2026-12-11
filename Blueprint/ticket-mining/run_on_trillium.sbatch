@@ -10,6 +10,9 @@
 # Lane: debug = 1 hour per job, one job at a time, starts within minutes (compute waited about 6 h on
 # 10-12-2026). Submit again after each job until the miner reports nothing left.
 #   sbatch --export=ALL,SUM=<md5 of combined.json> run_on_trillium.sbatch
+# Options: WORKERS=48 (tickets at the same time), MINER_ARGS="--no-reasoning" (thinking off; measured
+# 10-12-2026 on one invented ticket: 744 answer tokens instead of 4,408, same facts in the record).
+# Measured with thinking on and 16 workers: about 10 s per ticket, 650 tokens/s, cache half used.
 #
 # Trillium rules: account def-naser2, --nodes=1 --gpus-per-node=1, NO --mem, output under /scratch,
 # submit from trig-login01. GPU nodes do not mount /home.
@@ -25,7 +28,7 @@
 set -uo pipefail
 S=/scratch/yuvraj17
 W=${W:-$S/ticket-mining}
-export MODEL_DIR=$S/models/Qwen3.8-27B NAME=qwen3.8-27b TP=1 MAXLEN=65536 MAXSEQS=32
+export MODEL_DIR=$S/models/Qwen3.8-27B NAME=qwen3.8-27b TP=1 MAXLEN=131072 MAXSEQS=64
 # same server arguments as c7-llm/submit-final.sh (the configuration that served earlier runs)
 export EXTRA_ARGS="--enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-prefix-caching"
 unset EVAL_PROMPTS
@@ -52,7 +55,7 @@ done
 module load python/3.12.4
 python3 $W/mine_tickets.py $W/combined.json --out $W/out_v2 \
   --base-url http://localhost:$PORT/v1 --model $NAME \
-  --max-chars 120000 --max-tokens 8000 --timeout 900 --workers 16 --sample-dropped 300
+  --max-chars 250000 --max-tokens 8000 --timeout 1200 --workers ${WORKERS:-48} --sample-dropped 300 ${MINER_ARGS:-}
 rc=$?
 echo "miner ended with code $rc at $(date -Is); time left in the job: $(squeue -h -j $SLURM_JOB_ID -o %L)"
 pkill -u $USER -f vllm-venv/bin/vllm
