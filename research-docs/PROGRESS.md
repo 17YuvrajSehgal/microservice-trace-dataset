@@ -3,12 +3,12 @@
 
 Updated 2026-12-11T13:03-05:00. Engine 0.7.0.
 
-**Stage 2 of 4: Scope.** Gates passed: G1 by Yuvraj Sehgal on 2026-12-10.
+**Stage 3 of 4: Execute.** Gates passed: G1 by Yuvraj Sehgal on 2026-12-10, G2 by Yuvraj Sehgal on 2026-12-11.
 
 ## Waiting for you
 
 - Blocking questions: 0. Other questions: 6. See [QUESTIONS.md](QUESTIONS.md) or the GitHub issues labelled `question`.
-- Approvals requested: G2. Comment `approve G<n>` on the gate issue to approve.
+- Approvals requested: G3. Comment `approve G<n>` on the gate issue to approve.
 
 ## Tasks (sub-objectives)
 
@@ -42,8 +42,6 @@ Updated 2026-12-11T13:03-05:00. Engine 0.7.0.
 
 ## Latest journal entries
 
-- [0084](0084-2026-12-10-ticket-records-cleaned-620-shareable-0-blocked-lea.md) 2026-12-10 · result · Ticket records cleaned: 620 shareable, 0 blocked; leak check extended
-- [0085](0085-2026-12-11-final-problem-list-from-the-tickets-207-of-620-pro.md) 2026-12-11 · result · Final problem list from the tickets: 207 of 620 problems are OS-level; library covers 82; 10 new families proposed
 - [0086](0086-2026-12-11-q-021-answered-remove-the-72-flagged-records-from-.md) 2026-12-11 · question · Q-021 answered: Remove the 72 flagged records from the shareable file...
 - [0087](0087-2026-12-11-ten-ticket-derived-families-added-to-the-candidate.md) 2026-12-11 · decision · Ten ticket-derived families added to the candidates and registered for v4 batch 5
 - [0088](0088-2026-12-11-q-023-answered-add-the-new-ticket-derived-problems.md) 2026-12-11 · question · Q-023 answered: Add the new ticket-derived problems to the candidates...
@@ -52,3 +50,5 @@ Updated 2026-12-11T13:03-05:00. Engine 0.7.0.
 - [0091](0091-2026-12-11-q-024-answered-a-unlock-the-plan-remove-the-manual.md) 2026-12-11 · question · Q-024 answered: A: unlock the plan; remove the manual pilot from T0.0,...
 - [0092](0092-2026-12-11-plan-unlocked-for-a-major-change.md) 2026-12-11 · major-change · plan unlocked for a major change
 - [0093](0093-2026-12-11-plan-version-2-t0-0-without-the-manual-50-ticket-p.md) 2026-12-11 · major-change · Plan version 2: T0.0 without the manual 50-ticket pilot; data rule as practised
+- [0094](0094-2026-12-11-g2-approved.md) 2026-12-11 · gate · G2 approved
+- [0095](0095-2026-12-11-moved-to-stage-3-execute.md) 2026-12-11 · stage · moved to stage 3 Execute

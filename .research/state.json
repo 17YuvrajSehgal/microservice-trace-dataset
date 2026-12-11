@@ -1,17 +1,21 @@
 {
-  "stage": 2,
+  "stage": 3,
   "gates": {
     "G1": {
       "by": "Yuvraj Sehgal",
       "at": "2026-12-10T15:11-05:00",
       "how": "typed in chat"
+    },
+    "G2": {
+      "by": "Yuvraj Sehgal",
+      "at": "2026-12-11T13:03-05:00",
+      "how": "typed in chat"
     }
   },
   "gate_requests": {
-    "G2": {
+    "G3": {
       "at": "2026-12-11T13:03-05:00",
-      "summary": "Plan version 2, one change: task T0.0 (ticket mining). The pilot where the owner labels 50 tickets by hand is removed; the contract now states that labels come from one model reading with no human check. The data rule is written as practised: raw tickets stay on owner-controlled machines with a local model; the generic records were read by the assistant and reader agents with the owner's permission and stay unpublished. All other tasks unchanged (25 tasks).",
-      "plan_sha": "8b654b730fccab1c48780d6f373b4bd3361502982fddb1f492018cb069f60ddf"
+      "summary": "T0.0 ticket mining. Result: 2,405 tickets mined by a local model (2,104 problems-or-not decisions plus 300 sampled dropped tickets; 1 too long to read), 620 problem records, all labelled once by reader agents. 207 (33%) have an operating-system-level cause; existing families hold 82 of them by the readers' labels and 106 with two fold-ins (40% to 51%); nine new families plus oom_kill as a setting are in the candidate list with predictions registered before any run. Evidence: research-docs/docs/t0_0-problem-list.md, Blueprint/ticket-mining/coverage.py, CANDIDATE-PROBLEMS.md section I, fault_catalog.md amendment 2026-12-11. Review: the Critic's ten points; fixed: populations, stale numbers, coverage range, fold-in consistency, upper-bound wording, judged column, filter interval, incident detail removed, gitignore. Accepted as limits in plan version 2: no human check of labels, single reading. Still true: ticket set is mostly build infrastructure; 72 records set aside for possibly identifying items."
     }
   },
   "tasks": {
@@ -227,8 +231,8 @@
   "active": "T0.0",
   "next_step": "T0.0: wait for the ticket run, review the pilot records, tune the leak check, then match records to the 79 problems. Meanwhile: design the T0.1 recipes for A6, C6, E4, E9.",
   "plan": {
-    "version": 1,
-    "locked": false,
-    "sha": "a8a946c8fc28e9eec6dd74079f0c119316cd17dfdef3f10f1dd742be29012cf6"
+    "version": 2,
+    "locked": true,
+    "sha": "8b654b730fccab1c48780d6f373b4bd3361502982fddb1f492018cb069f60ddf"
   }
 }

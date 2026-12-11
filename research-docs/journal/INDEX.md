@@ -95,3 +95,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0091](0091-2026-12-11-q-024-answered-a-unlock-the-plan-remove-the-manual.md) 2026-12-11 · question · Q-024 answered: A: unlock the plan; remove the manual pilot from T0.0,...
 - [0092](0092-2026-12-11-plan-unlocked-for-a-major-change.md) 2026-12-11 · major-change · plan unlocked for a major change
 - [0093](0093-2026-12-11-plan-version-2-t0-0-without-the-manual-50-ticket-p.md) 2026-12-11 · major-change · Plan version 2: T0.0 without the manual 50-ticket pilot; data rule as practised
+- [0094](0094-2026-12-11-g2-approved.md) 2026-12-11 · gate · G2 approved
+- [0095](0095-2026-12-11-moved-to-stage-3-execute.md) 2026-12-11 · stage · moved to stage 3 Execute
