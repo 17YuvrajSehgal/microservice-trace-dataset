@@ -85,3 +85,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0081](0081-2026-12-10-q-019-answered-a-thinking-off-for-all-tickets-for-.md) 2026-12-10 · question · Q-019 answered: A: thinking off for all tickets for now.
 - [0082](0082-2026-12-10-ticket-mining-run-complete-on-trillium-620-problem.md) 2026-12-10 · result · Ticket mining run complete on Trillium: 620 problem records from 2,405 tickets (384 shareable)
 - [0083](0083-2026-12-10-ticket-records-read-17-existing-families-supported.md) 2026-12-10 · result · Ticket records read: 17 existing families supported by real incidents, 11 new candidates, leak check has gaps
+- [0084](0084-2026-12-10-ticket-records-cleaned-620-shareable-0-blocked-lea.md) 2026-12-10 · result · Ticket records cleaned: 620 shareable, 0 blocked; leak check extended

@@ -259,7 +259,30 @@ PATTERNS = [
     ("hex id", re.compile(r"\b0x[0-9a-f]{9,}\b|\b[0-9a-f]{16,}\b", re.I)),
     ("path", re.compile(r"(?<![\w.])(?:/[\w.-]+){2,}")),
     ("date", re.compile(r"\b(?:19|20)\d\d[-/]\d{1,2}[-/]\d{1,2}\b")),
+    ("part number", re.compile(r"\b\d{2,4}-\d{3,5}-\d{2,4}\b")),
+    ("release number", re.compile(r"\b(?:releases?|versions?|baselines?|builds?|loads?)\s*\(?\s*v?\d{1,3}\.\d{1,3}\b", re.I)),
+    ("file name", re.compile(r"\b[\w-]+\.(?:so|py|sh|ini|conf|cfg|xml|ya?ml|json|cpp|bb|mk|jar|ko|log|txt|csv|tgz|zip|rpm|deb)\b")),
+    ("long option", re.compile(r"(?<![\w-])--[a-z][\w-]+")),
+    ("build target name", re.compile(r"\b[a-z0-9_]+-[a-z0-9_]+-linux-[a-z0-9_]+\b")),
+    ("host name", re.compile(r"\b[\w-]+(?:\.[\w-]+)*\.(?:cloud|com|net|org|local|internal|lan|corp|io)\b(?!\.[A-Za-z])")),
+    ("container image", re.compile(r"\b[\w.-]+(?:/[\w.-]+)+:[\w][\w.-]*\b")),
+    ("product number", re.compile(r"\b(?:release|product|series|model|platform)\s+\d{4}\b|\b\d{4}\s+(?:series|model|platform|family|shelf|chassis)\b", re.I)),
 ]
+SAFE_MATCH = {"libc.so", "ld.so", "libpthread.so", "libm.so", "--help", "--version", "--force", "--verbose",
+              "--all", "--depth", "--prune", "--timeout", "--retry", "--pid", "--no-verify",
+              "--hard", "--soft", "--delete", "--force-sync", "--name-only", "--continue", "--no-clone-bundle",
+              "--no-commit", "--allow-hooks", "--progress", "--optimized-fetch", "--refresh", "--cached", "--amend",
+              "--insecure", "--format", "--delete-before", "--delete-after", "--no-walk", "--max-depth", "--init",
+              "--recursive", "--no-pager", "--reference", "--skip", "--cherry-pick", "--rm", "--links",
+              "--copy-links", "--exclude", "--retry-delay", "--tags", "--current-branch", "--groups", "--upgrade",
+              "--abort", "--rebase", "--quiet", "--dry-run", "--detach", "--bare", "--mirror", "--shallow",
+              "setup.py", "subprocess.py", "threading.py", "socket.py", "ssl.py"}
+# what a mechanical clean-up writes in place of each kind of match
+GENERIC_WORD = {"ticket id": "a ticket", "ip address": "an address", "email": "an address", "url": "a link ",
+                "mac address": "an address", "version": "a version", "hex id": "an id", "path": "a path",
+                "date": "a date", "part number": "a part number", "release number": "a release",
+                "file name": "a file", "long option": "an option", "build target name": "a build target",
+                "host name": "a host", "container image": "a container image", "product number": "a product"}
 SAFE_PATH = re.compile(r"^/(proc|sys|dev)(/|$)")
 
 # Public technology words that may appear in a shared record. Anything else that looks like a name and
@@ -294,6 +317,25 @@ down_write up_read up_write page_fault do_page_fault handle_mm_fault try_to_free
 oom_kill_process balance_dirty_pages wait_on_page_writeback submit_bio blk_mq tcp_sendmsg tcp_recvmsg tcp_retransmit
 net_rx_action do_softirq irq_exit copy_from_user copy_to_user vfs_read vfs_write vfs_fsync do_fsync ext4_sync_file
 rcu_sched rcu_preempt hung_task soft_lockup hard_lockup""".split())
+PUBLIC |= set("""interruptedexception eofexception typeerror importerror assertionerror ioexception valueerror
+eai_noname arrayindexoutofboundsexception saxparseexception protocolerror runtimewarning sslhandshakeexception
+communicationexception suncertpathbuilderexception noclassdeffounderror invalidtextrepresentation nonetype
+__getitem__ __init__ integrityerror unicodedecodeerror unicodeencodeerror runtimeerror timeoutexception
+deprecationwarning modulenotfounderror connectexception oserror sslcertverificationerror sockettimeoutexception
+connectionreseterror certificate_verify_failed errno keyerror indexerror attributeerror nameerror filenotfounderror
+permissionerror brokenpipeerror connectionrefusederror nullpointerexception outofmemoryerror stackoverflowerror
+illegalstateexception illegalargumentexception classnotfoundexception filenotfoundexception socketexception
+o_rdonly o_wronly o_rdwr o_creat o_excl o_trunc o_append o_cloexec o_directory o_largefile s_ifreg s_ifdir s_ififo
+at_fdcwd st_mode st_size st_ino st_nlink stat64 lstat64 fstat64 fopen64 open64 recv_into inet_ntop inet_pton uint8
+uint16 uint32 uint64 int8 int16 int32 int64 size_t ssize_t gfp_mask oom_score_adj futex_wait_queue_me
+trace_do_page_fault netif_receive_skb_internal sys_ioctl sys_read sys_write sys_futex switch_root ld_preload
+ld_library_path glibc_2 collect2 sysrq virbr0 ssh_exchange_identification lock_timeout egg_info ih_magic
+luad_precall luav_execute lua_pcall lua psycopg2 sqlite3 postgresql mysql mongodb qemu kvm git lfs smtp tacacs
+radius khtml gecko applewebkit chrome safari edg firefox win64 x64 url urls vms pids tids acls ips vcpus gcs
+vmexits vmexit get post put head from err it pm am utc gmt jan feb mar apr may jun jul aug sep oct nov dec mon tue
+wed thu fri sat sun el7 el8 el8uek red hat rhel centos ubuntu debian oracle useconcmarksweepgc useg1gc
+xshowsettings powerpc e500 ascii unicode html css javascript""".split())
+SAFE_TOKEN = re.compile(r"^(xm[sx]\d+[gmk]|[rxf]\d{1,2}|x[0-9a-f]{2}|u[0-9a-f]{4}|v\d|\d{2}p\d{2})$", re.I)
 try:  # on Linux every kernel symbol name is public: allow them (kernel functions in stack traces)
     with open("/proc/kallsyms") as _f:
         PUBLIC |= {ln.split()[2].split(".")[0].lower() for ln in _f if len(ln.split()) >= 3}
@@ -354,16 +396,18 @@ def name_like(piece, src_words, allow=frozenset()):
     piece = re.sub(r"/(?:proc|sys|dev)(?:/[\w.-]+)*", " ", piece)   # public kernel paths are fine
     piece = ERROR_TEXT.sub(" ", piece)
     piece = re.sub(r"\b0x[0-9a-fA-F]{1,8}\b", " ", piece)          # masks and flags such as 0x4
-    piece = re.sub(r"(?<![\w-])-{1,2}[A-Za-z][\w-]*", " ", piece)  # command-line options such as -T, --pid
+    piece = re.sub(r"(?<![\w-])-[A-Za-z]\w{0,3}(?![\w-])", " ", piece)  # short flags such as -T, -j16, -fr
     piece = re.sub(r"[(\[\"'`]\s*", ". ", piece)                     # a quote or bracket starts a new "sentence"
     for sent in re.split(r"(?<=[.!?;:])\s+", piece):
         for i, w in enumerate(re.findall(r"[A-Za-z0-9_]+", sent)):
             lw = w.lower()
-            if len(w) == 1 or lw in PUBLIC or lw in allow or UNIT.match(w) or w.isdigit():
+            if len(w) == 1 or lw in PUBLIC or lw in allow or UNIT.match(w) or w.isdigit() or SAFE_TOKEN.match(w):
                 continue
             odd = ("_" in w or (re.search(r"[A-Za-z]", w) and re.search(r"\d", w))        # snake_case, letters+digits
                    or re.search(r"[a-z][A-Z]", w))                                         # camelCase
-            carried = w in src_words and (w.isupper() and len(w) >= 2 or (w[0].isupper() and i > 0))  # ACRONYM, Name
+            base = w[:-1] if len(w) >= 3 and w.endswith("s") and w[:-1].isupper() else w   # "ABCs" -> "ABC"
+            carried = ((base in src_words or w in src_words)
+                       and (base.isupper() and len(base) >= 2 or (w[0].isupper() and i > 0)))  # ACRONYM, Name
             if odd or carried:
                 bad.append(w)
     return bad
@@ -391,6 +435,8 @@ def leak_reasons(rec_pieces, source_text, terms, allow=frozenset()):
             if name == "ticket id" and mt.group(1) in SAFE_KEY_PREFIX:
                 continue
             if name == "path" and SAFE_PATH.match(mt.group(0)):
+                continue
+            if mt.group(0).lower() in SAFE_MATCH:
                 continue
             why.append(name)
             break
@@ -522,6 +568,107 @@ def repair(base, model, rec, why, text, terms, allow, timeout, max_tokens, tries
             break
     return dict({k: v for k, v in rec.items() if k not in SCHEMA["properties"]}, **body_rec), why
 
+
+# ---------- mechanical clean-up of blocked records (no model) ----------
+
+def _copied(piece, grams):
+    rw = re.findall(r"[a-z0-9_]+", piece.lower())
+    return any(tuple(rw[i:i + NGRAM]) in grams for i in range(len(rw) - NGRAM + 1))
+
+
+def sanitize_piece(piece, src_words, src_lower, terms, allow):
+    """Replace everything the leak check would flag in one text by a generic word."""
+    for name, rx in PATTERNS:
+        def sub(mt, name=name):
+            g = mt.group(0)
+            if name == "ticket id" and mt.group(1) in SAFE_KEY_PREFIX:
+                return g
+            if name == "path" and SAFE_PATH.match(g):
+                return g
+            if g.lower() in SAFE_MATCH:
+                return g
+            return GENERIC_WORD[name]
+        piece = rx.sub(sub, piece)
+    for term in sorted(terms, key=len, reverse=True):
+        if term.lower() not in allow:
+            piece = re.sub(r"(?<!\w)" + re.escape(term) + r"(?!\w)", "a name", piece, flags=re.I)
+    for w in sorted(set(name_like(piece, src_words, allow)), key=len, reverse=True):
+        odd = "_" in w or (re.search(r"[A-Za-z]", w) and re.search(r"\d", w)) or re.search(r"[a-z][A-Z]", w)
+        if odd:
+            new = "an internal name"
+        elif not w.isupper() and w.lower() in src_lower:
+            new = w.lower()          # the ticket also uses it as an ordinary lower-case word
+        else:
+            new = "a component"
+        piece = re.sub(r"(?<![\w])" + re.escape(w) + r"(?![\w])", new, piece)
+    return piece
+
+
+def sanitize_record(rec, text, terms, allow):
+    """Clean one record in place of a model. Returns (record, remaining reasons)."""
+    src_words = set(re.findall(r"[A-Za-z0-9_]+", text))
+    src_lower = {w for w in src_words if w.islower()}
+    sw = re.findall(r"[a-z0-9_]+", text.lower())
+    grams = {tuple(sw[i:i + NGRAM]) for i in range(len(sw) - NGRAM + 1)}
+    rec = dict(rec)
+    for _ in range(2):
+        for f in TEXT_FIELDS:
+            rec[f] = sanitize_piece(str(rec.get(f, "")), src_words, src_lower, terms, allow)
+        for f in LIST_FIELDS:
+            items = [sanitize_piece(str(x), src_words, src_lower, terms, allow) for x in rec.get(f) or []]
+            rec[f] = [x for x in items if not _copied(x, grams)]     # a copied list item is dropped
+    rec["sanitized"] = True
+    return rec, leak_reasons(pieces(rec), text, terms, allow)
+
+
+def sanitize_mode(a, allow, deny):
+    """--sanitize: check BOTH output files with the current rules and clean what fails. No model."""
+    p_map = os.path.join(a.out, "id_map_local.tsv")
+    p_q, p_s = os.path.join(a.out, "quarantine_local.jsonl"), os.path.join(a.out, "records_shareable.jsonl")
+    rows = read_map(p_map)
+    tid_of = {r[0]: r[1] for r in rows}
+    load = lambda p: [json.loads(l) for l in open(p, encoding="utf-8")] if os.path.exists(p) else []
+    share, quar = load(p_s), load(p_q)
+    src = load_sources(a.tickets, {tid_of.get(r["id"]) for r in share + quar}, a.max_chars)
+    out_s, out_q, st, left = [], [], collections.Counter(), collections.Counter()
+    for where, recs in (("shareable", share), ("quarantine", quar)):
+        for r in recs:
+            clean = {k: v for k, v in r.items() if k != "leak_reasons"}
+            text, terms = src.get(tid_of.get(r["id"]), ("", set()))
+            if not text:
+                (out_s if where == "shareable" else out_q).append(r)
+                st[where + ": ticket not found, left as it was"] += 1
+                continue
+            terms = terms | deny
+            why = leak_reasons(pieces(clean), text, terms, allow)
+            if not why:
+                st[where + ": clean"] += 1
+            else:
+                clean, why = sanitize_record(clean, text, terms, allow)
+                st[where + (": cleaned" if not why else ": still blocked")] += 1
+            if why:
+                for x in why:
+                    left["name-like word" if x.startswith("looks like") else x] += 1
+                out_q.append(dict(clean, leak_reasons=why))
+            else:
+                out_s.append(clean)
+    for path, recs in ((p_s, out_s), (p_q, out_q)):
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
+            for r in recs:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        os.replace(path + ".tmp", path)
+    ok = {r["id"] for r in out_s}
+    blocked = {r["id"] for r in out_q}
+    with open(p_map + ".tmp", "w", encoding="utf-8") as f:
+        for rid, tid, stt in rows:
+            f.write("%s\t%s\t%s\n" % (rid, tid, "shared" if rid in ok else "quarantined" if rid in blocked else stt))
+    os.replace(p_map + ".tmp", p_map)
+    for k, v in sorted(st.items()):
+        print("%6d  %s" % (v, k))
+    print("now: %d shareable, %d blocked" % (len(out_s), len(out_q)))
+    for k, v in left.most_common():
+        print("  still blocked by: %5d  %s" % (v, k))
+
 # ---------- local review of the quarantine ----------
 
 def read_map(p_map):
@@ -630,6 +777,8 @@ def main():
     ap.add_argument("--repair", action="store_true",
                     help="go through the quarantine and ask the model to fix each record; clean ones are released")
     ap.add_argument("--review", action="store_true", help="LOCAL: list the words that blocked records; no model")
+    ap.add_argument("--sanitize", action="store_true",
+                    help="check both output files with the current rules and replace what fails by generic words; no model")
     ap.add_argument("--recheck", action="store_true", help="run the leak check again on the quarantine; no model")
     ap.add_argument("--allow-remote", action="store_true", help="allow a non-local server (e.g. an ssh tunnel)")
     ap.add_argument("--self-test", action="store_true")
@@ -644,6 +793,8 @@ def main():
     words_of = lambda p: {l.strip() for l in open(p, encoding="utf-8") if len(l.strip()) >= 2} if p else set()
     deny, allow = words_of(a.deny_file), frozenset(w.lower() for w in words_of(a.allow_file))
     os.makedirs(a.out, exist_ok=True)
+    if a.sanitize:
+        return sanitize_mode(a, allow, deny)
     if a.review or a.recheck or a.repair:
         return review_or_recheck(a, allow, deny)
 
@@ -783,7 +934,20 @@ def self_test():
               "A thread waited 30ms at nice 0 on x86_64 in futex_wait; errno EAGAIN, then SIGKILL.",
               "Error codes were returned.", "dmesg showed 'Permission denied' and (Error) lines") == []  # field starts
     assert lk("strace -T showed a mask of 0x4 on CPU 2; perf record --pid was used; column D was high.") == []
-    assert lk("The tool Git hung.") and lk("The tool Git hung.", allow=frozenset({"git"})) == []        # allow list
+    src3 = "The ABC unit and XYZs failed in release 12.34 with part 123-4567-890 using --fastmode and libfoo.so on a build box. Build passed."
+    lk3 = lambda *ps: leak_reasons(list(ps), src3, set())
+    assert lk3("Part 123-4567-890 failed.") and lk3("Seen in release 12.34.") and lk3("It loads libfoo.so.")
+    assert lk3("Run with --fastmode.") and lk3("Both XYZs failed.") and lk3("Target arm-foo-linux-gnueabi.")
+    assert lk3("Cannot contact build7.lab.example.cloud.") and lk3("Image reg/team/os:2019-x not found.")
+    assert lk3("Builds for the 1234 series failed.") and lk3("java.net.SocketTimeoutException after 1234 builds.") == []
+    assert lk3("Run strace -T and git push --force; glibc loads libc.so; CPU at 9.77 percent.") == []
+    dirty = dict({f: "n/a" for f in TEXT_FIELDS}, **{f: [] for f in LIST_FIELDS})
+    dirty.update(symptom="Both XYZs failed in release 12.34 with part 123-4567-890; the Build passed.",
+                 technical_details=["It loads libfoo.so with --fastmode.", "the abc unit and xyzs failed in release 12 34 with part 123"])
+    cl, why = sanitize_record(dirty, src3, set(), frozenset())
+    assert why == [] and "12.34" not in cl["symptom"] and "XYZs" not in cl["symptom"] and "build passed" in cl["symptom"], (cl, why)
+    assert len(cl["technical_details"]) == 1 and "libfoo" not in cl["technical_details"][0]
+    assert lk("The tool Lyon hung.") and lk("The tool Lyon hung.", allow=frozenset({"lyon"})) == []        # allow list
     assert is_local("http://localhost:1234/v1") and not is_local("https://api.example.com/v1")
     good = dict({f: "n/a" for f in TEXT_FIELDS}, **{f: [] for f in LIST_FIELDS}, is_problem=False,
                 environment="unknown", problem_kind="not_a_problem", layer="other", host_type="unknown",

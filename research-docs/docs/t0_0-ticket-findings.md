@@ -78,9 +78,24 @@ our testbed; "signal" is a prediction.
 | C6 blocking log writes | Partly: logs written to a slow network volume |
 | A5, A6, A7, B6, B7, C8, D7, E9, E14, H5 | None seen in this ticket set |
 
-## Leak check: what still got through
+## Leak check: gaps found and closed (10-12-2026)
 
-Reading the shareable file showed items the automatic check did not catch. They are in a git-ignored file on the
-laptop and on Trillium, nowhere else. The check needs these rules before any further run or any sharing:
-a hardware part number written as digits and hyphens; a two-part release number; internal file names ending in
-`.so` or `.py`; an internal command-line option; a plural card acronym; a compiler target name.
+Reading the first shareable file showed items the automatic check had missed. New rules were added for each kind:
+hardware part numbers, two-part release numbers, internal file names, long command-line options, plural
+acronyms, build target names, host names, container image names and product numbers. Public technical names seen
+in real records (exception classes, file-open flags, kernel and library functions, options of common tools) were
+added to the allowed list so they are kept.
+
+A mechanical clean-up (`mine_tickets.py --sanitize`, no model) then replaced every flagged item by a generic word
+("a version", "a path", "an internal name") in both output files, and nine copied sentences were rewritten by hand.
+
+| | Before | After |
+|---|---|---|
+| Shareable records | 384 (some with missed items) | **620** |
+| Blocked records | 236 | 0 |
+
+Cost of the clean-up: 161 of 4,262 list items (4%) were dropped because they were copied text; 14 records carry six
+or more generic replacements and read less well. No record lost all its operating-system evidence.
+
+Limit: the check finds names by their shape and by lists. An internal name written as an ordinary lower-case word
+can still pass; a few such words were found by hand and removed. The file stays git-ignored and is not published.
