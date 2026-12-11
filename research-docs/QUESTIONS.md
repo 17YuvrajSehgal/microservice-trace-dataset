@@ -51,6 +51,16 @@ None.
   - option **D**: leave both as they are
   _Recommendation:_ B now (cheap), A only if product-team tickets are expected among the dropped ones.
   _Deferred. Default for now:_ Do not mine the dropped tickets and leave the 236 blocked records on Trillium, until the owner has looked at the 384 shareable records.
+- **Q-021** (needs: owner; asked 2026-12-11 by claude)
+  The 72 ticket records that may still hold an identifying item: clean them, or keep the file private as it is?
+  _Why it matters:_ Decides whether more work goes into the record file, and whether any record text could ever be shown in a paper or released.
+  _What was found:_ Eight reader agents read all 620 records and reported 72 (12%) that may still hold an identifying item: release and build numbers, internal tool or component names, site names, exact dates, and in two records what looks like a person's name. The automatic check finds names by shape and lists and cannot find these. The 72 ids are saved in a local git-ignored file.
+  _Where it comes from:_ [research-docs/docs/t0_0-problem-list.md](docs/t0_0-problem-list.md); [Blueprint/ticket-mining/mine_tickets.py](../Blueprint/ticket-mining/mine_tickets.py)
+  - option **A**: an agent rewrites the flagged fields of the 72 records, then a second agent re-reads them
+  - option **B**: keep the file private as it is; use only counts and generic descriptions
+  - option **C**: delete the 72 records from the shareable file
+  _Recommendation:_ B for now. A only if record text is needed in a paper, and then with the partner's review first.
+  _Deferred. Default for now:_ Keep the record file private (git-ignored, on the laptop and Trillium only) and do not clean further; publish only counts and generic family descriptions.
 
 ## Answered or skipped (newest first)
 
