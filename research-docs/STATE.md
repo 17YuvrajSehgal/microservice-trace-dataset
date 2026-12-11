@@ -3,7 +3,7 @@
 
 - **Stage:** 2 Scope
 - **Gates passed:** G1 by Yuvraj Sehgal on 2026-12-10
-- **Next gate:** G2 (not requested yet)
+- **Next gate:** G2 (requested, waiting for the user)
 - **Plan:** version 0, not locked
 - **Tasks:** 0 of 25 done
 - **Active task:** none
@@ -12,4 +12,4 @@
 - **Open questions:** 0 blocking, 3 other (see research-docs/QUESTIONS.md)
 - **Papers:** 169 registered: 160 read, 8 downloaded and not read yet, 0 candidates, 0 waiting for manual download, 1 unreadable, 0 unavailable
 - **Papers waiting for you to download:** 0 (see research-docs/literature/MISSING.md)
-- **Waiting for approval:** nothing
+- **Waiting for approval:** G2
