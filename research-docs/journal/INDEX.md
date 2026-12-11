@@ -78,3 +78,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0074](0074-2026-12-10-q-016-answered-a-in-this-plan-capped-before-t0-1-m.md) 2026-12-10 · question · Q-016 answered: A: in this plan, capped, before T0.1. Machine: laptop if...
 - [0075](0075-2026-12-10-t0-0-added-mine-the-partner-s-jira-tickets-nda-loc.md) 2026-12-10 · decision · T0.0 added: mine the partner's Jira tickets (NDA, local model only), at most 10 new problems
 - [0076](0076-2026-12-10-ticket-mining-pipeline-built-and-tested-with-a-loc.md) 2026-12-10 · note · Ticket-mining pipeline built and tested with a local model (T0.0 preparation)
+- [0077](0077-2026-12-10-g2-approved.md) 2026-12-10 · gate · G2 approved
+- [0078](0078-2026-12-10-moved-to-stage-3-execute.md) 2026-12-10 · stage · moved to stage 3 Execute

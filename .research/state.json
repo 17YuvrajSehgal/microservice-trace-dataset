@@ -1,19 +1,18 @@
 {
-  "stage": 2,
+  "stage": 3,
   "gates": {
     "G1": {
       "by": "Yuvraj Sehgal",
       "at": "2026-12-10T15:11-05:00",
       "how": "typed in chat"
-    }
-  },
-  "gate_requests": {
+    },
     "G2": {
-      "at": "2026-12-10T21:50-05:00",
-      "summary": "RQ1-RQ9 broken into 25 tasks. Prerequisites in run order: T0.0 mine partner tickets (local model, max 10 new problems), T0.1 collect missing families, T0.2 organized blueprint format + knowledge graph (after supervisor input, Q-015), T0.3 authoring agent, T0.4 self-evolution loop, T0.5 new blueprints + one final freeze, T0.6 held-out collection, T0.7 indexes. Evaluation: T1 tools and transfer, T2 agent arms and failure taxonomy, T3 selector, T4 metric baselines and competitors, T5 cost, repeats, 3-4 LLMs, T6 other data, T7 other agent via MCP, T8 AI-drafted vs hand-written, T9 self-evolution, T10 Ciena case study.",
-      "plan_sha": "a8a946c8fc28e9eec6dd74079f0c119316cd17dfdef3f10f1dd742be29012cf6"
+      "by": "Yuvraj Sehgal",
+      "at": "2026-12-10T21:51-05:00",
+      "how": "typed in chat"
     }
   },
+  "gate_requests": {},
   "tasks": {
     "T0.1": {
       "title": "Collect the missing problem families (15 + T0.0 picks)",
@@ -214,7 +213,7 @@
     },
     "T0.0": {
       "title": "Mine the partner's Jira tickets for uncovered problems",
-      "status": "todo",
+      "status": "active",
       "scope": [
         "Blueprint/ticket-mining/*",
         "Blueprint/latency/CANDIDATE-PROBLEMS.md",
@@ -224,10 +223,11 @@
       ]
     }
   },
-  "active": null,
-  "next_step": "Stage 2: break RQ1-RQ7 into tasks (/scope-rq)",
+  "active": "T0.0",
+  "next_step": "T0.0: wait for the ticket run, review the pilot records, tune the leak check, then match records to the 79 problems. Meanwhile: design the T0.1 recipes for A6, C6, E4, E9.",
   "plan": {
-    "version": 0,
-    "locked": false
+    "version": 1,
+    "locked": true,
+    "sha": "a8a946c8fc28e9eec6dd74079f0c119316cd17dfdef3f10f1dd742be29012cf6"
   }
 }
