@@ -452,5 +452,29 @@
     ],
     "recommend": "A with a cap of about 10 uncovered problems.",
     "after": ""
+  },
+  {
+    "id": "Q-017",
+    "text": "T0.1 recipe designs: accept the proposals for the 3 duplicate candidates (A6, C6, E2), E14 as a negative control, and A7/H5 recorded as blocked?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "Decides which of the 15 families are really collected in T0.1 and how.",
+    "status": "open",
+    "asked_at": "2026-12-10T21:53-05:00",
+    "asked_by": "claude",
+    "answer": "",
+    "answered_by": "",
+    "answered_at": "",
+    "issue": null,
+    "default": "Follow the proposals in research-docs/docs/t0_1-recipe-designs.md: A6 redesigned as timer slack, C6 as a slow log volume, E2 as a no-retry short timeout, E14 kept as a negative control, A7 and H5 recorded as blocked if the checks confirm it.",
+    "found": "A6 as written is the same recipe as v4 cpu_starvation; C6 repeats slow_device or fsync_storm; E2 repeats retry_storm. All 15 fit the v4 controlled tier. A7 needs a CPU frequency driver that a GCP VM normally lacks; H5 corrupts the run's own timestamps.",
+    "sources": [
+      "research-docs/docs/t0_1-recipe-designs.md",
+      "dataset/preparation/v4/README.md",
+      "Blueprint/latency/CANDIDATE-PROBLEMS.md"
+    ],
+    "options": [],
+    "recommend": "",
+    "after": ""
   }
 ]

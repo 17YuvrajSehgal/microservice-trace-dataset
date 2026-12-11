@@ -24,6 +24,12 @@ None.
   _What was found:_ All 75 blueprint.yaml files share 10 sections (six groups). problem_class is free text (64 values for 75); tools copied per folder (585 files, 92 unique); links between blueprints only in lookalikes text plus handoffs in 13 blueprints.
   _Where it comes from:_ [research-docs/docs/blueprint-structure.md](docs/blueprint-structure.md); [Blueprint/latency/METHOD.md](../Blueprint/latency/METHOD.md)
   _Deferred. Default for now:_ Proposal in research-docs/docs/blueprint-structure.md: keep the six groups, add a fixed category, one shared tool library with declared event dependencies, structured look-alike/handoff links, and a knowledge graph built from all blueprints. T0.2 does not start until she answers.
+- **Q-017** (needs: owner; asked 2026-12-10 by claude)
+  T0.1 recipe designs: accept the proposals for the 3 duplicate candidates (A6, C6, E2), E14 as a negative control, and A7/H5 recorded as blocked?
+  _Why it matters:_ Decides which of the 15 families are really collected in T0.1 and how.
+  _What was found:_ A6 as written is the same recipe as v4 cpu_starvation; C6 repeats slow_device or fsync_storm; E2 repeats retry_storm. All 15 fit the v4 controlled tier. A7 needs a CPU frequency driver that a GCP VM normally lacks; H5 corrupts the run's own timestamps.
+  _Where it comes from:_ [research-docs/docs/t0_1-recipe-designs.md](docs/t0_1-recipe-designs.md); [dataset/preparation/v4/README.md](../dataset/preparation/v4/README.md); [Blueprint/latency/CANDIDATE-PROBLEMS.md](../Blueprint/latency/CANDIDATE-PROBLEMS.md)
+  _Deferred. Default for now:_ Follow the proposals in research-docs/docs/t0_1-recipe-designs.md: A6 redesigned as timer slack, C6 as a slow log volume, E2 as a no-retry short timeout, E14 kept as a negative control, A7 and H5 recorded as blocked if the checks confirm it.
 
 ## Answered or skipped (newest first)
 

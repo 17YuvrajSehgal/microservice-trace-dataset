@@ -9,7 +9,7 @@
 - **Active task:** T0.0: Mine the partner's Jira tickets for uncovered problems
 - **Task scope:** Blueprint/ticket-mining/*, Blueprint/latency/CANDIDATE-PROBLEMS.md, dataset/preparation/fault_catalog.md, .gitignore, Blueprint/eval/t0_0/*
 - **Next step:** T0.0: wait for the ticket run, review the pilot records, tune the leak check, then match records to the 79 problems. Meanwhile: design the T0.1 recipes for A6, C6, E4, E9.
-- **Open questions:** 0 blocking, 3 other (see research-docs/QUESTIONS.md)
+- **Open questions:** 0 blocking, 4 other (see research-docs/QUESTIONS.md)
 - **Papers:** 169 registered: 160 read, 8 downloaded and not read yet, 0 candidates, 0 waiting for manual download, 1 unreadable, 0 unavailable
 - **Papers waiting for you to download:** 0 (see research-docs/literature/MISSING.md)
 - **Waiting for approval:** nothing
