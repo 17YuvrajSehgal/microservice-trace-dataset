@@ -86,3 +86,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0082](0082-2026-12-10-ticket-mining-run-complete-on-trillium-620-problem.md) 2026-12-10 · result · Ticket mining run complete on Trillium: 620 problem records from 2,405 tickets (384 shareable)
 - [0083](0083-2026-12-10-ticket-records-read-17-existing-families-supported.md) 2026-12-10 · result · Ticket records read: 17 existing families supported by real incidents, 11 new candidates, leak check has gaps
 - [0084](0084-2026-12-10-ticket-records-cleaned-620-shareable-0-blocked-lea.md) 2026-12-10 · result · Ticket records cleaned: 620 shareable, 0 blocked; leak check extended
+- [0085](0085-2026-12-11-final-problem-list-from-the-tickets-207-of-620-pro.md) 2026-12-11 · result · Final problem list from the tickets: 207 of 620 problems are OS-level; library covers 82; 10 new families proposed
