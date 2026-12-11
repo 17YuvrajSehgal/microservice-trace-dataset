@@ -18,7 +18,9 @@ export V4_TMP_DIR=/mnt/v4io/tmp
 # per call is too small to see from the service. What moved is the HOST: 0.18 -> 1.04 busy cores (the audit
 # daemon and the kernel's audit thread). So this is a kernel-only family: the check is the host's busy CPU, and
 # the per-call cost has to be read from the trace (system call entry to exit, on CPU).
-KPI=m:host_busy_cores; KPI_DIR=up; KPI_FACTOR=3
+# factor 2, not 3 (11-12-2026): the fault adds about 1.15 busy cores every time, but the quiet level of the host moves
+# between 0.23 and 0.58 cores, so the ratio was 2.97 to 6.0 in the first three real runs and one fell just under 3
+KPI=m:host_busy_cores; KPI_DIR=up; KPI_FACTOR=2
 audit_off() { sudo auditctl -D > /dev/null 2>&1; sudo systemctl stop auditd 2> /dev/null; sudo auditctl -e 0 > /dev/null 2>&1; return 0; }
 setup_run() {
     command -v auditctl > /dev/null || { echo "[v4] no audit tools: apt install auditd"; exit 1; }
