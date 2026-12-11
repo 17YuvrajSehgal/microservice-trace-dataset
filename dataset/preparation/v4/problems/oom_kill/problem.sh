@@ -15,11 +15,19 @@ PROGRAM=svc
 PROG_CGROUP=/sys/fs/cgroup/v4prog
 KPI=m:cg_oom_kills_per_s; KPI_DIR=up; KPI_FACTOR=10
 HOGS=/dev/shm/v4_oom_hogs.pid
-hogs() {   # hogs <count> <pidfile>: stress-ng memory workers that allocate, touch and then sleep, inside the group
-    sudo bash -c "echo \$\$ > $PROG_CGROUP/cgroup.procs; exec setsid stress-ng --vm $1 --vm-bytes 100M --vm-keep --vm-hang 0 --quiet" > /dev/null 2>&1 &
-    echo $! > "$2"
+# CHANGED AFTER THE PILOT (11-12-2026), two faults of the first recipe:
+#  1. stress-ng divides --vm-bytes over its workers: "--vm 8 --vm-bytes 100M" held 149 MB in all, 24 workers 307 MB,
+#     so the 1.5 GB limit was never reached and nothing was killed. The amount is now workers x 100 MB.
+#  2. the stop command killed the process group of the `sudo` that started the workers. That group is the
+#     collector's own, so the collector died at cleanup. The workers now run in their own session and are stopped
+#     by the group of the stress-ng parent, found by its command line.
+hogs() {   # hogs <count> <pidfile>: <count> memory workers that take 100 MB each, touch it and then sleep, inside the group
+    sudo bash -c "echo \$\$ > $PROG_CGROUP/cgroup.procs; exec setsid stress-ng --vm $1 --vm-bytes $(( $1 * 100 ))M --vm-keep --vm-hang 0 --quiet" > /dev/null 2>&1 &
+    sleep 1
+    pgrep -o -f "stress-ng --vm $1 --vm-bytes" > "$2"      # the oldest match is the parent; it leads its own group
 }
-stop_hogs() { for f in $HOGS $HOGS.base; do [[ -s $f ]] && sudo pkill -KILL -g "$(ps -o pgid= -p "$(cat $f)" 2> /dev/null | tr -d ' ')" 2> /dev/null; rm -f $f; done; sudo pkill -KILL -f "stress-ng --vm" 2> /dev/null; return 0; }
+stop_one() { [[ -s $1 ]] && sudo kill -KILL -- "-$(cat "$1")" 2> /dev/null; rm -f "$1"; return 0; }
+stop_hogs() { stop_one $HOGS; stop_one $HOGS.base; sudo pkill -KILL -x stress-ng 2> /dev/null; sudo pkill -KILL -f "^stress-ng" 2> /dev/null; return 0; }
 post_start() {
     echo 1610612736 | sudo tee $PROG_CGROUP/memory.max > /dev/null; echo 0 | sudo tee $PROG_CGROUP/memory.swap.max > /dev/null
     for p in $(cat $PROG_CGROUP/cgroup.procs); do echo -1000 | sudo tee /proc/$p/oom_score_adj > /dev/null 2>&1; done   # the service itself is never the victim
@@ -27,6 +35,6 @@ post_start() {
     echo "[v4] group limit $(cat $PROG_CGROUP/memory.max), in use $(( $(cat $PROG_CGROUP/memory.current) / 1048576 )) MB with 8 workers"
 }
 inject_fault() { hogs 16 $HOGS; sleep 3; echo "[v4] 16 more workers: $(grep -E '^oom_kill ' $PROG_CGROUP/memory.events) so far, in use $(( $(cat $PROG_CGROUP/memory.current) / 1048576 )) MB"; }
-cleanup_fault() { [[ -s $HOGS ]] && sudo pkill -KILL -g "$(ps -o pgid= -p "$(cat $HOGS)" 2> /dev/null | tr -d ' ')" 2> /dev/null; rm -f $HOGS; return 0; }
+cleanup_fault() { stop_one $HOGS; }
 teardown_run() { stop_hogs; }
 fault_state() { echo "memory.events: $(tr '\n' ' ' < $PROG_CGROUP/memory.events 2> /dev/null); stress-ng processes: $(pgrep -c stress-ng)"; }
