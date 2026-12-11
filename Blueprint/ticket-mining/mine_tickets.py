@@ -634,7 +634,7 @@ def main():
             elif not rec["is_problem"]:
                 status = "not_a_problem"
             else:
-                rec = dict(id=rid, origin=origin, **rec)
+                rec = dict(id=rid, origin=origin, model=model, **rec)   # model: a run may be finished on another machine
                 why = leak_reasons(pieces(rec), text, sensitive_terms(t) | deny, allow)
                 if why:
                     status = "quarantined"
