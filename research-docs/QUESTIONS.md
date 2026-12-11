@@ -51,6 +51,9 @@ None.
   - option **D**: leave both as they are
   _Recommendation:_ B now (cheap), A only if product-team tickets are expected among the dropped ones.
   _Deferred. Default for now:_ Do not mine the dropped tickets and leave the 236 blocked records on Trillium, until the owner has looked at the 384 shareable records.
+
+## Answered or skipped (newest first)
+
 - **Q-021** (needs: owner; asked 2026-12-11 by claude)
   The 72 ticket records that may still hold an identifying item: clean them, or keep the file private as it is?
   _Why it matters:_ Decides whether more work goes into the record file, and whether any record text could ever be shown in a paper or released.
@@ -60,10 +63,8 @@ None.
   - option **B**: keep the file private as it is; use only counts and generic descriptions
   - option **C**: delete the 72 records from the shareable file
   _Recommendation:_ B for now. A only if record text is needed in a paper, and then with the partner's review first.
-  _Deferred. Default for now:_ Keep the record file private (git-ignored, on the laptop and Trillium only) and do not clean further; publish only counts and generic family descriptions.
-
-## Answered or skipped (newest first)
-
+  **Answer:** Remove the 72 flagged records from the shareable file for now (kept apart in flagged_72.jsonl); come back to them later.  
+  _by Yuvraj Sehgal on 2026-12-11T12:22_
 - **Q-019** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Ticket mining on Trillium: keep the model's thinking on, turn it off, or do a fast pass with thinking off and a second pass with thinking on for the valuable tickets?
   _Why it matters:_ Decides how the remaining ~2,300 tickets are mined and how many 1-hour GPU jobs are used.
