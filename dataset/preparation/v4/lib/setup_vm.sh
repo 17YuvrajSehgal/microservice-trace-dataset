@@ -7,7 +7,7 @@
 #      They come back by themselves after a reboot (restart: always), so every chain runs this first.
 set -uo pipefail
 need=""
-for p in gcc golang-go openjdk-21-jdk-headless nodejs stress-ng pigz hping3 postgresql libpq-dev python3-psycopg2 dmsetup; do dpkg -s "$p" > /dev/null 2>&1 || need="$need $p"; done
+for p in gcc golang-go openjdk-21-jdk-headless nodejs stress-ng pigz hping3 postgresql libpq-dev python3-psycopg2 dmsetup nfs-kernel-server nfs-common auditd; do dpkg -s "$p" > /dev/null 2>&1 || need="$need $p"; done
 if [[ -n "$need" ]]; then
     echo "[setup] installing:$need"
     sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq > /dev/null
@@ -67,3 +67,8 @@ if [[ -n "$running" ]]; then
     docker stop $running > /dev/null && echo "[setup] stopped $(echo "$running" | wc -l) containers"
 fi
 echo "[setup] containers running now: $(docker ps -q | wc -l)"
+# batch 5 (11-12-2026): the NFS server (slow_network_fs) and the audit daemon (audit_overhead) are installed above
+# but must not run as extra noise in other runs: each problem starts and stops its own.
+sudo systemctl stop nfs-kernel-server auditd 2> /dev/null; sudo systemctl disable nfs-kernel-server auditd > /dev/null 2>&1
+sudo auditctl -e 0 > /dev/null 2>&1 || true
+echo "[setup] NFS server and audit daemon: installed, stopped ($(command -v exportfs), $(command -v auditctl))"
