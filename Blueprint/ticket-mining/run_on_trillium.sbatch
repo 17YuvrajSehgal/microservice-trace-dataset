@@ -58,7 +58,8 @@ python3 $W/mine_tickets.py $W/combined.json --out $W/out_v2 \
   --max-chars 250000 --max-tokens 8000 --timeout 1200 --workers ${WORKERS:-48} --sample-dropped 300 ${MINER_ARGS:-}
 rc=$?
 # second step: ask the model to fix the records the leak check blocked (names, versions, paths, copied text)
-python3 $W/mine_tickets.py $W/combined.json --out $W/out_v2 --base-url http://localhost:$PORT/v1 --model $NAME \n  --max-chars 250000 --max-tokens 8000 --timeout 1200 --workers ${WORKERS:-48} --repair
+python3 $W/mine_tickets.py $W/combined.json --out $W/out_v2 --base-url http://localhost:$PORT/v1 --model $NAME --max-chars 250000 --max-tokens 8000 --timeout 1200 --workers ${WORKERS:-48} --repair
+echo "repair step ended with code $?"
 echo "miner ended with code $rc at $(date -Is); time left in the job: $(squeue -h -j $SLURM_JOB_ID -o %L)"
 pkill -u $USER -f vllm-venv/bin/vllm
 exit $rc
