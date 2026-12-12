@@ -17,8 +17,13 @@ SHORT=svc
 PROGRAM=svc
 PROG_CGROUP=/sys/fs/cgroup/v4prog
 export V4_WORKSET_MB=300 V4_TOUCH_KB=256
-# first guess, before any pilot: p99 at least 5 times higher
-KPI=p99_ms; KPI_DIR=up; KPI_FACTOR=5
+# CHANGED AFTER THE SECOND LOCAL PILOT (12-12-2026): the first guess was p99 x5. At 95% it held in C (45 -> 1,825 ms)
+# and Go (22 -> 2,385 ms), but Python FROZE (2 stats lines in the 90 s window; 10,906 high events, 0 OOM kills), so
+# its own stats could not score it. Likely cause, not measured: the throttled thread holds the interpreter lock, so
+# every Python thread waits. The check is now the mechanism, read from outside the program: memory.high events per
+# second in the program's group (sampler column cg_high_per_s; 0 without the fault). The service's p99 stays in the
+# record as the effect.
+KPI=m:cg_high_per_s; KPI_DIR=up; KPI_FACTOR=10
 post_start() {
     echo max | sudo tee $PROG_CGROUP/memory.high > /dev/null; echo max | sudo tee $PROG_CGROUP/memory.max > /dev/null
     echo 0 | sudo tee $PROG_CGROUP/memory.swap.max > /dev/null 2>&1
