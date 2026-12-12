@@ -282,6 +282,22 @@ Train Ticket runs yet.
 The last ten rows are v4 batches 3 and 4 (collected 10-12-2026). C2 and C4 were "removed" and D10 and H6 "parked"
 for Sock Shop; in the controlled programs the fault can be switched on at run time, so they were collected there.
 
+Batch 5 (11-12 December 2026, plan task T0.1): the ten problems from the partner's tickets, 212 runs, every run
+confirmed (fault) or quiet (twin) with the full kernel profile and no lost events. Blueprints come in T0.5.
+
+| # | family | fault runs | healthy twins | languages | blueprint |
+|---|---|---|---|---|---|
+| I1 | `stuck_call` (settings `fifo` and `child`) | 30 | 10 | all five, both settings | - |
+| I2 | `oom_kill` (a setting of `svc_mem_cap`) | 15 | 5 | all five | 4 (existing) |
+| I3 | `slow_network_fs` | 15 | 5 | all five | - |
+| I4 | `signal_kill` | 15 | 5 | all five | - |
+| I5 | `short_timeout` | 15 | 5 | all five | - |
+| I6 | `crash_signal` | 15 | 5 | all five | - |
+| I7 | `stale_lock` | 15 | 5 | all five | - |
+| I8 | `orphan_procs` | 15 | 5 | all five | - |
+| I9 | `sem_leak` | 9 | 3 | C, Go, Python | - |
+| I10 | `audit_overhead` | 15 | 5 | all five | - |
+
 v4 also re-collected 15 existing families in the same programs (422 v4 runs in all): from v3 `code_spin_loop`,
 `rt_hog`, `slow_reader`, `code_conn_churn`, `code_thread_leak`, `code_fd_leak`, `port_scan`, `syn_flood`,
 `code_zombie_procs`; from v2 `svc_cpu_cap`, `mem_cap` (as `svc_mem_cap`), `deadlock`, `lock_contention`,
