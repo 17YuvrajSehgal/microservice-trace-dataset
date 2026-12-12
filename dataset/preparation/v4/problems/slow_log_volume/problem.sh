@@ -13,8 +13,11 @@ LANGS="c go python"
 SHORT=svc
 PROGRAM=svc
 export V4_LOG_FILE=/mnt/v4io/svc.log
-# first guess, before any pilot: request threads waiting in D state (the sampler's count, 0 without the fault)
-KPI=m:dstate; KPI_DIR=up; KPI_FACTOR=10
+# CHANGED AFTER THE LOCAL PILOT (12-12-2026): the first guess (threads in D state) was already at its top without the
+# fault (C and Python 4, Go 1: an O_SYNC write to the loop-backed test disk is slow by itself), so it could not rise.
+# The request time IS the log write time here, so the check is p99 (pilot: fault x7.2-x8.6, twins x0.8-x1.0; requests
+# per second fell x0.1). Note: even healthy, this program served about 120 requests/s on the laptop (p99 about 50 ms).
+KPI=p99_ms; KPI_DIR=up; KPI_FACTOR=3
 . "$V4/lib/dm.sh"
 setup_run() { v4_dm_up; rm -f /mnt/v4io/svc.log; }
 inject_fault() { v4_dm_table delay "$V4_DM_DEV" 0 20; echo "[v4] every I/O on /mnt/v4io delayed 20 ms"; }
