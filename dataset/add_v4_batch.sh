@@ -10,13 +10,17 @@ set -uo pipefail
 CAMP=$1; PROV=$2; shift 2
 DS=/scratch/yuvraj17/stratatrace/dataset; REPO=/scratch/yuvraj17/stratatrace/repo
 ST=$DS/_staging/$CAMP; TREE=$ST/stratatrace-v4/controlled
-[[ -e $ST ]] && { echo "staging $ST exists: remove it first"; exit 1; }
-mkdir -p $TREE $DS/provenance/$CAMP
 nice() { command nice -n 19 ionice -c3 "$@"; }
-
-echo "== extract $(date -u +%H:%M)"
-for a in "$@"; do nice tar -xzf "$a" -C $TREE & done; wait
-nice tar -xzf "$PROV" -C $DS/provenance/$CAMP --strip-components=1
+if [[ "${RESUME:-}" == 1 && -d $TREE ]]; then
+  # RESUME=1: continue on an existing staging folder (e.g. after fixing a checksum list there), no re-extract
+  echo "== resume on $ST $(date -u +%H:%M)"
+else
+  [[ -e $ST ]] && { echo "staging $ST exists: remove it first, or RESUME=1"; exit 1; }
+  mkdir -p $TREE $DS/provenance/$CAMP
+  echo "== extract $(date -u +%H:%M)"
+  for a in "$@"; do nice tar -xzf "$a" -C $TREE & done; wait
+  nice tar -xzf "$PROV" -C $DS/provenance/$CAMP --strip-components=1
+fi
 echo "runs staged: $(ls -d $TREE/v4_*/v4_*_r[0-9] | wc -l); provenance: $(ls $DS/provenance/$CAMP | tr '\n' ' ')"
 
 echo "== checksums $(date -u +%H:%M)"
