@@ -11,7 +11,7 @@
 # Not lock_contention (a futex in user space), not trim_storm (the allocator returns memory per free): here one
 # thread hammers the kernel's per-process lock.
 CAND="J1 (mmap lock contention, from a web search, v4 controlled tier)"
-MECH="svc maps 256 KB per request; with the fault one extra thread maps and unmaps 64 KB in a tight loop, so the request threads wait for the memory-map lock"
+MECH="svc maps 256 KB per request; with the fault one extra thread maps, touches and unmaps 1 MB in a tight loop, so the request threads wait for the memory-map lock"
 REMEDIATION="find the thread that maps and unmaps in a loop (the syscall rate per thread) and make it reuse its memory (a pool, a larger mapping)"
 # Java and Node skipped: no direct mmap/munmap (owner rule 12-12-2026)
 LANGS="c go python"
@@ -19,5 +19,9 @@ SHORT=svc
 PROGRAM=svc
 export V4_TOUCH_KB=256
 FAULT_MODE=mmap_churn
-# first guess, before any pilot: lock waits are voluntary sleeps, so the program's voluntary context switches x2
-KPI=m:vol_cs_per_s; KPI_DIR=up; KPI_FACTOR=2
+# CHANGED AFTER THE LOCAL PILOT (12-12-2026): the first guess (voluntary switches x2) missed Go (x1.5) and moved in a
+# Python twin (x2.6); and the requests barely slowed (p99 C x3.0, Go x1.6, Python x1.0): with per-VMA locks since 6.4,
+# a churn of 64 KB with one page touched hardly blocks anyone. The churn now maps 1 MB and touches every page before
+# unmapping (an unmap of populated memory holds the lock longer). The check is the churn's footprint read from outside,
+# minor page faults per second (pilot: fault x5.3-x8.3, twins x1.0); p99 is recorded beside it as the effect.
+KPI=m:minflt_per_s; KPI_DIR=up; KPI_FACTOR=3

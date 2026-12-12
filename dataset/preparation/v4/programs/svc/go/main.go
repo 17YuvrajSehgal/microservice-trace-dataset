@@ -465,8 +465,11 @@ func main() {
 				time.Sleep(100 * time.Millisecond)
 				continue
 			}
-			if b, err := syscall.Mmap(-1, 0, 65536, syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_PRIVATE|syscall.MAP_ANON); err == nil {
-				b[0] = 1
+			// 1 MB, every page touched (changed after the local pilot: 64 KB with one page made almost no contention)
+			if b, err := syscall.Mmap(-1, 0, 1<<20, syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_PRIVATE|syscall.MAP_ANON); err == nil {
+				for i := 0; i < len(b); i += 4096 {
+					b[i] = 1
+				}
 				syscall.Munmap(b)
 			}
 		}

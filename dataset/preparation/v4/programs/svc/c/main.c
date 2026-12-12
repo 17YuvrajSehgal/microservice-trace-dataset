@@ -99,8 +99,9 @@ static void *churner(void *a) {
     (void)a;
     for (;;) {
         if (atomic_load(&mode) != MMAP_CHURN) { usleep(100000); continue; }
-        char *b = mmap(NULL, 65536, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-        if (b != MAP_FAILED) { b[0] = 1; munmap(b, 65536); }
+        // 1 MB, every page touched (changed after the local pilot: 64 KB with one page made almost no contention)
+        char *b = mmap(NULL, 1 << 20, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (b != MAP_FAILED) { for (int i = 0; i < 1 << 20; i += 4096) b[i] = 1; munmap(b, 1 << 20); }
     }
     return NULL;
 }

@@ -147,8 +147,8 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
 
 ### The word `mmap_churn` (family mmap_lock, J1; C, Go, Python)
 
-- One extra thread (started always, idle until the word) maps 64 KB of anonymous memory, touches one page and unmaps
-  it, in a tight loop. Each map and unmap takes the process's memory-map lock for writing.
+- One extra thread (started always, idle until the word) maps 1 MB of anonymous memory, touches every page and unmaps
+  it, in a tight loop (64 KB with one page, the first version, made almost no contention). Each map and unmap takes the process's memory-map lock for writing.
 - The recipe also sets `V4_TOUCH_KB`, so every request maps and unmaps memory too: the workers then wait for that
   lock inside their own `mmap`/`munmap` calls. (Since kernel 6.4, page faults mostly use per-VMA locks, so the
   contention is between the map and unmap calls, not the faults.)

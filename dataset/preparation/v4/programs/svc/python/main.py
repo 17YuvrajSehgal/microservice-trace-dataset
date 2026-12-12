@@ -347,8 +347,9 @@ def churner():                            # T0.8 J1: word mmap_churn - map, touc
         if mode != "mmap_churn":
             time.sleep(0.1)
             continue
-        b = mmap.mmap(-1, 65536)
-        b[0] = 1
+        b = mmap.mmap(-1, 1 << 20)            # 1 MB, every page touched (64 KB with one page made almost no contention)
+        for i in range(0, 1 << 20, 4096):
+            b[i] = 1
         b.close()
 
 
