@@ -30,6 +30,20 @@ let mode = '';
 const c = { reqs: 0, errs: 0, calls: 0, accepted: 0, open: 0, nth: 0, opens: 0, ferrs: 0, tmpn: 0, lockw: 0, watchn: 0, watcherrs: 0 };
 const WATCH = process.env.V4_WATCH_DIR;                   // T0.8 J6: an inotify watch (fs.watch) on a new file every 10th request
 const watchers = [];
+// T0.8 J7: V4_UDP=1 - a numbered UDP stream to port+2 (100 datagrams of 512 bytes every 50 ms); the receiver counts
+// gaps (udp_lost); the word small_rcvbuf sets its buffer to 4 KB
+const dgram = require('dgram');
+let udpRs = null, udpBound = false, smallOn = false;
+c.udplost = 0;
+if (process.env.V4_UDP === '1') {
+  udpRs = dgram.createSocket('udp4');
+  let expect = -1;
+  udpRs.on('message', (m) => { if (m.length < 4) return; const s = m.readUInt32LE(0); if (expect >= 0 && s > expect) c.udplost += s - expect; expect = s + 1; });
+  udpRs.bind(PORT + 2, '127.0.0.1', () => { udpBound = true; });
+  const out = dgram.createSocket('udp4');
+  let seq = 0;
+  setInterval(() => { for (let i = 0; i < 100; i++) { const b = Buffer.alloc(512); b.writeUInt32LE(seq >>> 0, 0); seq = (seq + 1) >>> 0; out.send(b, PORT + 2, '127.0.0.1'); } }, 50);
+}
 let lat = [];
 const leaked = [];
 const readBuf = Buffer.alloc(65536);
@@ -154,9 +168,10 @@ setTimeout(() => { for (let i = 0; i < 4; i++) client(i); }, 300);
 let tick = 0;
 setInterval(() => {
   try { mode = fs.readFileSync(FLAG, 'utf8').trim(); } catch (e) { mode = ''; }
+  if (udpBound && (mode === 'small_rcvbuf') !== smallOn) { smallOn = mode === 'small_rcvbuf'; udpRs.setRecvBufferSize(smallOn ? 4096 : 106496); }
   if (++tick % 10) return;
   lat.sort((a, b) => a - b);
   const p99 = lat.length ? lat[Math.floor(lat.length * 99 / 100)] : 0;
-  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open} opens=${c.opens} file_errs=${c.ferrs} lock_waits=${c.lockw} watch_errs=${c.watcherrs}`);
-  lat = []; c.reqs = c.errs = c.calls = c.accepted = c.opens = c.ferrs = c.lockw = c.watcherrs = 0;
+  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open} opens=${c.opens} file_errs=${c.ferrs} lock_waits=${c.lockw} watch_errs=${c.watcherrs} udp_lost=${c.udplost}`);
+  lat = []; c.reqs = c.errs = c.calls = c.accepted = c.opens = c.ferrs = c.lockw = c.watcherrs = c.udplost = 0;
 }, 100);

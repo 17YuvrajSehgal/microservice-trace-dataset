@@ -153,3 +153,11 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
   lock inside their own `mmap`/`munmap` calls. (Since kernel 6.4, page faults mostly use per-VMA locks, so the
   contention is between the map and unmap calls, not the faults.)
 
+### `V4_UDP=1` and the word `small_rcvbuf` (family udp_drops, J7; all five)
+
+- Setting (healthy runs too): a sender thread sends 100 numbered 512-byte datagrams every 50 ms to port+2 on
+  127.0.0.1; a receiver thread reads them and counts gaps in the numbers. The receiver's buffer is the default.
+- Word `small_rcvbuf`: the receiver sets its receive buffer to 4 KB, so the bursts overflow it and the kernel drops
+  datagrams at the socket; when the word goes it is set back to 106,496 bytes (the kernel doubles it to the default).
+- New stats field `udp_lost=<n>` at the end of the line: datagrams missing in that second. Nothing reports an error.
+

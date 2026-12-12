@@ -25,7 +25,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -48,6 +48,29 @@ static size_t alloc_bytes;
 static const char *flock_file;
 // T0.8 J1: the word mmap_churn - one extra thread maps, touches and unmaps 64 KB in a tight loop, taking the
 // process's memory-map lock for writing again and again (the workers' own mmap per request: V4_TOUCH_KB)
+// T0.8 J7: V4_UDP=1 - a sender sends 100 numbered 512-byte datagrams every 50 ms to port+2 on 127.0.0.1; a receiver
+// counts gaps in the numbers (udp_lost); the word small_rcvbuf sets the receiver's buffer to 4 KB
+static int udp_on, udp_fd = -1; static atomic_long udp_lost;
+static void *udp_rx(void *a) {
+    (void)a; unsigned char b[2048]; long expect = -1;
+    for (;;) {
+        ssize_t n = recv(udp_fd, b, sizeof b, 0);
+        if (n < 4) continue;
+        long s = b[0] | b[1] << 8 | b[2] << 16 | (long)b[3] << 24;
+        if (expect >= 0 && s > expect) atomic_fetch_add(&udp_lost, s - expect);
+        expect = s + 1;
+    }
+    return NULL;
+}
+static void *udp_tx(void *a) {
+    (void)a; int fd = socket(AF_INET, SOCK_DGRAM, 0); unsigned char b[512] = {0}; unsigned long seq = 0;
+    struct sockaddr_in to = {.sin_family = AF_INET, .sin_port = htons(port + 2)}; to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    for (;;) {
+        for (int i = 0; i < 100; i++, seq++) { b[0] = seq; b[1] = seq >> 8; b[2] = seq >> 16; b[3] = seq >> 24; sendto(fd, b, sizeof b, 0, (struct sockaddr *)&to, sizeof to); }
+        usleep(50000);
+    }
+    return NULL;
+}
 static void *churner(void *a) {
     (void)a;
     for (;;) {
@@ -251,6 +274,7 @@ int main(void) {
     if (getenv("V4_FIFO") && *getenv("V4_FIFO")) fifo = getenv("V4_FIFO");
     if (getenv("V4_LOCK_FILE") && *getenv("V4_LOCK_FILE")) lock_file = getenv("V4_LOCK_FILE");
     sem_env = getenv("V4_SEM") && atoi(getenv("V4_SEM"));
+    udp_on = getenv("V4_UDP") && atoi(getenv("V4_UDP"));
     if (getenv("V4_FLOCK_FILE") && *getenv("V4_FLOCK_FILE")) flock_file = getenv("V4_FLOCK_FILE");
     if (getenv("V4_ALLOC_KB")) alloc_bytes = (size_t)atoi(getenv("V4_ALLOC_KB")) << 10;
     if (getenv("V4_TOUCH_KB")) touch_bytes = (size_t)atoi(getenv("V4_TOUCH_KB")) << 10;
@@ -274,10 +298,14 @@ int main(void) {
     pthread_t t;
     pthread_create(&t, NULL, acceptor, NULL);
     pthread_create(&t, NULL, churner, NULL);
+    if (udp_on && (udp_fd = socket(AF_INET, SOCK_DGRAM, 0)) >= 0) {
+        struct sockaddr_in me = {.sin_family = AF_INET, .sin_port = htons(port + 2)}; me.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        if (bind(udp_fd, (struct sockaddr *)&me, sizeof me) == 0) { pthread_create(&t, NULL, udp_rx, NULL); pthread_create(&t, NULL, udp_tx, NULL); }
+    }
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
@@ -285,6 +313,8 @@ int main(void) {
         int m = NONE;
         for (int i = 1; i < NMODES; i++) if (f && !strcmp(w, names[i])) m = i;
         atomic_store(&mode, m);
+        static int small_on;                               // J7: the receiver's buffer follows the word
+        if (udp_fd >= 0 && (m == SMALL_RCVBUF) != small_on) { small_on = m == SMALL_RCVBUF; int v = small_on ? 4096 : 106496; setsockopt(udp_fd, SOL_SOCKET, SO_RCVBUF, &v, sizeof v); }
         static int trim_on;                                // J2: switch glibc's trim behaviour with the word
         if (m == TRIM_STORM && !trim_on) { mallopt(M_MMAP_THRESHOLD, 64 << 20); mallopt(M_TRIM_THRESHOLD, 0); trim_on = 1; }
         else if (m != TRIM_STORM && trim_on) { mallopt(M_TRIM_THRESHOLD, 64 << 20); trim_on = 0; }
@@ -294,10 +324,10 @@ int main(void) {
         double p99 = nlat ? lat[nlat * 99 / 100] : 0; nlat = 0;
         pthread_mutex_unlock(&lat_m);
         long r = atomic_exchange(&reqs, 0), c = atomic_exchange(&calls, 0), e = atomic_exchange(&errs, 0);
-        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld\n",
+        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld udp_lost=%ld\n",
                r, p99, e, c, r + e ? (double)c / (r + e) : 0.0, atomic_exchange(&accepted, 0), atomic_load(&open_conns),
                atomic_exchange(&opens, 0), atomic_exchange(&ferrs, 0), atomic_exchange(&lock_waits, 0), atomic_exchange(&sem_errs, 0),
-               atomic_exchange(&watch_errs, 0));
+               atomic_exchange(&watch_errs, 0), atomic_exchange(&udp_lost, 0));
         fflush(stdout);
     }
 }

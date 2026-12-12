@@ -44,6 +44,8 @@ var inoFd = -1
 var watchn, watchErrs int64
 var touchBytes int  // T0.8 J3/J1/J4: V4_TOUCH_KB - per request, map, touch and unmap that much anonymous memory
 var workset []byte  // V4_WORKSET_MB - anonymous memory mapped and touched once at start, held
+var udpLost int64      // T0.8 J7: datagrams missing in the numbered UDP stream (V4_UDP=1)
+var udpConn *net.UDPConn
 var flockFile string // T0.8 J9: V4_FLOCK_FILE - flock(LOCK_EX) around each request; word flock_hold sleeps 5 ms inside
 
 func env(k string, d int) int {
@@ -372,6 +374,42 @@ func main() {
 			go conn(c)
 		}
 	}()
+	if env("V4_UDP", 0) == 1 { // J7: receiver on port+2 counts gaps; sender: 100 datagrams of 512 bytes every 50 ms
+		if uc, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port + 2}); err == nil {
+			udpConn = uc
+			go func() {
+				b := make([]byte, 2048)
+				expect := int64(-1)
+				for {
+					n, err := uc.Read(b)
+					if err != nil || n < 4 {
+						continue
+					}
+					s := int64(b[0]) | int64(b[1])<<8 | int64(b[2])<<16 | int64(b[3])<<24
+					if expect >= 0 && s > expect {
+						atomic.AddInt64(&udpLost, s-expect)
+					}
+					expect = s + 1
+				}
+			}()
+			go func() {
+				out, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port + 2})
+				if err != nil {
+					return
+				}
+				b := make([]byte, 512)
+				var seq uint32
+				for {
+					for i := 0; i < 100; i++ {
+						b[0], b[1], b[2], b[3] = byte(seq), byte(seq>>8), byte(seq>>16), byte(seq>>24)
+						out.Write(b)
+						seq++
+					}
+					time.Sleep(50 * time.Millisecond)
+				}
+			}()
+		}
+	}
 	go func() { // T0.8 J1: word mmap_churn - one OS thread maps, touches and unmaps 64 KB in a tight loop
 		runtime.LockOSThread()
 		for {
@@ -389,6 +427,7 @@ func main() {
 	for i := 0; i < 4; i++ {
 		go client(i, port, env("V4_CHURN", 0) == 1, env("V4_RETRY", 0) == 1)
 	}
+	smallOn := false
 	for tick := 1; ; tick++ {
 		time.Sleep(100 * time.Millisecond)
 		w := ""
@@ -396,6 +435,14 @@ func main() {
 			w = strings.TrimSpace(string(b))
 		}
 		mode.Store(w)
+		if udpConn != nil && (w == "small_rcvbuf") != smallOn { // J7: the receiver's buffer follows the word
+			smallOn = w == "small_rcvbuf"
+			if smallOn {
+				udpConn.SetReadBuffer(4096)
+			} else {
+				udpConn.SetReadBuffer(106496)
+			}
+		}
 		if tick%10 != 0 {
 			continue
 		}
@@ -412,8 +459,8 @@ func main() {
 		if r+e > 0 {
 			cpr = float64(c) / float64(r+e)
 		}
-		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d sem_errs=%d watch_errs=%d\n",
+		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d sem_errs=%d watch_errs=%d udp_lost=%d\n",
 			r, p99, e, c, cpr, atomic.SwapInt64(&accepted, 0), atomic.LoadInt64(&openConns),
-			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0), atomic.SwapInt64(&lockWaits, 0), atomic.SwapInt64(&semErrs, 0), atomic.SwapInt64(&watchErrs, 0))
+			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0), atomic.SwapInt64(&lockWaits, 0), atomic.SwapInt64(&semErrs, 0), atomic.SwapInt64(&watchErrs, 0), atomic.SwapInt64(&udpLost, 0))
 	}
 }

@@ -126,6 +126,38 @@ public class Main {
         }
     }
 
+    // T0.8 J7: V4_UDP=1 - a numbered UDP stream to port+2 (100 datagrams of 512 bytes every 50 ms); the receiver
+    // counts gaps (udp_lost); the word small_rcvbuf sets its buffer to 4 KB
+    static final java.util.concurrent.atomic.AtomicLong udpLost = new java.util.concurrent.atomic.AtomicLong();
+    static java.net.DatagramSocket udpRs;
+    static void startUdp(int p) throws Exception {
+        java.net.InetAddress lo = java.net.InetAddress.getByName("127.0.0.1");
+        udpRs = new java.net.DatagramSocket(p, lo);
+        Thread rx = new Thread(() -> {
+            byte[] b = new byte[2048]; long expect = -1;
+            for (;;) {
+                try {
+                    java.net.DatagramPacket pk = new java.net.DatagramPacket(b, b.length); udpRs.receive(pk);
+                    if (pk.getLength() < 4) continue;
+                    long s = (b[0] & 0xffL) | (b[1] & 0xffL) << 8 | (b[2] & 0xffL) << 16 | (b[3] & 0xffL) << 24;
+                    if (expect >= 0 && s > expect) udpLost.addAndGet(s - expect);
+                    expect = s + 1;
+                } catch (IOException e) { }
+            }
+        }, "udp-rx");
+        rx.setDaemon(true); rx.start();
+        Thread tx = new Thread(() -> {
+            try (java.net.DatagramSocket out = new java.net.DatagramSocket()) {
+                byte[] b = new byte[512]; long seq = 0;
+                for (;;) {
+                    for (int i = 0; i < 100; i++, seq++) { b[0] = (byte) seq; b[1] = (byte) (seq >> 8); b[2] = (byte) (seq >> 16); b[3] = (byte) (seq >> 24); out.send(new java.net.DatagramPacket(b, b.length, lo, p)); }
+                    sleepMs(50);
+                }
+            } catch (IOException e) { }
+        }, "udp-tx");
+        tx.setDaemon(true); tx.start();
+    }
+
     public static void main(String[] args) throws Exception {
         String flag = System.getenv().getOrDefault("V4_FLAG", "/dev/shm/v4_fault");
         port = env("V4_PORT", 9100);
@@ -158,6 +190,8 @@ public class Main {
         }, "acceptor");
         a.setDaemon(true);
         a.start();
+        if (env("V4_UDP", 0) == 1) startUdp(port + 2);
+        boolean smallOn = false;
         sleepMs(300);
         boolean churn = env("V4_CHURN", 0) == 1, retry = env("V4_RETRY", 0) == 1;
         for (int i = 0; i < 4; i++) { int id = i; Thread t = new Thread(() -> client(churn, retry, id), "client"); t.setDaemon(true); t.start(); }
@@ -166,13 +200,14 @@ public class Main {
             String w = "";
             try { w = Files.readString(Paths.get(flag)).trim(); } catch (IOException e) { }
             mode = w;
+            if (udpRs != null && w.equals("small_rcvbuf") != smallOn) { smallOn = w.equals("small_rcvbuf"); udpRs.setReceiveBufferSize(smallOn ? 4096 : 106496); }
             if (tick % 10 != 0) continue;
             double p99;
             synchronized (lat) { Collections.sort(lat); p99 = lat.isEmpty() ? 0 : lat.get(lat.size() * 99 / 100); lat.clear(); }
             long r = reqs.getAndSet(0), c = calls.getAndSet(0), e = errs.getAndSet(0);
-            System.out.printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d%n",
+            System.out.printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d udp_lost=%d%n",
                     r, p99, e, c, r + e > 0 ? (double) c / (r + e) : 0.0, accepted.getAndSet(0), openConns.get(),
-                    opens.getAndSet(0), ferrs.getAndSet(0), lockWaits.getAndSet(0));
+                    opens.getAndSet(0), ferrs.getAndSet(0), lockWaits.getAndSet(0), udpLost.getAndSet(0));
         }
     }
 }

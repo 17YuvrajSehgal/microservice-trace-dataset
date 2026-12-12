@@ -43,7 +43,7 @@ for _i in range(0, (_ws_mb << 20), 4096):
 mode = ""
 lock = threading.Lock()
 cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0, "opens": 0, "ferrs": 0, "tmpn": 0,
-       "semn": 0, "lockw": 0, "semerrs": 0, "watchn": 0, "watcherrs": 0}
+       "semn": 0, "lockw": 0, "semerrs": 0, "watchn": 0, "watcherrs": 0, "udplost": 0}
 lat = []
 leaked = []
 
@@ -235,6 +235,33 @@ def client(i):
             lat.append((time.monotonic() - t0) * 1e3)
 
 
+UDP = os.environ.get("V4_UDP") == "1"                 # T0.8 J7: a numbered UDP stream to port+2; word small_rcvbuf
+udp_rs = None
+small_on = False
+
+
+def udp_rx():
+    expect = -1
+    while True:
+        d = udp_rs.recv(2048)
+        if len(d) < 4:
+            continue
+        s = int.from_bytes(d[:4], "little")
+        if expect >= 0 and s > expect:
+            add("udplost", s - expect)
+        expect = s + 1
+
+
+def udp_tx():
+    out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    seq = 0
+    while True:
+        for _ in range(100):
+            out.sendto(seq.to_bytes(4, "little") + bytes(508), ("127.0.0.1", PORT + 2))
+            seq = (seq + 1) & 0xFFFFFFFF
+        time.sleep(0.05)
+
+
 def churner():                            # T0.8 J1: word mmap_churn - map, touch and unmap 64 KB in a tight loop
     while True:
         if mode != "mmap_churn":
@@ -247,6 +274,11 @@ def churner():                            # T0.8 J1: word mmap_churn - map, touc
 
 threading.Thread(target=acceptor, daemon=True).start()
 threading.Thread(target=churner, daemon=True).start()
+if UDP:
+    udp_rs = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    udp_rs.bind(("127.0.0.1", PORT + 2))
+    threading.Thread(target=udp_rx, daemon=True).start()
+    threading.Thread(target=udp_tx, daemon=True).start()
 time.sleep(0.3)
 for i in range(4):
     threading.Thread(target=client, args=(i,), daemon=True).start()
@@ -259,6 +291,9 @@ while True:
             mode = f.read().strip()
     except OSError:
         mode = ""
+    if udp_rs and (mode == "small_rcvbuf") != small_on:   # J7: the receiver's buffer follows the word
+        small_on = mode == "small_rcvbuf"
+        udp_rs.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096 if small_on else 106496)
     if glibc and (mode == "trim_storm") != trim_on:    # J2: M_MMAP_THRESHOLD -3, M_TRIM_THRESHOLD -1
         trim_on = mode == "trim_storm"
         if trim_on:
@@ -273,7 +308,7 @@ while True:
         p99 = lat[len(lat) * 99 // 100] if lat else 0.0
         lat.clear()
         r, c, e, a, op, fe = cnt["reqs"], cnt["calls"], cnt["errs"], cnt["accepted"], cnt["opens"], cnt["ferrs"]
-        lw, se, we = cnt["lockw"], cnt["semerrs"], cnt["watcherrs"]
-        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0, lockw=0, semerrs=0, watcherrs=0)
+        lw, se, we, ul = cnt["lockw"], cnt["semerrs"], cnt["watcherrs"], cnt["udplost"]
+        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0, lockw=0, semerrs=0, watcherrs=0, udplost=0)
         o = cnt["open"]
-    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se} watch_errs={we}", flush=True)
+    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se} watch_errs={we} udp_lost={ul}", flush=True)
