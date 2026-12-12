@@ -27,7 +27,9 @@ const scanBuf = Buffer.alloc(4096);
 const now = () => Number(process.hrtime.bigint()) / 1e6;
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 let mode = '';
-const c = { reqs: 0, errs: 0, calls: 0, accepted: 0, open: 0, nth: 0, opens: 0, ferrs: 0, tmpn: 0, lockw: 0 };
+const c = { reqs: 0, errs: 0, calls: 0, accepted: 0, open: 0, nth: 0, opens: 0, ferrs: 0, tmpn: 0, lockw: 0, watchn: 0, watcherrs: 0 };
+const WATCH = process.env.V4_WATCH_DIR;                   // T0.8 J6: an inotify watch (fs.watch) on a new file every 10th request
+const watchers = [];
 let lat = [];
 const leaked = [];
 const readBuf = Buffer.alloc(65536);
@@ -40,6 +42,15 @@ function work(done) {
   if (TMP && c.tmpn++ % 10 === 0) {
     const p = `${TMP}/svc_${process.pid}_${c.tmpn - 1}.tmp`;
     try { fs.writeFileSync(p, '0123456789abcdef'); fs.unlinkSync(p); } catch (e) { c.ferrs++; }
+  }
+  if (WATCH && c.watchn++ % 10 === 0) {
+    const p = `${WATCH}/w_${process.pid}_${c.watchn - 1}`;
+    try {
+      fs.writeFileSync(p, '');
+      const w = fs.watch(p);   // one inotify watch; close() removes it
+      w.on('error', () => {});
+      if (mode === 'inotify_leak') watchers.push(w); else { w.close(); fs.unlinkSync(p); }
+    } catch (e) { c.watcherrs++; try { fs.unlinkSync(p); } catch (e2) { } }
   }
   if (mode === 'file_scan' && FILES.length) {
     try { const fd = fs.openSync(FILES[c.nth++ % FILES.length], 'r'); fs.readSync(fd, scanBuf, 0, 4096, 0); fs.closeSync(fd); } catch (e) { }
@@ -146,6 +157,6 @@ setInterval(() => {
   if (++tick % 10) return;
   lat.sort((a, b) => a - b);
   const p99 = lat.length ? lat[Math.floor(lat.length * 99 / 100)] : 0;
-  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open} opens=${c.opens} file_errs=${c.ferrs} lock_waits=${c.lockw}`);
-  lat = []; c.reqs = c.errs = c.calls = c.accepted = c.opens = c.ferrs = c.lockw = 0;
+  console.log(`stats reqs=${c.reqs} p99_ms=${p99.toFixed(3)} errs=${c.errs} calls=${c.calls} calls_per_req=${(c.reqs + c.errs ? c.calls / (c.reqs + c.errs) : 0).toFixed(2)} accepted=${c.accepted} open_conns=${c.open} opens=${c.opens} file_errs=${c.ferrs} lock_waits=${c.lockw} watch_errs=${c.watcherrs}`);
+  lat = []; c.reqs = c.errs = c.calls = c.accepted = c.opens = c.ferrs = c.lockw = c.watcherrs = 0;
 }, 100);

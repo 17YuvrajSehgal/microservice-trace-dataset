@@ -26,10 +26,13 @@ STUCK = os.environ.get("V4_STUCK")                       # batch 5: fifo or chil
 FIFO = os.environ.get("V4_FIFO") or "/dev/shm/v4_fifo"
 LOCKF = os.environ.get("V4_LOCK_FILE") or None           # batch 5: a lock file per client worker (stale_lock)
 libc = ctypes.CDLL(None, use_errno=True) if os.environ.get("V4_SEM") == "1" else None   # batch 5: sem_leak
+WATCH = os.environ.get("V4_WATCH_DIR") or None       # T0.8 J6: an inotify watch on a new file every 10th request
+ino = ctypes.CDLL(None, use_errno=True) if WATCH else None
+ino_fd = ino.inotify_init1(0o4000 | 0o2000000) if ino else -1   # IN_NONBLOCK | IN_CLOEXEC
 mode = ""
 lock = threading.Lock()
 cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0, "opens": 0, "ferrs": 0, "tmpn": 0,
-       "semn": 0, "lockw": 0, "semerrs": 0}
+       "semn": 0, "lockw": 0, "semerrs": 0, "watchn": 0, "watcherrs": 0}
 lat = []
 leaked = []
 
@@ -86,6 +89,18 @@ def work():
             add("semerrs")
         elif m != "sem_leak":
             libc.semctl(i, 0, 0)                 # IPC_RMID; sem_leak keeps the set
+    if ino_fd >= 0:
+        n = add("watchn") - 1
+        if n % 10 == 0:
+            p = f"{WATCH}/w_{os.getpid()}_{n}"
+            open(p, "w").close()
+            wd = ino.inotify_add_watch(ino_fd, p.encode(), 2)   # IN_MODIFY
+            if wd < 0:
+                add("watcherrs")
+                os.unlink(p)
+            elif m != "inotify_leak":
+                ino.inotify_rm_watch(ino_fd, wd)
+                os.unlink(p)
     if SLEEP_MS:
         time.sleep(SLEEP_MS / 1e3)
 
@@ -212,7 +227,7 @@ while True:
         p99 = lat[len(lat) * 99 // 100] if lat else 0.0
         lat.clear()
         r, c, e, a, op, fe = cnt["reqs"], cnt["calls"], cnt["errs"], cnt["accepted"], cnt["opens"], cnt["ferrs"]
-        lw, se = cnt["lockw"], cnt["semerrs"]
-        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0, lockw=0, semerrs=0)
+        lw, se, we = cnt["lockw"], cnt["semerrs"], cnt["watcherrs"]
+        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0, lockw=0, semerrs=0, watcherrs=0)
         o = cnt["open"]
-    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se}", flush=True)
+    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se} watch_errs={we}", flush=True)

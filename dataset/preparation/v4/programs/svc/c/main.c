@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/inotify.h>
 #include <sys/ipc.h>
 #include <sys/sem.h>
 #include <sys/socket.h>
@@ -21,7 +22,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -31,6 +32,8 @@ static const char *host = "127.0.0.1", *tmp_dir;          // V4_HOST, V4_TMP_DIR
 static int sleep_ms, stuck, sem_env;
 static const char *fifo = "/dev/shm/v4_fifo", *lock_file;
 static atomic_long lock_waits, sem_errs, semn;
+// T0.8 J6: V4_WATCH_DIR - every 10th request an inotify watch on a new empty file there, removed unless inotify_leak
+static const char *watch_dir; static int ino_fd = -1; static atomic_long watch_errs, watchn;
 static char **files; static int nfiles;                    // file_scan: /usr/share/doc/*/copyright
 static pthread_mutex_t lat_m = PTHREAD_MUTEX_INITIALIZER;
 static double lat[40000];
@@ -77,6 +80,16 @@ static void work(void) {
         int id = semget(IPC_PRIVATE, 1, IPC_CREAT | 0600);
         if (id < 0) atomic_fetch_add(&sem_errs, 1);
         else if (atomic_load(&mode) != SEM_LEAK) semctl(id, 0, IPC_RMID);
+    }
+    if (ino_fd >= 0) {
+        long n = atomic_fetch_add(&watchn, 1);
+        if (n % 10 == 0) {
+            char p[512]; snprintf(p, sizeof p, "%s/w_%d_%ld", watch_dir, getpid(), n);
+            int f = open(p, O_WRONLY | O_CREAT, 0644); if (f >= 0) close(f);
+            int wd = inotify_add_watch(ino_fd, p, IN_MODIFY);
+            if (wd < 0) { atomic_fetch_add(&watch_errs, 1); unlink(p); }
+            else if (atomic_load(&mode) != INOTIFY_LEAK) { inotify_rm_watch(ino_fd, wd); unlink(p); }
+        }
     }
     if (sleep_ms) usleep(sleep_ms * 1000);
 }
@@ -204,6 +217,7 @@ int main(void) {
     if (getenv("V4_FIFO") && *getenv("V4_FIFO")) fifo = getenv("V4_FIFO");
     if (getenv("V4_LOCK_FILE") && *getenv("V4_LOCK_FILE")) lock_file = getenv("V4_LOCK_FILE");
     sem_env = getenv("V4_SEM") && atoi(getenv("V4_SEM"));
+    if (getenv("V4_WATCH_DIR") && *getenv("V4_WATCH_DIR")) { watch_dir = getenv("V4_WATCH_DIR"); ino_fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC); }
     DIR *dd = opendir("/usr/share/doc");                   // file_scan's list, built once, in name order
     for (struct dirent *e; dd && (e = readdir(dd));) {
         if (e->d_name[0] == '.') continue;
@@ -220,7 +234,7 @@ int main(void) {
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
@@ -234,9 +248,10 @@ int main(void) {
         double p99 = nlat ? lat[nlat * 99 / 100] : 0; nlat = 0;
         pthread_mutex_unlock(&lat_m);
         long r = atomic_exchange(&reqs, 0), c = atomic_exchange(&calls, 0), e = atomic_exchange(&errs, 0);
-        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld\n",
+        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld\n",
                r, p99, e, c, r + e ? (double)c / (r + e) : 0.0, atomic_exchange(&accepted, 0), atomic_load(&open_conns),
-               atomic_exchange(&opens, 0), atomic_exchange(&ferrs, 0), atomic_exchange(&lock_waits, 0), atomic_exchange(&sem_errs, 0));
+               atomic_exchange(&opens, 0), atomic_exchange(&ferrs, 0), atomic_exchange(&lock_waits, 0), atomic_exchange(&sem_errs, 0),
+               atomic_exchange(&watch_errs, 0));
         fflush(stdout);
     }
 }

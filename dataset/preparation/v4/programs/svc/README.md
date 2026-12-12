@@ -103,3 +103,16 @@ as before. All five languages must behave the same; where a language cannot, it 
 Existing fields keep their order. New fields are added at the END of the line, in this order, only by the languages
 that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python).
 
+## T0.8 additions (12-12-2026)
+
+### `V4_WATCH_DIR=<dir>` and the word `inotify_leak` (family inotify_limit, J6; C, Go, Python, Node)
+
+- Setting (healthy runs too): on every 10th request the SERVER makes an empty file `<dir>/w_<pid>_<n>`, adds one inotify
+  watch on it (`IN_MODIFY`), then removes the watch and the file.
+- Word `inotify_leak`: the watch and the file are kept. With the user's watch limit lowered, `inotify_add_watch` then
+  fails with ENOSPC.
+- New stats field `watch_errs=<n>` at the end of the line: watches refused in that second (the file is removed then).
+- Go: `syscall.InotifyAddWatch` / `InotifyRmWatch`. Python: `ctypes` on libc. Node: `fs.watch` (one inotify watch per
+  watcher; `close()` removes it). Java is skipped: its `WatchService` watches folders, not files (owner rule: skip a
+  language that needs a workaround).
+

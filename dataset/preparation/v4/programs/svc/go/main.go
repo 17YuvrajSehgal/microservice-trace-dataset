@@ -39,6 +39,9 @@ var sleepMs int                  // V4_SERVER_SLEEP_MS: the server sleeps this l
 var stuck, fifo, lockFile string // V4_STUCK (fifo|child), V4_FIFO, V4_LOCK_FILE
 var sem bool                     // V4_SEM=1: every 10th request makes a semaphore set
 var semn, lockWaits, semErrs int64
+var watchDir string // T0.8 J6: V4_WATCH_DIR - every 10th request an inotify watch on a new empty file, removed unless inotify_leak
+var inoFd = -1
+var watchn, watchErrs int64
 
 func env(k string, d int) int {
 	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
@@ -111,6 +114,19 @@ func work() {
 			atomic.AddInt64(&semErrs, 1)
 		} else if mode.Load().(string) != "sem_leak" {
 			syscall.Syscall(syscall.SYS_SEMCTL, id, 0, 0)
+		}
+	}
+	if inoFd >= 0 {
+		if n := atomic.AddInt64(&watchn, 1) - 1; n%10 == 0 {
+			p := fmt.Sprintf("%s/w_%d_%d", watchDir, os.Getpid(), n)
+			os.WriteFile(p, nil, 0644)
+			if wd, err := syscall.InotifyAddWatch(inoFd, p, syscall.IN_MODIFY); err != nil {
+				atomic.AddInt64(&watchErrs, 1)
+				os.Remove(p)
+			} else if mode.Load().(string) != "inotify_leak" {
+				syscall.InotifyRmWatch(inoFd, uint32(wd))
+				os.Remove(p)
+			}
 		}
 	}
 	if sleepMs > 0 {
@@ -289,6 +305,11 @@ func main() {
 	tmpDir = os.Getenv("V4_TMP_DIR")
 	sleepMs, sem = env("V4_SERVER_SLEEP_MS", 0), env("V4_SEM", 0) == 1
 	stuck, lockFile = os.Getenv("V4_STUCK"), os.Getenv("V4_LOCK_FILE")
+	if watchDir = os.Getenv("V4_WATCH_DIR"); watchDir != "" {
+		if fd, err := syscall.InotifyInit1(syscall.IN_NONBLOCK | syscall.IN_CLOEXEC); err == nil {
+			inoFd = fd
+		}
+	}
 	if fifo = os.Getenv("V4_FIFO"); fifo == "" {
 		fifo = "/dev/shm/v4_fifo"
 	}
@@ -342,8 +363,8 @@ func main() {
 		if r+e > 0 {
 			cpr = float64(c) / float64(r+e)
 		}
-		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d sem_errs=%d\n",
+		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d sem_errs=%d watch_errs=%d\n",
 			r, p99, e, c, cpr, atomic.SwapInt64(&accepted, 0), atomic.LoadInt64(&openConns),
-			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0), atomic.SwapInt64(&lockWaits, 0), atomic.SwapInt64(&semErrs, 0))
+			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0), atomic.SwapInt64(&lockWaits, 0), atomic.SwapInt64(&semErrs, 0), atomic.SwapInt64(&watchErrs, 0))
 	}
 }
