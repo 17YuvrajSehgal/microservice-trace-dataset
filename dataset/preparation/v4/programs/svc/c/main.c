@@ -28,7 +28,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, CACHE_FLUSH, NEG_DENTRIES, SLOW_LEAK, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, CACHE_FLUSH, NEG_DENTRIES, SLOW_LEAK, WRONG_RESULTS, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -56,6 +56,9 @@ static int cache_keys; static atomic_char cache[4096];
 // read of V4_READ_FILE the pages are dropped from the cache (so the next read goes to the device); read_errs counts
 // failed reads
 static int log_fd = -1, read_drop; static atomic_long read_errs;
+// T0.8 E14: the word wrong_results - the server answers 'y' bytes instead of 'x', at the same speed; the client
+// checks the first byte of every answer and counts the wrong ones (bad_answers)
+static char bad[1 << 20]; static atomic_long bad_answers;
 // T0.8 J1: the word mmap_churn - one extra thread maps, touches and unmaps 64 KB in a tight loop, taking the
 // process's memory-map lock for writing again and again (the workers' own mmap per request: V4_TOUCH_KB)
 // T0.8 J7: V4_UDP=1 - a sender sends 100 numbered 512-byte datagrams every 50 ms to port+2 on 127.0.0.1; a receiver
@@ -188,7 +191,7 @@ static void *conn(void *a) {
         char *line = buf, *nl;
         while ((nl = memchr(line, '\n', have - (line - buf)))) {
             *nl = 0;
-            if (line[0] == 'R') { long n = atol(line + 2); work(); if (send_all(fd, big, n > 0 && n <= (long)sizeof big ? n : 1024)) goto out; }
+            if (line[0] == 'R') { long n = atol(line + 2); work(); if (send_all(fd, atomic_load(&mode) == WRONG_RESULTS ? bad : big, n > 0 && n <= (long)sizeof big ? n : 1024)) goto out; }
             else if (!strncmp(line, "GET", 3)) { if (send_all(fd, big, sizeof big)) goto out; }
             line = nl + 1;
         }
@@ -274,6 +277,7 @@ static int one_request(int *fd, int timeout_ms, int to_port) {
     // short_timeout: the socket timeout is rounded up to kernel ticks (5 ms waited 8 to 12 ms at 250 Hz); poll is exact
     if (timeout_ms == 5 && poll(&(struct pollfd){.fd = *fd, .events = POLLIN}, 1, 5) <= 0) goto bad;
     while (got < sizeof b) { ssize_t k = recv(*fd, b, sizeof b - got, 0); if (k <= 0) goto bad; got += k; }
+    if (b[0] != 'x') atomic_fetch_add(&bad_answers, 1);     // E14: the answer is wrong (the server sent 'y')
     return 0;
 bad:
     close(*fd); *fd = -1; return -1;
@@ -373,6 +377,7 @@ int main(void) {
     qsort(files, nfiles, sizeof *files, (int (*)(const void *, const void *))strcmp_ptr);
     signal(SIGPIPE, SIG_IGN);
     memset(big, 'x', sizeof big);
+    memset(bad, 'y', sizeof bad);
     pthread_t t;
     pthread_create(&t, NULL, acceptor, NULL);
     pthread_create(&t, NULL, churner, NULL);
@@ -384,7 +389,7 @@ int main(void) {
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf", "cache_flush", "neg_dentries", "slow_leak"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf", "cache_flush", "neg_dentries", "slow_leak", "wrong_results"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
@@ -408,10 +413,10 @@ int main(void) {
         double p99 = nlat ? lat[nlat * 99 / 100] : 0; nlat = 0;
         pthread_mutex_unlock(&lat_m);
         long r = atomic_exchange(&reqs, 0), c = atomic_exchange(&calls, 0), e = atomic_exchange(&errs, 0);
-        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld udp_lost=%ld herd_misses=%ld read_errs=%ld\n",
+        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld udp_lost=%ld herd_misses=%ld read_errs=%ld bad_answers=%ld\n",
                r, p99, e, c, r + e ? (double)c / (r + e) : 0.0, atomic_exchange(&accepted, 0), atomic_load(&open_conns),
                atomic_exchange(&opens, 0), atomic_exchange(&ferrs, 0), atomic_exchange(&lock_waits, 0), atomic_exchange(&sem_errs, 0),
-               atomic_exchange(&watch_errs, 0), atomic_exchange(&udp_lost, 0), herd_delta(), atomic_exchange(&read_errs, 0));
+               atomic_exchange(&watch_errs, 0), atomic_exchange(&udp_lost, 0), herd_delta(), atomic_exchange(&read_errs, 0), atomic_exchange(&bad_answers, 0));
         fflush(stdout);
     }
 }

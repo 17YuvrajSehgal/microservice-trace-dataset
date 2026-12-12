@@ -195,3 +195,9 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
   program's memory group).
 - `slow_leak`: once a second the program allocates 1 MB, touches it and keeps it (never freed).
 
+
+### The word `wrong_results` (family wrong_results, E14; C only)
+
+- The server answers `y` bytes instead of `x`, at the same speed; the client checks the first byte of every answer and
+  counts the wrong ones in a new stats field `bad_answers=<n>` (C only, at the end of the line). A negative control:
+  nothing changes in the kernel.
