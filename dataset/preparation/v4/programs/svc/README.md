@@ -188,3 +188,10 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
   that failed (EIO) in that second.
 - No fault words: both faults are below the file system (device-mapper, `lib/dm.sh`).
 
+### The words `neg_dentries` (family slab_growth, B7) and `slow_leak` (family slow_memory_leak, B1); C, Go, Python
+
+- `neg_dentries`: one thread (idle without the word) calls `stat` on `/tmp/v4neg/n<pid>_<k>`, a new name each time;
+  none exists, so each call leaves a negative dentry in the kernel's dentry cache (slab memory, charged to the
+  program's memory group).
+- `slow_leak`: once a second the program allocates 1 MB, touches it and keeps it (never freed).
+

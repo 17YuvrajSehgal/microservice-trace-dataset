@@ -446,6 +446,18 @@ func main() {
 			}()
 		}
 	}
+	go func() { // T0.8 B7: word neg_dentries - look up names that do not exist, each new (negative dentries)
+		var st syscall.Stat_t
+		pid := os.Getpid()
+		for n := 0; ; {
+			if mode.Load().(string) != "neg_dentries" {
+				time.Sleep(100 * time.Millisecond)
+				continue
+			}
+			syscall.Stat(fmt.Sprintf("/tmp/v4neg/n%d_%d", pid, n), &st)
+			n++
+		}
+	}()
 	go func() { // T0.8 J1: word mmap_churn - one OS thread maps, touches and unmaps 64 KB in a tight loop
 		runtime.LockOSThread()
 		for {
@@ -464,6 +476,7 @@ func main() {
 		go client(i, port, env("V4_CHURN", 0) == 1, env("V4_RETRY", 0) == 1)
 	}
 	smallOn := false
+	var leak [][]byte // T0.8 B1: word slow_leak keeps 1 MB more every second
 	lastFlush := time.Time{}
 	for tick := 1; ; tick++ {
 		time.Sleep(100 * time.Millisecond)
@@ -488,6 +501,13 @@ func main() {
 		}
 		if tick%10 != 0 {
 			continue
+		}
+		if w == "slow_leak" {
+			b := make([]byte, 1<<20)
+			for i := 0; i < len(b); i += 4096 {
+				b[i] = 1
+			}
+			leak = append(leak, b)
 		}
 		latMu.Lock()
 		sort.Float64s(lat)

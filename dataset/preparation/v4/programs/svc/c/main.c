@@ -23,11 +23,12 @@
 #include <sys/mman.h>
 #include <sys/sem.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, CACHE_FLUSH, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, CACHE_FLUSH, NEG_DENTRIES, SLOW_LEAK, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -77,6 +78,17 @@ static void *udp_tx(void *a) {
     for (;;) {
         for (int i = 0; i < 100; i++, seq++) { b[0] = seq; b[1] = seq >> 8; b[2] = seq >> 16; b[3] = seq >> 24; sendto(fd, b, sizeof b, 0, (struct sockaddr *)&to, sizeof to); }
         usleep(50000);
+    }
+    return NULL;
+}
+// T0.8 B7: the word neg_dentries - one thread looks up names that do not exist under /tmp/v4neg, each new (so each
+// leaves a negative dentry in the kernel's cache, charged to the program's memory group)
+static void *neg_lookup(void *a) {
+    (void)a; char p[96]; unsigned long n = 0; struct stat st;
+    for (;;) {
+        if (atomic_load(&mode) != NEG_DENTRIES) { usleep(100000); continue; }
+        snprintf(p, sizeof p, "/tmp/v4neg/n%d_%lu", getpid(), n++);
+        stat(p, &st);
     }
     return NULL;
 }
@@ -364,6 +376,7 @@ int main(void) {
     pthread_t t;
     pthread_create(&t, NULL, acceptor, NULL);
     pthread_create(&t, NULL, churner, NULL);
+    pthread_create(&t, NULL, neg_lookup, NULL);
     if (udp_on && (udp_fd = socket(AF_INET, SOCK_DGRAM, 0)) >= 0) {
         struct sockaddr_in me = {.sin_family = AF_INET, .sin_port = htons(port + 2)}; me.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         if (bind(udp_fd, (struct sockaddr *)&me, sizeof me) == 0) { pthread_create(&t, NULL, udp_rx, NULL); pthread_create(&t, NULL, udp_tx, NULL); }
@@ -371,7 +384,7 @@ int main(void) {
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf", "cache_flush"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf", "cache_flush", "neg_dentries", "slow_leak"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
@@ -387,6 +400,9 @@ int main(void) {
         if (m == TRIM_STORM && !trim_on) { mallopt(M_MMAP_THRESHOLD, 64 << 20); mallopt(M_TRIM_THRESHOLD, 0); trim_on = 1; }
         else if (m != TRIM_STORM && trim_on) { mallopt(M_TRIM_THRESHOLD, 64 << 20); trim_on = 0; }
         if (tick % 10) continue;
+        if (m == SLOW_LEAK) {                              // T0.8 B1: keep 1 MB more every second, touched, never freed
+            char *b = malloc(1 << 20); if (b) memset(b, 1, 1 << 20);
+        }
         pthread_mutex_lock(&lat_m);
         qsort(lat, nlat, sizeof(double), cmp);
         double p99 = nlat ? lat[nlat * 99 / 100] : 0; nlat = 0;

@@ -352,6 +352,22 @@ def churner():                            # T0.8 J1: word mmap_churn - map, touc
         b.close()
 
 
+def neg_lookup():                         # T0.8 B7: word neg_dentries - stat names that do not exist, each new
+    n = 0
+    pid = os.getpid()
+    while True:
+        if mode != "neg_dentries":
+            time.sleep(0.1)
+            continue
+        try:
+            os.stat(f"/tmp/v4neg/n{pid}_{n}")
+        except OSError:
+            pass
+        n += 1
+
+
+leak = []                                 # T0.8 B1: word slow_leak keeps 1 MB more every second
+threading.Thread(target=neg_lookup, daemon=True).start()
 threading.Thread(target=acceptor, daemon=True).start()
 threading.Thread(target=churner, daemon=True).start()
 if UDP:
@@ -386,6 +402,8 @@ while True:
             glibc.mallopt(-1, 64 << 20)
     if tick % 10:
         continue
+    if mode == "slow_leak":
+        leak.append(bytearray(1 << 20))      # zero-filled, so every page is touched
     with lock:
         lat.sort()
         p99 = lat[len(lat) * 99 // 100] if lat else 0.0
