@@ -38,6 +38,27 @@ None.
 
 ## Answered or skipped (newest first)
 
+- **Q-028** (needs: owner; asked 2026-12-11 by claude)
+  The engine runs one task at a time. Collecting about 24 more families takes several days of VM time. Run collection (T0.8) and the authoring agent (T0.3) side by side, or one after the other?
+  _Why it matters:_ Collection is mostly machine time but needs recipe and program code (T0.8 scope); the authoring agent is code in Blueprint/authoring (T0.3 scope). The engine refuses a second active task and refuses file changes outside the active task's scope.
+  _What was found:_ rengine.py cmd_task: 'Task X is still active. Finish it first: one task at a time.'
+  _Where it comes from:_ C:/workplace/ResearchEngine/plugin/engine/rengine.py (task start)
+  - option **side by side**: add an engine option for one collection task to run next to one build task, each with its own scope (a small engine change in the ResearchEngine repo)
+  - option **collection first**: T0.1, then T0.8 (about 4-6 days), then T0.3
+  - option **authoring agent first**: T0.1, then T0.3, then T0.8; VMs stay idle meanwhile
+  _Recommendation:_ side by side: the VMs can collect while the agent is built; neither waits
+  **Answer:** Side by side: add an engine option so one collection task runs next to one build task, each with its own scope.  
+  _by Yuvraj Sehgal on 2026-12-11T21:14_
+- **Q-027** (needs: owner; asked 2026-12-11 by claude)
+  Which new kernel-level problems from the web search should be added to reach 100 blueprints?
+  _Why it matters:_ 84 blueprints after the ticket families; T0.8 likely adds 11 (about 95). About 1 in 6 families fails the evidence step (no clear kernel signal), so a few spare candidates are needed. Adding families changes T0.8's goal, so the plan must be unlocked.
+  _What was found:_ Web search 12-12-2026: nine kernel-visible problems not in our candidate list, each with public reports of real impact (mmap_lock contention, glibc trim/madvise storm, memory.high throttling, direct reclaim stalls, accept thundering herd, inotify watch limit, UDP receive buffer overflow, tracer attached via ptrace, flock contention).
+  _Where it comes from:_ web search 12-12-2026 (LWN, kernel mailing lists, Brendan Gregg, Red Hat, Cloudflare, glibc bug 17195); [Blueprint/latency/CANDIDATE-PROBLEMS.md](../Blueprint/latency/CANDIDATE-PROBLEMS.md)
+  - option **all 9**: gives a margin of about 4 over 100 for families that fail the evidence step
+  - option **a subset of 5-6**: exactly enough only if nothing fails
+  _Recommendation:_ all 9: some will fail the evidence step; collecting a spare costs about 1.5 VM-hours each
+  **Answer:** All 9 new kernel-level problems from the web search are added to T0.8 (plan change needed).  
+  _by Yuvraj Sehgal on 2026-12-11T21:14_
 - **Q-026** (needs: owner; asked 2026-12-11 by claude)
   The supervisors want the blueprint structure left as it is (Q-015). What does task T0.2 become: dropped, or kept only for the knowledge graph and a smaller core the agent reads?
   _Why it matters:_ T0.2 as locked restructures all blueprints (a short core read always, other parts on demand, a fixed category, a shared tool library, a knowledge graph). Q-015 says keep the current structure. The authoring agent (T0.3) writes blueprints in the T0.2 format, so this decides what it writes.

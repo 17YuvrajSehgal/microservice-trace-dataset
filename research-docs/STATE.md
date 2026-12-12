@@ -4,11 +4,11 @@
 - **Stage:** 2 Scope
 - **Gates passed:** G1 by Yuvraj Sehgal on 2026-12-10
 - **Next gate:** G2 (requested, waiting for the user)
-- **Plan:** version 2, not locked
-- **Tasks:** 1 of 26 done
+- **Plan:** version 3, not locked
+- **Tasks:** 1 of 25 done
 - **Active task:** T0.1: Collect the missing problem families (15 + T0.0 picks)
 - **Task scope:** dataset/preparation/*, dataset/catalog/*, Blueprint/latency/CANDIDATE-PROBLEMS.md, Blueprint/eval/t0_1/*
-- **Next step:** T0.1: write and pilot the v4 batch 5 recipes. First the five that need no program change (slow_network_fs, audit_overhead, signal_kill, oom_kill, orphan_procs), then the five that need code (short_timeout, crash_signal, stuck_call, stale_lock, sem_leak).
+- **Next step:** T0.1 (plan v3): finish batch 5 on both VMs (about 03:20 UTC), pull the last 6 problems to Trillium and count runs, register all 10 in dataset/catalog, update CANDIDATE-PROBLEMS.md, then review and G3. Next task: T0.3 authoring agent.
 - **Open questions:** 0 blocking, 4 other (see research-docs/QUESTIONS.md)
 - **Papers:** 169 registered: 160 read, 8 downloaded and not read yet, 0 candidates, 0 waiting for manual download, 1 unreadable, 0 unavailable
 - **Papers waiting for you to download:** 0 (see research-docs/literature/MISSING.md)

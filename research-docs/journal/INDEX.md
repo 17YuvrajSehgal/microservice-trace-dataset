@@ -108,3 +108,11 @@ One line per entry. Read this first, then open only the entries you need.
 - [0104](0104-2026-12-11-plan-unlocked-for-a-major-change.md) 2026-12-11 · major-change · plan unlocked for a major change
 - [0105](0105-2026-12-11-plan-unlocked-for-a-major-change.md) 2026-12-11 · major-change · plan unlocked for a major change
 - [0106](0106-2026-12-11-plan-v3-t0-1-narrowed-to-ticket-problems-15-synthe.md) 2026-12-11 · major-change · Plan v3: T0.1 narrowed to ticket problems, 15 synthetic families parked as T0.8, T0.2 removed, T0.3 next
+- [0107](0107-2026-12-11-g2-approved.md) 2026-12-11 · gate · G2 approved
+- [0108](0108-2026-12-11-moved-to-stage-3-execute.md) 2026-12-11 · stage · moved to stage 3 Execute
+- [0109](0109-2026-12-11-t0-8-un-parked-the-15-synthetic-families-will-be-c.md) 2026-12-11 · decision · T0.8 un-parked: the 15 synthetic families will be collected; target 100 blueprints before the freeze
+- [0110](0110-2026-12-11-q-027-answered-all-9-new-kernel-level-problems-fro.md) 2026-12-11 · question · Q-027 answered: All 9 new kernel-level problems from the web search are...
+- [0111](0111-2026-12-11-q-028-answered-side-by-side-add-an-engine-option-s.md) 2026-12-11 · question · Q-028 answered: Side by side: add an engine option so one collection...
+- [0112](0112-2026-12-11-task-t0-2-removed-organized-compact-blueprint-form.md) 2026-12-11 · decision · task T0.2 removed: Organized, compact blueprint format and knowledge graph
+- [0113](0113-2026-12-11-plan-unlocked-for-a-major-change.md) 2026-12-11 · major-change · plan unlocked for a major change
+- [0114](0114-2026-12-11-plan-v4-t0-8-un-parked-and-widened-with-9-kernel-l.md) 2026-12-11 · major-change · Plan v4: T0.8 un-parked and widened with 9 kernel-level problems; runs as a side task next to T0.3; target about 100 blueprints
