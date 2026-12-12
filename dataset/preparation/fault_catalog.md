@@ -504,3 +504,46 @@ recipe that ran. Recipes: `dataset/preparation/v4/problems/<name>/problem.sh` at
 | `v4_sem_leak` | Java and Node may be left out | left out: Java and Node have no direct System V semaphore call; not measured | C, Go, Python only |
 | `v4_stale_lock` | each job takes a lock file | each of the 4 client workers takes its own lock file before every request, retry every 10 ms | none |
 
+### 2026-12-12: v4 T0.8, 23 families registered BEFORE the first pilot
+
+Plan task T0.8 (version 4): the 15 synthetic candidates (`Blueprint/latency/CANDIDATE-PROBLEMS.md` sections A-H, designs
+in `research-docs/docs/t0_1-recipe-designs.md`) and nine kernel-level problems from a web search (section J, designs in
+`research-docs/docs/t0_8-recipe-designs-j.md`). Nothing has been injected. Development and pilots run on a local VM
+(`dataset/preparation/v4/local/`); the dataset runs on the GCP VMs with the full kernel profile. Before each recipe, its
+kernel events are checked on both kernels; a family whose events are missing is recorded as blocked with that reason.
+Languages: only those where the fault is easy to build (owner, 12-12-2026); skipped ones are listed with the reason when
+collected. E2 is not registered again: `v4_short_timeout` (2026-12-11) is its no-retry design.
+
+| family | mechanism | predicted best modality | predicted kernel signal | languages planned (and expected differences) |
+|---|---|---|---|---|
+| `v4_softirq_storm` (A5) | a second network namespace floods the server's CPU with small UDP packets | kernel | `irq_softirq_*` NET_RX time high on one CPU, `ksoftirqd` busy, the server's requests late | not program-specific (C first); a virtual link has no hardware interrupts, so only softirq is predicted |
+| `v4_timer_slack` (A6) | a periodic task sets a 50 ms timer slack on itself (`prctl PR_SET_TIMERSLACK`) | kernel | wake-ups late by up to 50 ms while its CPU is idle; hrtimer expiry after its programmed time; no runnable wait | C, Go, Python (direct `prctl`) |
+| `v4_cpu_freq_drop` (A7) | cap `scaling_max_freq` on the host | kernel, metrics | `power_cpu_frequency` falls; the same work takes longer on CPU | expected BLOCKED on cloud VMs (no frequency driver); checked first |
+| `v4_slow_memory_leak` (B1) | the program leaks 1 MB/s over a 10-minute fault window | metrics, kernel | `brk`/`mmap` growth of about 1 MB/s, steady page faults; nothing slows | C, Go, Python |
+| `v4_cold_start` (B6) | the supervisor restarts the worker once under load | kernel, traces | one exec, a burst of page faults and file reads, runtime start-up threads busy; the first requests slow | all with a large runtime start (Java, Node, Python), C as the small case |
+| `v4_slab_growth` (B7) | the program, in its own cgroup (memory.high 200 MB), looks up 2 million file names that do not exist | kernel, metrics | memory-cgroup reclaim with slab shrinking while the program's own memory stays flat; `stat` calls at a high rate returning -2 (ENOENT) | C, Go, Python |
+| `v4_slow_log_volume` (C6) | each request appends one log line with `O_SYNC` to a file on a volume with 20 ms dm-delay; data path on a fast volume | kernel, traces | request threads in D state inside `write` to the log file; no other I/O on the request path | C, Go, Python |
+| `v4_disk_read_errors` (C8) | the program reads a file whose device returns errors for part of its blocks (dm-error/dm-flakey) | logs, kernel | `read` returning -5 (EIO); block completions with an error code | C, Go, Python |
+| `v4_conntrack_full` (D7) | a new connection per request through a namespace with a tiny connection-tracking table | kernel, logs | new connections dropped (SYN sent again), a kernel "table full" message; open connections fine | C first (not program-specific) |
+| `v4_cache_stampede` (E4) | the client keeps a 256-key cache in front of a 5 ms server; the cache is emptied every 10 s | traces, kernel | bursts of several hundred calls in under a second every 10 s, quiet between; answer times rise inside each burst | C, Go, Python |
+| `v4_poison_message` (E9) | one queue item always fails and goes back to the head of the queue | logs, kernel | the consumer busy on CPU on the same item; the same error line written again and again; the queue grows | C, Go, Python |
+| `v4_wrong_results` (E14) | the server answers wrong bytes at the same speed; the client counts checksum mismatches | logs, traces | NONE expected (negative control: a kernel-trace agent should answer "normal") | C |
+| `v4_kernel_hot_path` (H1) | the program's traffic passes 20,000 netfilter rules added with the fault | kernel | the same socket calls take much longer ON CPU, no sleep inside them; softirq time up | C first (not program-specific) |
+| `v4_clock_step` (H5) | the wall clock is stepped under the program | traces | timers early or late, span times inconsistent; not visible on the monotonic trace clock | expected BLOCKED (corrupts the run's own timestamps); checked first |
+| `v4_mmap_lock` (J1) | one thread maps and unmaps memory in a tight loop while the workers take page faults | kernel | workers wait on the memory-map lock inside page faults; thousands of `mmap`/`munmap` a second from one thread; requests slower | C, Go, Python |
+| `v4_trim_storm` (J2) | each request frees and re-allocates a 1 MB buffer with the allocator's trim threshold at 0 | kernel | about one `madvise(MADV_DONTNEED)` or heap shrink per request, then a burst of page faults; system CPU up | C, Python (glibc `malloc`) |
+| `v4_mem_high` (J3) | `memory.high` at 80% of the program's 300 MB working set, no hard limit | kernel, metrics | the program's threads in memory-cgroup reclaim and throttled after allocations; page faults on pages it had; no OOM event | all five; the JVM and Node keep more memory of their own, so their working set is set by their heap |
+| `v4_direct_reclaim` (J4) | a neighbour fills host memory to just above the low watermark while the program allocates 1 MB per request | kernel | `mm_vmscan_direct_reclaim_begin/end` inside the program's threads; `kswapd` busy; latency up | all five |
+| `v4_accept_herd` (J5) | 32 pre-forked processes wait on one listening socket with `epoll` without `EPOLLEXCLUSIVE` | kernel | about 32 wake-ups per new connection, 31 followed by `accept` -11 (EAGAIN) and a return to `epoll_wait` | C, Python |
+| `v4_inotify_limit` (J6) | the program adds an inotify watch per 10th request and never removes it; the watch limit is 2,000 | kernel, logs | `inotify_add_watch` returning -28 (ENOSPC) while disk and memory are free | C, Go, Python, Node (Java skipped: one folder per watch) |
+| `v4_udp_drops` (J7) | the server's UDP receive buffer is set to 4 KB while the client sends bursts of 200 datagrams | kernel | datagrams dropped at the socket (receive-buffer drop event); gaps in the sequence numbers; no error, nothing slow | all five |
+| `v4_ptrace_attached` (J8) | `strace -f` is attached to the program for the fault window | kernel | every system call followed by a stop (traced state) and a switch to `strace` and back; latency up many times | all five; Java and Node make many more system calls (GC, JIT threads), so they slow down more |
+| `v4_flock_contention` (J9) | 4 workers take one `flock` around each request; with the fault the holder sleeps 5 ms inside it | kernel | workers asleep inside `flock`, one holder at a time; no futex waits; requests per second fall to about 200 | C, Go, Python |
+
+Look-alikes to rule out when the blueprints are built (predictions): `v4_mem_high`, `v4_direct_reclaim`,
+`svc_mem_cap`, `page_cache_stolen` and `swap_thrash` are all "memory pressure slows the program"; they differ in who
+reclaims (the group, the program's own allocation, the OOM killer, other files, swap). `v4_ptrace_attached` and
+`v4_audit_overhead` are both "an observer makes every call cost more"; one stops the program, the other does not.
+`v4_flock_contention`, `lock_contention` and `v4_stale_lock` are all "waiting for a lock"; they differ in the call
+(`flock`, futex, `openat` with O_EXCL) and whether a holder exists.
+
