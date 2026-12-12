@@ -15,7 +15,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/epoll.h>
 #include <sys/file.h>
+#include <sys/prctl.h>
 #include <sys/inotify.h>
 #include <sys/ipc.h>
 #include <sys/mman.h>
@@ -172,11 +174,48 @@ out:
     return NULL;
 }
 
+// T0.8 J5: V4_PREFORK=<n> - after listen, n child processes wait on the listening socket with epoll and accept
+// themselves (healthy: EPOLLEXCLUSIVE, one wakes per connection); the word herd makes each child register again
+// without it, so every child wakes and all but one get EAGAIN from accept. Misses go to a shared slot per child.
+static int prefork; static volatile long *herd_slots; static long herd_last;
+static void herd_child(int s, int idx, const char *flag) {
+    prctl(PR_SET_PDEATHSIG, SIGKILL);
+    int ep = epoll_create1(0), cur = -1; double last = 0;
+    for (;;) {
+        double t = now_ms();
+        if (t - last >= 100) {
+            last = t; char w[64] = ""; FILE *f = fopen(flag, "r");
+            if (f) { if (!fgets(w, sizeof w, f)) w[0] = 0; fclose(f); }
+            w[strcspn(w, "\r\n")] = 0; int herd = !strcmp(w, "herd");
+            if (herd != cur) {
+                if (cur >= 0) epoll_ctl(ep, EPOLL_CTL_DEL, s, NULL);
+                struct epoll_event ev = {.events = EPOLLIN | (herd ? 0 : EPOLLEXCLUSIVE), .data.fd = s};
+                epoll_ctl(ep, EPOLL_CTL_ADD, s, &ev); cur = herd;
+            }
+        }
+        struct epoll_event e;
+        if (epoll_wait(ep, &e, 1, 100) <= 0) continue;
+        int c = accept(s, NULL, NULL);
+        if (c < 0) { if (errno == EAGAIN || errno == EWOULDBLOCK) herd_slots[idx]++; continue; }
+        conn((void *)(long)c);
+    }
+}
+static long herd_delta(void) {                             // J5: misses of all children since the last stats line
+    if (!prefork) return 0;
+    long sum = 0; for (int i = 0; i < prefork && i < 512; i++) sum += herd_slots[i];
+    long d = sum - herd_last; herd_last = sum; return d;
+}
 static void *acceptor(void *a) {
     int s = socket(AF_INET, SOCK_STREAM, 0), one = 1;
     setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
     struct sockaddr_in sa = {.sin_family = AF_INET, .sin_port = htons(port), .sin_addr.s_addr = INADDR_ANY};
     if (bind(s, (void *)&sa, sizeof sa) || listen(s, backlog)) { perror("listen"); exit(1); }
+    if (prefork > 0) {                                      // J5: the children accept; this thread only waits
+        fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK);
+        const char *flag = getenv("V4_FLAG") ? getenv("V4_FLAG") : "/dev/shm/v4_fault";
+        for (int i = 0; i < prefork && i < 512; i++) if (fork() == 0) { herd_child(s, i, flag); _exit(0); }
+        for (;;) pause();
+    }
     for (;;) {
         int c = accept(s, NULL, NULL);
         if (c < 0) continue;
@@ -274,6 +313,8 @@ int main(void) {
     if (getenv("V4_FIFO") && *getenv("V4_FIFO")) fifo = getenv("V4_FIFO");
     if (getenv("V4_LOCK_FILE") && *getenv("V4_LOCK_FILE")) lock_file = getenv("V4_LOCK_FILE");
     sem_env = getenv("V4_SEM") && atoi(getenv("V4_SEM"));
+    if (getenv("V4_PREFORK") && (prefork = atoi(getenv("V4_PREFORK"))) > 0)
+        herd_slots = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     udp_on = getenv("V4_UDP") && atoi(getenv("V4_UDP"));
     if (getenv("V4_FLOCK_FILE") && *getenv("V4_FLOCK_FILE")) flock_file = getenv("V4_FLOCK_FILE");
     if (getenv("V4_ALLOC_KB")) alloc_bytes = (size_t)atoi(getenv("V4_ALLOC_KB")) << 10;
@@ -324,10 +365,10 @@ int main(void) {
         double p99 = nlat ? lat[nlat * 99 / 100] : 0; nlat = 0;
         pthread_mutex_unlock(&lat_m);
         long r = atomic_exchange(&reqs, 0), c = atomic_exchange(&calls, 0), e = atomic_exchange(&errs, 0);
-        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld udp_lost=%ld\n",
+        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld udp_lost=%ld herd_misses=%ld\n",
                r, p99, e, c, r + e ? (double)c / (r + e) : 0.0, atomic_exchange(&accepted, 0), atomic_load(&open_conns),
                atomic_exchange(&opens, 0), atomic_exchange(&ferrs, 0), atomic_exchange(&lock_waits, 0), atomic_exchange(&sem_errs, 0),
-               atomic_exchange(&watch_errs, 0), atomic_exchange(&udp_lost, 0));
+               atomic_exchange(&watch_errs, 0), atomic_exchange(&udp_lost, 0), herd_delta());
         fflush(stdout);
     }
 }

@@ -161,3 +161,13 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
   datagrams at the socket; when the word goes it is set back to 106,496 bytes (the kernel doubles it to the default).
 - New stats field `udp_lost=<n>` at the end of the line: datagrams missing in that second. Nothing reports an error.
 
+### `V4_PREFORK=<n>` and the word `herd` (family accept_herd, J5; C, Python)
+
+- Setting (healthy runs too): after `listen` the server forks `n` child processes; each waits on the shared listening
+  socket (non-blocking) with `epoll` registered `EPOLLIN | EPOLLEXCLUSIVE`, so about one child wakes per connection,
+  accepts it and serves it. The parent only runs the clients and the stats line. Children die with the parent.
+- Word `herd` (read by each child every 100 ms): each child registers again WITHOUT `EPOLLEXCLUSIVE`, so every new
+  connection wakes all children; all but one get EAGAIN from `accept`.
+- New stats field `herd_misses=<n>` at the end: failed accepts of all children in that second (shared memory slots).
+- Used with `V4_CHURN=1` (a new connection per request). Go, Java and Node manage epoll inside their runtimes (skipped).
+

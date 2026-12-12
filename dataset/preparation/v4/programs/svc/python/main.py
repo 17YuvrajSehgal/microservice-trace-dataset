@@ -148,11 +148,66 @@ def conn(s):
         add("open", -1)
 
 
+PREFORK = int(os.environ.get("V4_PREFORK") or 0)     # T0.8 J5: pre-forked children accept with epoll; word herd
+herd_slots = mmap.mmap(-1, 8 * 512) if PREFORK else None   # shared: one miss counter per child
+herd_last = 0
+
+
+def herd_child(ls, idx):
+    global lock
+    lock = threading.Lock()                    # a lock held by another thread at fork time would stay held here
+    ctypes.CDLL(None).prctl(1, 9)              # PR_SET_PDEATHSIG, SIGKILL: die with the parent
+    import select
+    ep, cur, last = None, None, 0.0
+    while True:
+        now = time.monotonic()
+        if now - last >= 0.1:
+            last = now
+            try:
+                with open(FLAG) as f:
+                    herd = f.read().strip() == "herd"
+            except OSError:
+                herd = False
+            if herd != cur:                    # register again: EPOLLEXCLUSIVE cannot be changed in place
+                if ep:
+                    ep.close()
+                ep = select.epoll()
+                ep.register(ls.fileno(), select.EPOLLIN | (0 if herd else select.EPOLLEXCLUSIVE))
+                cur = herd
+        if not ep.poll(0.1, 1):
+            continue
+        try:
+            s, _ = ls.accept()
+        except BlockingIOError:                # woken for a connection another child took
+            o = idx * 8
+            herd_slots[o:o + 8] = (int.from_bytes(herd_slots[o:o + 8], "little") + 1).to_bytes(8, "little")
+            continue
+        s.setblocking(True)
+        conn(s)
+
+
+def herd_delta():
+    global herd_last
+    if not PREFORK:
+        return 0
+    total = sum(int.from_bytes(herd_slots[i * 8:i * 8 + 8], "little") for i in range(min(PREFORK, 512)))
+    d, herd_last = total - herd_last, total
+    return d
+
+
 def acceptor():
     ls = socket.socket()
     ls.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     ls.bind(("0.0.0.0", PORT))
     ls.listen(BACKLOG)
+    if PREFORK:                                # J5: the children accept; this thread only waits
+        ls.setblocking(False)
+        for i in range(min(PREFORK, 512)):
+            if os.fork() == 0:
+                herd_child(ls, i)
+                os._exit(0)
+        while True:
+            time.sleep(3600)
     while True:
         s, _ = ls.accept()
         add("accepted")
@@ -311,4 +366,4 @@ while True:
         lw, se, we, ul = cnt["lockw"], cnt["semerrs"], cnt["watcherrs"], cnt["udplost"]
         cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0, lockw=0, semerrs=0, watcherrs=0, udplost=0)
         o = cnt["open"]
-    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se} watch_errs={we} udp_lost={ul}", flush=True)
+    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se} watch_errs={we} udp_lost={ul} herd_misses={herd_delta()}", flush=True)
