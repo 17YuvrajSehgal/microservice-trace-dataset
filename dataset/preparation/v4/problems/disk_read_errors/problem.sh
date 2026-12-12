@@ -28,10 +28,14 @@ inject_fault() {
     while read -r start len; do ext+=("$start $len"); total=$((total + len)); done < <(sudo filefrag -v -b4096 "$DATA" | awk '$1 ~ /^[0-9]+:$/ {gsub(/\.\./," "); split($4,p," "); n=$6+0; print p[1], n}' | awk '{print $1, $2}')
     half=$((total / 2))
     local tbl="" pos=0 seen=0 e s l
+    # CHANGED AFTER THE LOCAL PILOT (12-12-2026): an extent that crosses the half was marked as error WHOLE, so almost
+    # every read failed (400/s); it is now split at the half, so only blocks from the half on return errors
     for e in "${ext[@]}"; do
         read -r s l <<< "$e"
-        local sec=$((s * 8)) nsec=$((l * 8))
         if (( seen + l <= half )); then seen=$((seen + l)); continue; fi
+        local skip=0
+        (( seen < half )) && skip=$((half - seen))          # the first part of this extent is still in the first half
+        local sec=$(((s + skip) * 8)) nsec=$(((l - skip) * 8))
         (( sec > pos )) && tbl+="$pos $((sec - pos)) linear $V4_DM_DEV $pos"$'\n'
         tbl+="$sec $nsec error"$'\n'; pos=$((sec + nsec)); seen=$((seen + l))
     done
