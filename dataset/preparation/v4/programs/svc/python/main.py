@@ -33,6 +33,9 @@ ino_fd = ino.inotify_init1(0o4000 | 0o2000000) if ino else -1   # IN_NONBLOCK | 
 TOUCH = int(os.environ.get("V4_TOUCH_KB") or 0) << 10  # T0.8 J3/J1/J4: per request, map, touch and unmap anonymous memory
 _ws_mb = int(os.environ.get("V4_WORKSET_MB") or 0)     # anonymous memory mapped and touched once at start, held
 WORKSET = mmap.mmap(-1, _ws_mb << 20) if _ws_mb else None
+ALLOC = int(os.environ.get("V4_ALLOC_KB") or 0) << 10  # T0.8 J2: per request a buffer from malloc, touched and freed
+glibc = ctypes.CDLL(None) if ALLOC else None             # the word trim_storm sets the trim threshold to 0 (mallopt)
+trim_on = False
 for _i in range(0, (_ws_mb << 20), 4096):
     WORKSET[_i] = 1
 mode = ""
@@ -95,6 +98,11 @@ def work():
             add("semerrs")
         elif m != "sem_leak":
             libc.semctl(i, 0, 0)                 # IPC_RMID; sem_leak keeps the set
+    if ALLOC:
+        a = bytearray(ALLOC)                     # above pymalloc's limit, so glibc malloc underneath
+        for i in range(0, ALLOC, 4096):
+            a[i] = 1
+        del a
     if TOUCH:
         b = mmap.mmap(-1, TOUCH)
         for i in range(0, TOUCH, 4096):
@@ -231,6 +239,13 @@ while True:
             mode = f.read().strip()
     except OSError:
         mode = ""
+    if glibc and (mode == "trim_storm") != trim_on:    # J2: M_MMAP_THRESHOLD -3, M_TRIM_THRESHOLD -1
+        trim_on = mode == "trim_storm"
+        if trim_on:
+            glibc.mallopt(-3, 64 << 20)
+            glibc.mallopt(-1, 0)
+        else:
+            glibc.mallopt(-1, 64 << 20)
     if tick % 10:
         continue
     with lock:

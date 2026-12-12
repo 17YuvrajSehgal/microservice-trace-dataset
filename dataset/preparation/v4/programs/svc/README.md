@@ -126,3 +126,14 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
   keep their own heaps, so a request does not reach the kernel for memory (owner rule: skip a language that needs a
   workaround).
 
+### `V4_ALLOC_KB=<n>` and the word `trim_storm` (family trim_storm, J2; C, Python)
+
+- Setting (healthy runs too): on every request the SERVER allocates `n` KB with the C library's `malloc`, touches every
+  page and frees it. With glibc's default (dynamic) thresholds the freed block stays in the program and is reused, so
+  there are no new page faults.
+- Word `trim_storm`: the program calls `mallopt(M_MMAP_THRESHOLD, 64 MB)` and `mallopt(M_TRIM_THRESHOLD, 0)`, so every
+  free gives the memory back to the kernel (heap shrink or `madvise(MADV_DONTNEED)`) and the next request faults it in
+  again (glibc bug 17195's pattern). When the word goes, the trim threshold is set back to 64 MB.
+- Python: `bytearray(n)` is above pymalloc's limit, so it comes from glibc `malloc`; `mallopt` through `ctypes`.
+  Go, Java and Node use their own allocators (skipped).
+

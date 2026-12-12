@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <netdb.h>
 #include <fcntl.h>
+#include <malloc.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <poll.h>
@@ -23,7 +24,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -38,6 +39,9 @@ static const char *watch_dir; static int ino_fd = -1; static atomic_long watch_e
 // T0.8 J3/J1/J4: V4_WORKSET_MB (anonymous memory mapped and touched once at start, held), V4_TOUCH_KB (per request:
 // map, touch and unmap that much anonymous memory, so every request makes a fresh memory charge)
 static size_t touch_bytes; static char *workset;
+// T0.8 J2: V4_ALLOC_KB - per request malloc, touch and free that much; the word trim_storm sets glibc's trim threshold
+// to 0 (and keeps such blocks out of mmap), so every free hands the memory back and the next request faults it in
+static size_t alloc_bytes;
 static char **files; static int nfiles;                    // file_scan: /usr/share/doc/*/copyright
 static pthread_mutex_t lat_m = PTHREAD_MUTEX_INITIALIZER;
 static double lat[40000];
@@ -84,6 +88,10 @@ static void work(void) {
         int id = semget(IPC_PRIVATE, 1, IPC_CREAT | 0600);
         if (id < 0) atomic_fetch_add(&sem_errs, 1);
         else if (atomic_load(&mode) != SEM_LEAK) semctl(id, 0, IPC_RMID);
+    }
+    if (alloc_bytes) {
+        char *b = malloc(alloc_bytes);
+        if (b) { for (size_t i = 0; i < alloc_bytes; i += 4096) b[i] = 1; free(b); }
     }
     if (touch_bytes) {
         char *b = mmap(NULL, touch_bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -225,6 +233,7 @@ int main(void) {
     if (getenv("V4_FIFO") && *getenv("V4_FIFO")) fifo = getenv("V4_FIFO");
     if (getenv("V4_LOCK_FILE") && *getenv("V4_LOCK_FILE")) lock_file = getenv("V4_LOCK_FILE");
     sem_env = getenv("V4_SEM") && atoi(getenv("V4_SEM"));
+    if (getenv("V4_ALLOC_KB")) alloc_bytes = (size_t)atoi(getenv("V4_ALLOC_KB")) << 10;
     if (getenv("V4_TOUCH_KB")) touch_bytes = (size_t)atoi(getenv("V4_TOUCH_KB")) << 10;
     if (getenv("V4_WORKSET_MB") && atoi(getenv("V4_WORKSET_MB")) > 0) {
         size_t n = (size_t)atoi(getenv("V4_WORKSET_MB")) << 20;
@@ -248,7 +257,7 @@ int main(void) {
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
@@ -256,6 +265,9 @@ int main(void) {
         int m = NONE;
         for (int i = 1; i < NMODES; i++) if (f && !strcmp(w, names[i])) m = i;
         atomic_store(&mode, m);
+        static int trim_on;                                // J2: switch glibc's trim behaviour with the word
+        if (m == TRIM_STORM && !trim_on) { mallopt(M_MMAP_THRESHOLD, 64 << 20); mallopt(M_TRIM_THRESHOLD, 0); trim_on = 1; }
+        else if (m != TRIM_STORM && trim_on) { mallopt(M_TRIM_THRESHOLD, 64 << 20); trim_on = 0; }
         if (tick % 10) continue;
         pthread_mutex_lock(&lat_m);
         qsort(lat, nlat, sizeof(double), cmp);
