@@ -239,6 +239,12 @@ def client(i):
                     subprocess.call(["sleep", "1000000"])
             except OSError:
                 pass
+        ck = -1
+        if CACHE_KEYS:                    # E4: a cache hit never reaches the server
+            ck = random.randrange(CACHE_KEYS)
+            if cache[ck]:
+                add("reqs")
+                continue
         while LOCKF:
             try:
                 os.close(os.open(f"{LOCKF}.{i}", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644))
@@ -285,6 +291,8 @@ def client(i):
         if not ok:
             add("errs")
             continue
+        if ck >= 0:
+            cache[ck] = 1
         add("reqs")
         with lock:
             lat.append((time.monotonic() - t0) * 1e3)
@@ -292,6 +300,9 @@ def client(i):
 
 UDP = os.environ.get("V4_UDP") == "1"                 # T0.8 J7: a numbered UDP stream to port+2; word small_rcvbuf
 udp_rs = None
+CACHE_KEYS = int(os.environ.get("V4_CACHE_KEYS") or 0)   # T0.8 E4: a client cache; word cache_flush empties it every 5 s
+cache = bytearray(CACHE_KEYS)
+last_flush = 0.0
 small_on = False
 
 
@@ -346,6 +357,9 @@ while True:
             mode = f.read().strip()
     except OSError:
         mode = ""
+    if CACHE_KEYS and mode == "cache_flush" and time.monotonic() - last_flush >= 5:   # E4
+        cache[:] = bytes(CACHE_KEYS)
+        last_flush = time.monotonic()
     if udp_rs and (mode == "small_rcvbuf") != small_on:   # J7: the receiver's buffer follows the word
         small_on = mode == "small_rcvbuf"
         udp_rs.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096 if small_on else 106496)

@@ -171,3 +171,11 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
 - New stats field `herd_misses=<n>` at the end: failed accepts of all children in that second (shared memory slots).
 - Used with `V4_CHURN=1` (a new connection per request). Go, Java and Node manage epoll inside their runtimes (skipped).
 
+### `V4_CACHE_KEYS=<n>` and the word `cache_flush` (family cache_stampede, E4; C, Go, Python)
+
+- Setting (healthy runs too): each CLIENT request picks one of `n` keys at random; a key already in the client's
+  shared cache is answered locally (counted in `reqs`, no server call), a miss calls the server and stores the key.
+  Once warm, the server gets almost no calls (`calls` near 0).
+- Word `cache_flush`: the main loop empties the cache every 5 s, so after each flush all workers miss at once and the
+  server gets a burst of calls.
+

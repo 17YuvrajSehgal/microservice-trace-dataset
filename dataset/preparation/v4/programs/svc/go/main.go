@@ -46,6 +46,8 @@ var touchBytes int  // T0.8 J3/J1/J4: V4_TOUCH_KB - per request, map, touch and 
 var workset []byte  // V4_WORKSET_MB - anonymous memory mapped and touched once at start, held
 var udpLost int64      // T0.8 J7: datagrams missing in the numbered UDP stream (V4_UDP=1)
 var udpConn *net.UDPConn
+var cacheKeys int     // T0.8 E4: V4_CACHE_KEYS - a client cache in front of the server; word cache_flush empties it every 5 s
+var cache []int32
 var flockFile string // T0.8 J9: V4_FLOCK_FILE - flock(LOCK_EX) around each request; word flock_hold sleeps 5 ms inside
 
 func env(k string, d int) int {
@@ -253,6 +255,14 @@ func client(w, port int, churn, retry bool) {
 				exec.Command("sleep", "1000000").Run()
 			}
 		}
+		ck := -1
+		if cacheKeys > 0 { // E4: a cache hit never reaches the server
+			ck = rand.Intn(cacheKeys)
+			if atomic.LoadInt32(&cache[ck]) == 1 {
+				atomic.AddInt64(&reqs, 1)
+				continue
+			}
+		}
 		for lockFile != "" { // stale_lock: a lock file left by someone else is waited for, for ever
 			fd, err := syscall.Open(lock, syscall.O_WRONLY|syscall.O_CREAT|syscall.O_EXCL, 0644)
 			if err == nil {
@@ -306,6 +316,9 @@ func client(w, port int, churn, retry bool) {
 			atomic.AddInt64(&errs, 1)
 			continue
 		}
+		if ck >= 0 {
+			atomic.StoreInt32(&cache[ck], 1)
+		}
 		atomic.AddInt64(&reqs, 1)
 		latMu.Lock()
 		lat = append(lat, float64(time.Since(t0))/1e6)
@@ -335,6 +348,9 @@ func main() {
 	stuck, lockFile = os.Getenv("V4_STUCK"), os.Getenv("V4_LOCK_FILE")
 	touchBytes = env("V4_TOUCH_KB", 0) << 10
 	flockFile = os.Getenv("V4_FLOCK_FILE")
+	if cacheKeys = env("V4_CACHE_KEYS", 0); cacheKeys > 0 {
+		cache = make([]int32, cacheKeys)
+	}
 	if mb := env("V4_WORKSET_MB", 0); mb > 0 {
 		if ws, err := syscall.Mmap(-1, 0, mb<<20, syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_PRIVATE|syscall.MAP_ANON); err == nil {
 			for i := 0; i < len(ws); i += 4096 {
@@ -428,6 +444,7 @@ func main() {
 		go client(i, port, env("V4_CHURN", 0) == 1, env("V4_RETRY", 0) == 1)
 	}
 	smallOn := false
+	lastFlush := time.Time{}
 	for tick := 1; ; tick++ {
 		time.Sleep(100 * time.Millisecond)
 		w := ""
@@ -435,6 +452,12 @@ func main() {
 			w = strings.TrimSpace(string(b))
 		}
 		mode.Store(w)
+		if cacheKeys > 0 && w == "cache_flush" && time.Since(lastFlush) >= 5*time.Second { // E4
+			for i := range cache {
+				atomic.StoreInt32(&cache[i], 0)
+			}
+			lastFlush = time.Now()
+		}
 		if udpConn != nil && (w == "small_rcvbuf") != smallOn { // J7: the receiver's buffer follows the word
 			smallOn = w == "small_rcvbuf"
 			if smallOn {

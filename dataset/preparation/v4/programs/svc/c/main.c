@@ -27,7 +27,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, CACHE_FLUSH, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -48,6 +48,9 @@ static size_t alloc_bytes;
 // T0.8 J9: V4_FLOCK_FILE - every client worker takes flock(LOCK_EX) on that one file around each request; the word
 // flock_hold makes the holder sleep 5 ms inside the lock
 static const char *flock_file;
+// T0.8 E4: V4_CACHE_KEYS=<n> - the client keeps an n-key cache in front of the server (a hit is answered locally,
+// a miss calls the server and stores the key); the word cache_flush empties it every 5 s
+static int cache_keys; static atomic_char cache[4096];
 // T0.8 J1: the word mmap_churn - one extra thread maps, touches and unmaps 64 KB in a tight loop, taking the
 // process's memory-map lock for writing again and again (the workers' own mmap per request: V4_TOUCH_KB)
 // T0.8 J7: V4_UDP=1 - a sender sends 100 numbered 512-byte datagrams every 50 ms to port+2 on 127.0.0.1; a receiver
@@ -257,6 +260,7 @@ static void *client(void *a) {
     char lock[600] = "";
     if (lock_file) snprintf(lock, sizeof lock, "%s.%d", lock_file, (int)(long)a);
     int flk = flock_file ? open(flock_file, O_RDWR | O_CREAT, 0644) : -1;   // J9: one open file per worker
+    unsigned seed = (unsigned)(long)a * 7919u + 1u;
     double next = now_ms();
     for (;;) {
         next += 10;
@@ -274,6 +278,11 @@ static void *client(void *a) {
             }
         }
         if (want != tmo) { tmo = want; if (fd >= 0) { close(fd); fd = -1; } }   // the timeout is set when dialling
+        int ck = -1;
+        if (cache_keys) {                                   // E4: a cache hit never reaches the server
+            ck = rand_r(&seed) % cache_keys;
+            if (atomic_load(&cache[ck])) { atomic_fetch_add(&reqs, 1); continue; }
+        }
         if (*lock) {                                        // stale_lock: an existing lock file is waited for, for ever
             int lf;
             while ((lf = open(lock, O_WRONLY | O_CREAT | O_EXCL, 0644)) < 0 && errno == EEXIST) { atomic_fetch_add(&lock_waits, 1); usleep(10000); }
@@ -290,6 +299,7 @@ static void *client(void *a) {
         if (flk >= 0) flock(flk, LOCK_UN);
         if (churn_env || atomic_load(&mode) == CHURN) { if (fd >= 0) close(fd); fd = -1; }
         if (!ok) { atomic_fetch_add(&errs, 1); continue; }
+        if (ck >= 0) atomic_store(&cache[ck], 1);
         atomic_fetch_add(&reqs, 1);
         pthread_mutex_lock(&lat_m); if (nlat < 40000) lat[nlat++] = now_ms() - t0; pthread_mutex_unlock(&lat_m);
     }
@@ -316,6 +326,7 @@ int main(void) {
     if (getenv("V4_PREFORK") && (prefork = atoi(getenv("V4_PREFORK"))) > 0)
         herd_slots = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     udp_on = getenv("V4_UDP") && atoi(getenv("V4_UDP"));
+    if (getenv("V4_CACHE_KEYS")) { cache_keys = atoi(getenv("V4_CACHE_KEYS")); if (cache_keys > 4096) cache_keys = 4096; }
     if (getenv("V4_FLOCK_FILE") && *getenv("V4_FLOCK_FILE")) flock_file = getenv("V4_FLOCK_FILE");
     if (getenv("V4_ALLOC_KB")) alloc_bytes = (size_t)atoi(getenv("V4_ALLOC_KB")) << 10;
     if (getenv("V4_TOUCH_KB")) touch_bytes = (size_t)atoi(getenv("V4_TOUCH_KB")) << 10;
@@ -346,7 +357,7 @@ int main(void) {
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf", "cache_flush"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
@@ -354,6 +365,8 @@ int main(void) {
         int m = NONE;
         for (int i = 1; i < NMODES; i++) if (f && !strcmp(w, names[i])) m = i;
         atomic_store(&mode, m);
+        static double last_flush;                          // E4: empty the client cache every 5 s while the word is on
+        if (cache_keys && m == CACHE_FLUSH && now_ms() - last_flush >= 5000) { for (int i = 0; i < cache_keys; i++) atomic_store(&cache[i], 0); last_flush = now_ms(); }
         static int small_on;                               // J7: the receiver's buffer follows the word
         if (udp_fd >= 0 && (m == SMALL_RCVBUF) != small_on) { small_on = m == SMALL_RCVBUF; int v = small_on ? 4096 : 106496; setsockopt(udp_fd, SOL_SOCKET, SO_RCVBUF, &v, sizeof v); }
         static int trim_on;                                // J2: switch glibc's trim behaviour with the word
