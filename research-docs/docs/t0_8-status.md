@@ -28,7 +28,7 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | H1 `kernel_hot_path` | 20,000 netfilter rules | C, Go, Python | host softirq time x2.5 | **local pass** after a check change (p99 rose only about x2; runs re-scored) |
 | A5 `softirq_storm` | UDP flood from v4ns on the program's CPU | C, Go, Python | host softirq time | rerun queued: --flood made LTTng lose 21-61 M events per run; now about 50,000 packets/s |
 | E14 `wrong_results` | wrong bytes, same speed (negative control) | C | bad answers/s | **local pass** (negative control) |
-| B1 `slow_memory_leak` | 1 MB/s for a 10-minute window | C, Go, Python | RSS x3 | queued (last: long runs) |
+| B1 `slow_memory_leak` | 1 MB/s for a 10-minute window | C, Go, Python | RSS x3 | **local pass** (first try; 10-minute windows) |
 | B6 `cold_start` | - | - | - | **deferred**: needs a program that serves requests and restarts once, and a check that sees one event; question for the owner |
 | A7 `cpu_freq_drop` | - | - | - | **blocked** (local VM: no cpufreq directory, no frequency driver); to be re-checked on GCP |
 | H5 `clock_step` | - | - | - | **blocked** (registered: a clock step corrupts the run's own timestamps and ground truth) |
