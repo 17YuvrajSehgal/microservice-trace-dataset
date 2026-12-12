@@ -53,10 +53,11 @@ start)
     echo " - no SSH after 5 min; see $D/console.log"; exit 1
     ;;
 fetch)
-    # local runs are kept (owner, 12-12-2026): copy every run folder out of the VM disk, add-only, never delete
+    # local runs are kept (owner, 12-12-2026): copy every run folder out of the VM disk; files changed in the VM (a
+    # re-score) overwrite the older copy; nothing is ever deleted here
     running || { echo "[local] start the VM first"; exit 1; }
     mkdir -p $D/runs
-    $SSH 'cd ~/local_pilot 2> /dev/null && tar cf - .' | tar xf - -C $D/runs --skip-old-files || { echo "[local] fetch FAILED"; exit 1; }
+    $SSH 'cd ~/local_pilot 2> /dev/null && tar cf - .' | tar xf - -C $D/runs || { echo "[local] fetch FAILED"; exit 1; }
     date -u +%FT%TZ > $D/runs/.fetched
     echo "[local] runs in $D/runs: $(find $D/runs -mindepth 2 -maxdepth 2 -type d -name 'v4_*_r*' | wc -l) run folders, $(du -sh $D/runs | cut -f1)"
     ;;
