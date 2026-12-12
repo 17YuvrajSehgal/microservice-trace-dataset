@@ -1,11 +1,12 @@
 #!/bin/bash
 # local_vm.sh - a local Ubuntu 24.04 VM under QEMU/KVM inside WSL, for DEVELOPING and PILOTING v4 recipes (plan
-# task T0.8, owner decision Q-030). The dataset runs are NOT collected here: final runs go to the GCP VMs, so the
-# development data stays on one cloud machine shape. Laptop noise (hybrid P/E cores, thermal slowdown, other programs)
-# makes local timings unfit for the dataset.
+# task T0.8, owner decision Q-030). The final dataset runs are collected on the GCP VMs. Every run made here is KEPT
+# (owner, 12-12-2026) and may be used beside the VM runs, registered as its own campaign with this machine named: the
+# laptop's hybrid cores, thermal slowdown and other programs make it a different machine, never a silent extra copy.
 #
 #   bash local_vm.sh create        # download the cloud image (once), make the disk and the cloud-init seed
 #   bash local_vm.sh start | stop | status | ssh [cmd...]
+#   bash local_vm.sh fetch         # copy every local run out of the VM to $V4L_DIR/runs (stop does it too)
 #   bash local_vm.sh provision     # LTTng, toolchains, repo, v4 setup and builds, one pilot run (provision_local.sh)
 #   bash local_vm.sh snapshot NAME | revert NAME | snapshots      # internal qcow2 snapshots; the VM must be stopped
 #
@@ -51,10 +52,19 @@ start)
     for i in $(seq 1 60); do $SSH true 2> /dev/null && { echo " - up after $((i * 5)) s"; exit 0; }; echo -n .; sleep 5; done
     echo " - no SSH after 5 min; see $D/console.log"; exit 1
     ;;
+fetch)
+    # local runs are kept (owner, 12-12-2026): copy every run folder out of the VM disk, add-only, never delete
+    running || { echo "[local] start the VM first"; exit 1; }
+    mkdir -p $D/runs
+    $SSH 'cd ~/local_pilot 2> /dev/null && tar cf - .' | tar xf - -C $D/runs --skip-old-files || { echo "[local] fetch FAILED"; exit 1; }
+    date -u +%FT%TZ > $D/runs/.fetched
+    echo "[local] runs in $D/runs: $(find $D/runs -mindepth 2 -maxdepth 2 -type d -name 'v4_*_r*' | wc -l) run folders, $(du -sh $D/runs | cut -f1)"
+    ;;
 stop)
     running || { echo "[local] not running"; exit 0; }
+    bash "$0" fetch || { echo "[local] not stopping: the runs could not be copied out"; exit 1; }
     $SSH sudo poweroff 2> /dev/null
-    for i in $(seq 1 30); do running || { echo "[local] stopped"; rm -f $PID; exit 0; }; sleep 2; done
+    for i in $(seq 1 30); do running || { echo "[local] stopped"; rm -f $PID; touch $PID.stopped; exit 0; }; sleep 2; done
     kill "$(cat $PID)"; sleep 2; rm -f $PID; echo "[local] stopped (killed after 60 s)"
     ;;
 status) running && echo "[local] running, pid $(cat $PID), ssh port $PORT" || echo "[local] stopped" ;;
@@ -67,7 +77,11 @@ snapshot|revert)
     running && { echo "[local] stop the VM first (internal snapshots need it off)"; exit 1; }
     [[ -n "${2:-}" ]] || { echo "usage: $0 $1 NAME"; exit 1; }
     if [[ $1 == snapshot ]]; then qemu-img snapshot -c "$2" $DISK && echo "[local] snapshot $2 made"
-    else qemu-img snapshot -a "$2" $DISK && echo "[local] reverted to $2"; fi
+    else
+        # a revert drops everything made inside the VM since the snapshot; the runs must be out first
+        [[ -f $D/runs/.fetched && $D/runs/.fetched -nt $PID.stopped ]] || { echo "[local] refused: run 'start' + 'stop' (which copies the runs out) before a revert"; exit 1; }
+        qemu-img snapshot -a "$2" $DISK && echo "[local] reverted to $2"
+    fi
     ;;
 snapshots) qemu-img snapshot -l $DISK ;;
 *) sed -n '2,15p' "$0"; exit 1 ;;

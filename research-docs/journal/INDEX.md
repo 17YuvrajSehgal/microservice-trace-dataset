@@ -129,3 +129,4 @@ One line per entry. Read this first, then open only the entries you need.
 - [0125](0125-2026-12-11-t0-8-started-as-a-side-task-next-to-t0-3.md) 2026-12-11 · decision · T0.8 started as a side task next to T0.3
 - [0126](0126-2026-12-11-q-030-answered-split-develop-and-pilot-everything-.md) 2026-12-11 · question · Q-030 answered: Split: develop and pilot everything for T0.8 (recipes,...
 - [0127](0127-2026-12-11-t0-8-collect-only-the-languages-that-are-easy-for-.md) 2026-12-11 · decision · T0.8: collect only the languages that are easy for a family; skip the hard ones
+- [0128](0128-2026-12-11-local-vm-runs-are-kept-and-may-be-used-beside-the-.md) 2026-12-11 · decision · Local VM runs are kept and may be used beside the GCP runs

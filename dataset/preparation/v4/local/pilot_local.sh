@@ -10,7 +10,9 @@ bash $V4/lib/setup_vm.sh > /dev/null 2>&1 || echo "setup_vm reported a problem"
 bash $V4/lib/build_all.sh "$P" 2>&1 | grep -v "^built" | grep -iv "warning\|pread\|\^~" | tail -3
 export V4_ARCHIVE=~/local_pilot V4_MANIFEST=~/local_pilot/manifest.csv; mkdir -p ~/local_pilot
 for l in $LANGS_; do for mode in fault healthy; do
-  R=~/local_pilot/v4_$P/v4_${P}_${l}_${mode}_r1; rm -rf "$R"
+  R=~/local_pilot/v4_$P/v4_${P}_${l}_${mode}_r1
+  # never delete a local run (owner, 12-12-2026): an earlier run of the same name moves aside with its time
+  [[ -d "$R" ]] && mv "$R" "${R}_$(date -u -r "$R" +%Y%m%dT%H%M%S)"
   bash $V4/lib/collect_v4.sh "$P" "$l" "$mode" 1 > ~/local_pilot/log_${P}_${l}_${mode}.txt 2>&1
   v=$(python3 -c "import json; d=json.load(open('$R/verification.json')); print(d['verdict'], d.get('kpi'), d.get('before_median'), '->', d.get('during_median'))" 2>&1 | tail -1)
   prof=$(grep -E '^RESULT' "$R/meta/check_profile.txt" 2> /dev/null | head -1)
