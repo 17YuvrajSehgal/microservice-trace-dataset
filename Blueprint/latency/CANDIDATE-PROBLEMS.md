@@ -179,6 +179,36 @@ tickets). By rule 1 that is `dependency_outage`, which we have.
 | I9 | leaked System V semaphores use up the kernel limit (`sem_leak`) | each job makes one semaphore set and removes it; with the fault it never removes it; the limit of sets is lowered to 200 | `semget` returning -28 (ENOSPC) once the limit is reached while disk and memory are free; no `semctl` remove calls before that | K, L | `fd_exhaustion`, `pid_limit`, `inode_full` (the same error-return pattern, other resources) | 1 | - |
 | I10 | an audit rule makes every file system call slower (`audit_overhead`) | the worker does 400 file opens and stats a second; with the fault the audit daemon logs every file call of that user | each `openat` and `newfstatat` longer while ON the CPU in the kernel; the audit kernel thread busy; nothing sleeps longer | K | `fsync_storm`, `file_scan` (more calls, not slower calls) | 3 | the audit daemon on the VM |
 
+## J. Kernel-level problems from a web search (9, added 12-12-2026)
+
+Added to reach about 100 blueprints before the freeze (owner, 12-12-2026, Q-027). Each has public reports of real
+impact (sources below). None is in A-I under another name: checked against rule 1 (a new mechanism, not a new
+setting). Everything in the "expected" column is a prediction. All nine are planned for the controlled test programs
+(v4). Before collecting, each one's kernel events are checked on the VM kernel; a family whose events are missing is
+recorded as blocked, as `io_cap` was.
+
+| # | Problem | How to inject | Expected kernel signal | Best | Nearest existing family | Needs |
+|---|---|---|---|---|---|---|
+| J1 | mmap lock contention (`mmap_lock`) | one thread maps and unmaps memory in a tight loop while the worker threads take page faults in the same process | worker threads wait on the process's memory-map lock in page faults; `mmap`/`munmap` rate high; served work falls | K | `lock_contention` (futex, user space) | `mmap_lock_*` tracepoints on the VM kernel, else `sched_switch` waits in page faults |
+| J2 | allocator trim storm (`trim_storm`) | the worker frees and re-allocates a large buffer every request with the trim threshold set to 0 | thousands of `madvise(MADV_DONTNEED)` calls and page faults a second; system CPU high; TLB flushes | K | `code_unbounded_cache` (memory growth) | a C and Go setting; the others use their own allocators (may be C-only) |
+| J3 | memory.high throttling (`mem_high`) | set `memory.high` just under the worker's working set, with `memory.max` far above | the worker sleeps in reclaim on every allocation; no OOM kill; memory flat at the limit; `memory.events` high counter climbs | K, M | `svc_mem_cap` (hard limit, OOM kills) | cgroup v2 (have) |
+| J4 | direct reclaim stalls (`direct_reclaim`) | a neighbour fills host memory with anonymous pages so the worker's allocations must reclaim first | `mm_vmscan_direct_reclaim_begin/end` in the worker's threads, long gaps between them; kswapd busy | K | `page_cache_stolen` (file pages re-read from disk) | the vmscan tracepoints in the profile |
+| J5 | accept thundering herd (`accept_herd`) | 32 worker processes wait on one listening socket in `epoll` without `EPOLLEXCLUSIVE` | every new connection wakes all 32 workers; 31 go back to sleep with nothing; wake-ups per connection about 32 instead of 1 | K | `listen_overflow` (queue full) | a server setting with many processes |
+| J6 | inotify watch limit (`inotify_limit`) | the worker watches a growing set of files; `fs.inotify.max_user_watches` is lowered for the run | `inotify_add_watch` returns -28 (ENOSPC) while the disk is not full | K | `sem_leak`, `fd_exhaustion` (other limits) | none |
+| J7 | UDP receive buffer drops (`udp_drops`) | a UDP receiver with a small `SO_RCVBUF` and a burst sender | packets dropped at the socket (`udp_fail_queue_rcv_skb`, `kfree_skb` with a receive-buffer reason); the receiver sees gaps, no errors | K | `packet_drop` (drops on the device, TCP retransmits) | a UDP path in the test program |
+| J8 | tracer attached (`ptrace_attached`) | attach `strace -f` to the worker for the fault window | every system call of the worker stops twice (`ptrace` stops, signals to the tracer); one extra process wakes per call; latency up many times | K | `audit_overhead` (kernel audit, no stops) | none |
+| J9 | file lock contention (`flock_contention`) | several worker processes take one `flock` around each request; the holder sleeps 5 ms inside it | workers asleep in `flock`/`fcntl` waiting for one holder; no futex waits | K | `lock_contention` (futex), `stale_lock` (no holder) | none |
+
+Sources: J1 [LWN](https://lwn.net/Articles/1073071/), [mmap_lock tracepoints](https://tangled.org/tjh.dev/kernel/commit/2b5067a8143e34aa3fa57a20fb8a3c40d905f942);
+J2 [glibc bug 17195](https://inbox.sourceware.org/glibc-bugs/bug-17195-131@http.sourceware.org%2Fbugzilla%2F/t);
+J3 [LKML](https://lore.kernel.org/all/20200409105048.GA1040020@chrisdown.name/T/), [KEP-2570](https://www.kubernetes.dev/resources/keps/2570/);
+J4 [Red Hat](https://access.redhat.com/node/7140393), [LKML](https://lkml.indiana.edu/2110.1/00610.html);
+J5 [Cloudflare](https://blog.cloudflare.com/the-sad-state-of-linux-socket-balancing);
+J6 [watchexec](https://watchexec.github.io/docs/inotify-limits.html), [cPanel](https://support.cpanel.net/hc/en-us/articles/4685816057239-Services-Fail-With-The-inotify-resources-exhausted-Error-Message);
+J7 [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/network_troubleshooting_and_performance_tuning/tuning-udp-connections), [rsyslog](https://docs.rsyslog.com/doc/faq/imudp-packet-loss.html);
+J8 [Brendan Gregg](https://www.brendangregg.com/blog/2014-05-12/strace-wow-much-syscall.html);
+J9 [man7](https://www.man7.org/linux/man-pages/man2/fcntl_locking.2.html).
+
 ## Collected in v3 (Sock Shop)
 
 | # | family | runs | tool, blueprint | note |
