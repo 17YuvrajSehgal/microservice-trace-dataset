@@ -29,7 +29,7 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | A5 `softirq_storm` | UDP flood from v4ns at about 50,000 packets/s on the program's CPU | C, Go, Python | host softirq time x2 | **local pass** (mild: a faster flood makes LTTng lose events; check x5 -> x2, runs re-scored) |
 | E14 `wrong_results` | wrong bytes, same speed (negative control) | C | bad answers/s | **local pass** (negative control) |
 | B1 `slow_memory_leak` | 1 MB/s for a 10-minute window | C, Go, Python | RSS x3 | **local pass** (first try; 10-minute windows) |
-| B6 `cold_start` | - | - | - | **deferred**: needs a program that serves requests and restarts once, and a check that sees one event; question for the owner |
+| B6 `cold_start` | svc re-executes itself every 15 s, page cache dropped | C, Go, Python | major faults/s, p90 | **attempted, not working**: C restarts nearly free (libc stays cached), Go died after its first re-exec, Python no signal; a real cold start needs a heavy runtime warming up (owner to decide) |
 | A7 `cpu_freq_drop` | - | - | - | **blocked** (no cpufreq directory, no frequency driver: local VM and GCP VM, 12-12-2026) |
 | H5 `clock_step` | - | - | - | **blocked** (registered: a clock step corrupts the run's own timestamps and ground truth) |
 | D7 `conntrack_full` | - | - | - | **blocked** (nf_conntrack_max is host-wide: a full table cuts the whole host, the collector's SSH included; measured 25-11-2026) |
