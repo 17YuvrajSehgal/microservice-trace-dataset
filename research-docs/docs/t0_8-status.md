@@ -23,8 +23,8 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | A6 `timer_slack` | prctl timer slack 50 ms | C, Python | wake-up lateness p99 x4 | **local pass** (0.5 -> 50.4 ms; Go skipped: runtime timer threads) |
 | E4 `cache_stampede` | client cache emptied every 5 s | C, Go, Python | server calls/s, p90 | **local pass** (first try) |
 | C6 `slow_log_volume` | O_SYNC log line, dm-delay 20 ms | C, Go, Python | p99 x3 | **local pass** after a check change (D state was at its top without the fault; runs re-scored) |
-| C8 `disk_read_errors` | dm error on the file's second half | C, Go, Python | failed reads/s | confirmed, but all reads failed (extent not split at the half): rerun queued |
-| B7 `slab_growth` | negative dentries, memory.high 200 MB | C, Go, Python | memory.high events/s, p90 | rerun queued: events too slow at 200 MB; limit now 32 MB above use |
+| C8 `disk_read_errors` | dm error on the file's second half | C, Go, Python | failed reads/s | **local pass** on the rerun (about half the reads fail, as designed) |
+| B7 `slab_growth` | negative dentries, memory.high 32 MB above use | C, Go, Python | memory.high events/s, p90 | **local pass** on the rerun |
 | H1 `kernel_hot_path` | 20,000 netfilter rules | C, Go, Python | host softirq time x2.5 | **local pass** after a check change (p99 rose only about x2; runs re-scored) |
 | A5 `softirq_storm` | UDP flood from v4ns on the program's CPU | C, Go, Python | host softirq time | rerun queued: --flood made LTTng lose 21-61 M events per run; now about 50,000 packets/s |
 | E14 `wrong_results` | wrong bytes, same speed (negative control) | C | bad answers/s | **local pass** (negative control) |
