@@ -38,6 +38,17 @@ None.
 
 ## Answered or skipped (newest first)
 
+- **Q-031** (needs: owner; asked 2026-12-12 by claude)
+  Skip the GCP collection for T0.8 and build the new blueprints on the local pilot runs only?
+  _Why it matters:_ Plan v4 T0.8 collects final runs on GCP (3 fault + 1 healthy per language). The local pilots are 1 fault + 1 healthy per language on a 4-vCPU laptop VM with the stock kernel; several checks were changed after seeing them. All 1,291 catalog runs and the 84 other blueprints are on 12-vCPU GCP VMs; every new tool must also pass the false-alarm sweep over those runs. Skipping needs a plan change.
+  _What was found:_ 141 local runs kept (109 current). Laptop healthy p99 drifted 1-2 ms -> 20-67 ms in one day with no recipe change. GCP collection of ~300 runs ~= 23 VM-hours, about 15-25 USD.
+  _Where it comes from:_ research-docs/docs/t0_8-status.md; research-docs/RUNLOG.md 12-12 rows
+  - option **GCP as planned**: final runs on GCP; pilots kept as extra development data and as the T0.9 portability set (another machine)
+  - option **pilots only**: build blueprints on 1 fault + 1 healthy per language from the laptop; no GCP cost; thin evidence and a machine mix
+  - option **more local runs**: collect 3 fault + 1 healthy per language on the laptop VM; no GCP cost; laptop noise and machine mix remain, laptop busy for a day
+  _Recommendation:_ GCP as planned: cheap, enough runs to set and test a tool, same machine as the other 84 blueprints; the pilots still serve T0.9
+  **Answer:** GCP as planned: T0.8 final runs on GCP (3 fault + 1 healthy per language); the local pilots are kept as extra development data and as the T0.9 portability set.  
+  _by Yuvraj Sehgal on 2026-12-12T10:59_
 - **Q-030** (needs: owner; asked 2026-12-11 by claude)
   Use local VMs on the laptop (KVM inside WSL) for T0.8 recipe development and pilots, and later for the T0.9 portability set, while the real T0.8 collection stays on the two GCP VMs?
   _Why it matters:_ Owner proposed local VMs (KVM/QEMU, libvirt, Multipass) for the remaining collection. Development data so far is all on one GCP shape (12 vCPU, 40 GB); mixing laptop runs in would add a machine confound. Laptop noise (hybrid P/E cores, thermal slowdown, other programs) lands in the trace. The project rule says performance numbers come from the cloud VMs only.
