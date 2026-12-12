@@ -38,6 +38,17 @@ None.
 
 ## Answered or skipped (newest first)
 
+- **Q-030** (needs: owner; asked 2026-12-11 by claude)
+  Use local VMs on the laptop (KVM inside WSL) for T0.8 recipe development and pilots, and later for the T0.9 portability set, while the real T0.8 collection stays on the two GCP VMs?
+  _Why it matters:_ Owner proposed local VMs (KVM/QEMU, libvirt, Multipass) for the remaining collection. Development data so far is all on one GCP shape (12 vCPU, 40 GB); mixing laptop runs in would add a machine confound. Laptop noise (hybrid P/E cores, thermal slowdown, other programs) lands in the trace. The project rule says performance numbers come from the cloud VMs only.
+  _What was found:_ Checked 12-12-2026: /dev/kvm exists inside WSL (nested KVM works); 24 cores (Core Ultra 9 275HX, hybrid); WSL has 15 GB of 32 GB. T0.8 on GCP is about 36 VM-hours, about 20-25 USD.
+  _Where it comes from:_ laptop check 12-12-2026 (wsl ls /dev/kvm, nproc, free); project CLAUDE.md, Environment note
+  - option **split**: one local VM (Ubuntu 24.04, about 4 vCPU, 8 GB, snapshots) for recipe development, pilots and kernel-event checks; real T0.8 runs on GCP; local VMs in 2 sizes later as T0.9's portability set
+  - option **all local**: collect T0.8 on 2-3 laptop VMs (free, but a machine confound in development data and laptop noise; laptop busy for days)
+  - option **all GCP**: no local VMs
+  _Recommendation:_ split: free and fast where it helps (development, event checks, portability), no confound in the development data
+  **Answer:** Split: develop and pilot everything for T0.8 (recipes, program code, event checks) on local VMs on the laptop (KVM in WSL); once 100% ready, run the final collection on the GCP VMs, so development is local and the dataset runs stay on one cloud machine shape.  
+  _by Yuvraj Sehgal on 2026-12-11T23:02_
 - **Q-029** (needs: owner; asked 2026-12-11 by claude)
   How do we make the blueprint tools hold on machines we did not build them on (owner concern: the package will run on unknown machines)?
   _Why it matters:_ All development runs are on one VM shape (12 vCPU, 40 GB, pd-balanced, one kernel). Tools decide with named bars; if bars are tied to that machine, the tools will look poor in the field. Fixing bars after seeing held-out results would contaminate the held-out numbers, so this must be settled before the T0.5 freeze. Needs a plan change.

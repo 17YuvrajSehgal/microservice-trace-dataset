@@ -126,3 +126,6 @@ One line per entry. Read this first, then open only the entries you need.
 - [0122](0122-2026-12-11-t0-1-stuck-call-node-re-collected-after-a-recipe-f.md) 2026-12-11 · deviation · T0.1: stuck_call Node re-collected after a recipe fix instead of skipped (method step 3)
 - [0123](0123-2026-12-11-g3-approved-for-t0-1.md) 2026-12-11 · gate · G3 approved for T0.1
 - [0124](0124-2026-12-11-t0-1-complete-collect-the-missing-problem-families.md) 2026-12-11 · task-done · T0.1 complete: Collect the missing problem families (15 + T0.0 picks)
+- [0125](0125-2026-12-11-t0-8-started-as-a-side-task-next-to-t0-3.md) 2026-12-11 · decision · T0.8 started as a side task next to T0.3
+- [0126](0126-2026-12-11-q-030-answered-split-develop-and-pilot-everything-.md) 2026-12-11 · question · Q-030 answered: Split: develop and pilot everything for T0.8 (recipes,...
+- [0127](0127-2026-12-11-t0-8-collect-only-the-languages-that-are-easy-for-.md) 2026-12-11 · decision · T0.8: collect only the languages that are easy for a family; skip the hard ones
