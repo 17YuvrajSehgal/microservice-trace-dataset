@@ -7,7 +7,7 @@
 # machine. This family shows the softirq half.
 # Not syn_flood (half-open TCP connections, the listen queue), not cpu_starvation (user-space CPU hogs).
 CAND="A5 (softirq storm from a packet flood, v4 controlled tier)"
-MECH="svc pinned to CPU 1; with the fault hping3 in netns v4ns floods 10.250.0.1 with small UDP packets from CPU 1"
+MECH="svc pinned to CPU 1; with the fault hping3 in netns v4ns sends 10.250.0.1 about 50,000 small UDP packets a second from CPU 1"
 REMEDIATION="find the flood source and rate-limit or block it; spread receive work over CPUs (RPS/RSS); keep latency-sensitive work off the busy CPU"
 LANGS="c go python"
 SHORT=svc
@@ -17,11 +17,14 @@ FLOOD=/dev/shm/v4_flood.pid
 # the mechanism, read from outside: host softirq time in cores (sampler column softirq_cores)
 KPI=m:softirq_cores; KPI_DIR=up; KPI_FACTOR=5
 inject_fault() {
-    sudo ip netns exec v4ns taskset -c 1 setsid hping3 --udp --flood -d 0 -p 9999 10.250.0.1 > /dev/null 2>&1 &
-    sleep 1; pgrep -o -f "hping3 --udp --flood" > $FLOOD
+    # CHANGED AFTER THE LOCAL PILOT (12-12-2026): --flood (as fast as possible) made softirq time x10 but LTTng LOST 21-61
+    # million events per fault run (every packet makes several network events), which makes a run invalid. The rate is
+    # now limited: one packet every 20 microseconds (about 50,000 a second).
+    sudo ip netns exec v4ns taskset -c 1 setsid hping3 --udp -i u20 -d 0 -p 9999 10.250.0.1 > /dev/null 2>&1 &
+    sleep 1; pgrep -o -f "hping3 --udp -i u20" > $FLOOD
     echo "[v4] flood pid $(cat $FLOOD) from v4ns on CPU 1"
 }
-stop_flood() { sudo pkill -KILL -f "hping3 --udp --flood" 2> /dev/null; rm -f $FLOOD; return 0; }
+stop_flood() { sudo pkill -KILL -f "hping3 --udp" 2> /dev/null; rm -f $FLOOD; return 0; }
 cleanup_fault() { stop_flood; }
 teardown_run() { stop_flood; }
 fault_state() { echo "NET_RX softirqs per CPU: $(grep NET_RX /proc/softirqs | tr -s ' ' | cut -c1-80)"; }
