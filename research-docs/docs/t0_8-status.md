@@ -26,7 +26,7 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | C8 `disk_read_errors` | dm error on the file's second half | C, Go, Python | failed reads/s | **local pass** on the rerun (about half the reads fail, as designed) |
 | B7 `slab_growth` | negative dentries, memory.high 32 MB above use | C, Go, Python | memory.high events/s, p90 | **local pass** on the rerun |
 | H1 `kernel_hot_path` | 20,000 netfilter rules | C, Go, Python | host softirq time x2.5 | **local pass** after a check change (p99 rose only about x2; runs re-scored) |
-| A5 `softirq_storm` | UDP flood from v4ns on the program's CPU | C, Go, Python | host softirq time | rerun queued: --flood made LTTng lose 21-61 M events per run; now about 50,000 packets/s |
+| A5 `softirq_storm` | UDP flood from v4ns at about 50,000 packets/s on the program's CPU | C, Go, Python | host softirq time x2 | **local pass** (mild: a faster flood makes LTTng lose events; check x5 -> x2, runs re-scored) |
 | E14 `wrong_results` | wrong bytes, same speed (negative control) | C | bad answers/s | **local pass** (negative control) |
 | B1 `slow_memory_leak` | 1 MB/s for a 10-minute window | C, Go, Python | RSS x3 | **local pass** (first try; 10-minute windows) |
 | B6 `cold_start` | - | - | - | **deferred**: needs a program that serves requests and restarts once, and a check that sees one event; question for the owner |

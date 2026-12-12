@@ -15,7 +15,10 @@ PROGRAM=svc
 PIN_CPU=1
 FLOOD=/dev/shm/v4_flood.pid
 # the mechanism, read from outside: host softirq time in cores (sampler column softirq_cores)
-KPI=m:softirq_cores; KPI_DIR=up; KPI_FACTOR=5
+# CHANGED AFTER THE LOCAL RERUN (12-12-2026): at the limited rate the softirq load is mild (faults x2.3-x3.5, twins
+# x0.7-x1.0, no lost events), so the factor is 2. LIMIT: a stronger flood makes LTTng lose events (every packet makes
+# several network events), so this family is a MILD softirq storm.
+KPI=m:softirq_cores; KPI_DIR=up; KPI_FACTOR=2
 inject_fault() {
     # CHANGED AFTER THE LOCAL PILOT (12-12-2026): --flood (as fast as possible) made softirq time x10 but LTTng LOST 21-61
     # million events per fault run (every packet makes several network events), which makes a run invalid. The rate is
