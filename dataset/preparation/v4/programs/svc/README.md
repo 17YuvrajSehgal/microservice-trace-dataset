@@ -93,6 +93,9 @@ as before. All five languages must behave the same; where a language cannot, it 
 - The program never creates the FIFO; the recipe does. Lock wait time is not part of `p99_ms`.
 - The word `abort` written while a worker is already up: C, Java, Python and Node crash that worker within 100 ms; the Go
   worker first leaves once with exit code 1 (its old reload path) and every later worker aborts after 2 s.
+- Node on the VM (12-12-2026): Ubuntu's nodejs uses the system libuv 1.48, which opens files through io_uring; an
+  asynchronous open of a FIFO with no writer then returns at once, so `stuck_call` (fifo) did not block. The recipe sets
+  `UV_USE_IO_URING=0`. The laptop test missed it because the official Node build bundles its own libuv.
 - `lock_waits` and `sem_errs` are always printed, 0 when the setting is absent.
 
 ### Stats line

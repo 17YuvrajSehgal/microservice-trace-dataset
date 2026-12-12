@@ -11,6 +11,7 @@ bash $V4/lib/build_all.sh | grep -v "^built"; echo "programs built: $(find $V4/b
 verdict() { python3 -c "import json; d=json.load(open('$1/verification.json')); print(d['verdict'], d.get('before_median'), '->', d.get('during_median'))" 2>/dev/null || echo "no_run"; }
 for p in ${PROBLEMS:-deadlock lock_contention priority_inversion cpu_starvation slow_consumer io_stall}; do
   LANGS=$(sed -n 's/^LANGS="\(.*\)"/\1/p' $V4/problems/$p/problem.sh)
+  LANGS=${ONLY_LANGS:-$LANGS}   # ONLY_LANGS="node": re-collect only these languages (12-12-2026, stuck_call/node)
   for l in $LANGS; do
     A=~/archive/runs/v4_$p
     bash $V4/lib/collect_v4.sh $p $l fault 1 > ~/v4log_${p}_${l}_fault_1.log 2>&1
