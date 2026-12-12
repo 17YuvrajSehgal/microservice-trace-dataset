@@ -5,10 +5,10 @@
 - **Gates passed:** G1 by Yuvraj Sehgal on 2026-12-10, G2 by Yuvraj Sehgal on 2026-12-11
 - **Next gate:** G3 for each task; stage 3 ends when all 26 tasks are done
 - **Plan:** version 5, locked
-- **Tasks:** 1 of 26 done
-- **Active task:** T0.1: Collect the missing problem families (15 + T0.0 picks)
-- **Task scope:** dataset/preparation/*, dataset/catalog/*, Blueprint/latency/CANDIDATE-PROBLEMS.md, Blueprint/eval/t0_1/*
-- **Next step:** T0.1: finish batch 5 (both VMs), pull the last problems to Trillium and count runs, register all 10 in dataset/catalog, review, G3. Then T0.3 (authoring agent) main + T0.8 (24 families) side; T0.9 (machine portability) before the T0.5 freeze.
+- **Tasks:** 2 of 26 done
+- **Active task:** none
+- **Task scope:** -
+- **Next step:** Start T0.3 (authoring agent) as the main task and T0.8 (24 more families) as the side task. Ask the owner before stopping the VMs or deleting the VM copies of batch 5.
 - **Open questions:** 0 blocking, 4 other (see research-docs/QUESTIONS.md)
 - **Papers:** 169 registered: 160 read, 8 downloaded and not read yet, 0 candidates, 0 waiting for manual download, 1 unreadable, 0 unavailable
 - **Papers waiting for you to download:** 0 (see research-docs/literature/MISSING.md)

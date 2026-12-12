@@ -124,3 +124,5 @@ One line per entry. Read this first, then open only the entries you need.
 - [0120](0120-2026-12-11-g2-approved.md) 2026-12-11 · gate · G2 approved
 - [0121](0121-2026-12-11-moved-to-stage-3-execute.md) 2026-12-11 · stage · moved to stage 3 Execute
 - [0122](0122-2026-12-11-t0-1-stuck-call-node-re-collected-after-a-recipe-f.md) 2026-12-11 · deviation · T0.1: stuck_call Node re-collected after a recipe fix instead of skipped (method step 3)
+- [0123](0123-2026-12-11-g3-approved-for-t0-1.md) 2026-12-11 · gate · G3 approved for T0.1
+- [0124](0124-2026-12-11-t0-1-complete-collect-the-missing-problem-families.md) 2026-12-11 · task-done · T0.1 complete: Collect the missing problem families (15 + T0.0 picks)

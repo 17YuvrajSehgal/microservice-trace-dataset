@@ -16,13 +16,19 @@
   "tasks": {
     "T0.1": {
       "title": "Collect the missing problem families (15 + T0.0 picks)",
-      "status": "active",
+      "status": "done",
       "scope": [
         "dataset/preparation/*",
         "dataset/catalog/*",
         "Blueprint/latency/CANDIDATE-PROBLEMS.md",
         "Blueprint/eval/t0_1/*"
-      ]
+      ],
+      "g3": {
+        "by": "Yuvraj Sehgal",
+        "at": "2026-12-11T22:51-05:00",
+        "how": "typed in chat"
+      },
+      "done_at": "2026-12-11T22:51-05:00"
     },
     "T1.1": {
       "title": "Tool hit rate and false alarms",
@@ -238,11 +244,12 @@
       ]
     }
   },
-  "active": "T0.1",
-  "next_step": "T0.1: finish batch 5 (both VMs), pull the last problems to Trillium and count runs, register all 10 in dataset/catalog, review, G3. Then T0.3 (authoring agent) main + T0.8 (24 families) side; T0.9 (machine portability) before the T0.5 freeze.",
+  "active": null,
+  "next_step": "Start T0.3 (authoring agent) as the main task and T0.8 (24 more families) as the side task. Ask the owner before stopping the VMs or deleting the VM copies of batch 5.",
   "plan": {
     "version": 5,
     "locked": true,
     "sha": "cfe3e2088b3a8cdf2d53f1c2698b087bfd9ef6375854e8a8ec72f08947f9c28b"
-  }
+  },
+  "side": null
 }
