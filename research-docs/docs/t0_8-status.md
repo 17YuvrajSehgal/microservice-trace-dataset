@@ -30,7 +30,7 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | E14 `wrong_results` | wrong bytes, same speed (negative control) | C | bad answers/s | **local pass** (negative control) |
 | B1 `slow_memory_leak` | 1 MB/s for a 10-minute window | C, Go, Python | RSS x3 | **local pass** (first try; 10-minute windows) |
 | B6 `cold_start` | - | - | - | **deferred**: needs a program that serves requests and restarts once, and a check that sees one event; question for the owner |
-| A7 `cpu_freq_drop` | - | - | - | **blocked** (local VM: no cpufreq directory, no frequency driver); to be re-checked on GCP |
+| A7 `cpu_freq_drop` | - | - | - | **blocked** (no cpufreq directory, no frequency driver: local VM and GCP VM, 12-12-2026) |
 | H5 `clock_step` | - | - | - | **blocked** (registered: a clock step corrupts the run's own timestamps and ground truth) |
 | D7 `conntrack_full` | - | - | - | **blocked** (nf_conntrack_max is host-wide: a full table cuts the whole host, the collector's SSH included; measured 25-11-2026) |
 | E2 `wrong_timeout` | - | - | - | **covered** by `short_timeout` (T0.1) |
