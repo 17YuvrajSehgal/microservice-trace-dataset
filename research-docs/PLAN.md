@@ -1,5 +1,7 @@
 # Plan: RCAStudio: Agentic Blueprints for Root Cause Analysis from observability data
 
+Version 5 (12-12-2026, owner decision Q-029): new task T0.9 makes the tools hold on machines they were not built on (machine-aware bars read from the trace, a portability set on 2 other VM shapes, only broken bars fixed); it runs before T0.5's freeze; METHOD.md gains a rule on absolute bars; T0.6 collects on unseen machine shapes; RQ1 and T1.1 report per machine.
+
 Version 4 (12-12-2026, owner decisions Q-027, Q-028): T0.8 un-parked and widened with 9 kernel-level problems from a web search (section J of the candidate list); target about 100 blueprints before the freeze; T0.8 runs as a side task next to T0.3 (an engine option added for this).
 
 Version 3 (12-12-2026, owner decisions Q-018, Q-025, Q-026): T0.1 narrowed to the 10 ticket-derived problems; the 15 synthetic candidate families moved to a new parked task T0.8; T0.2 removed (the supervisors keep today's blueprint structure, Q-015); T0.3 writes today's format and comes right after T0.1; T0.4 adds the one field it needs. Other task numbers are kept so earlier notes still match.
@@ -22,7 +24,7 @@ Show that kernel-trace expertise can be written as per-problem blueprints (a pro
 
 ## 3. Research questions
 
-- **RQ1 (tools):** How well do the blueprints' decision tools find their own problem in kernel traces, and how often do they fire on other problems and healthy runs? Measured per application and language, on development runs and on a held-out test set collected after the freeze. Includes transfer: do blueprints built on one application work unchanged on other applications and languages?
+- **RQ1 (tools):** How well do the blueprints' decision tools find their own problem in kernel traces, and how often do they fire on other problems and healthy runs? Measured per application and language, on development runs and on a held-out test set collected after the freeze. Includes transfer: do blueprints built on one application work unchanged on other applications and languages, and on machines they were not built on (other CPU counts, disks, CPU makers, kernel versions)?
 - **RQ2 (agent with blueprint):** Does giving the agent the correct blueprint improve diagnosis (problem type, culprit, time window, mechanism) compared with a free agent, a tools-only agent and an agent with blueprints as optional reading? Does the agent reject a wrong blueprint, and answer "normal" on healthy runs?
 - **RQ3 (selector and end to end):** Can the selector pick the right blueprint, or "normal", when the problem is unknown? How much of the end-to-end error comes from selection versus from the agent? Does selector accuracy hold as the library grows (65 blueprints today, about 100 planned)?
 - **RQ4 (where kernel traces matter):** On which problem types do kernel-trace blueprints succeed where metric baselines (BARO, NSigma, a fixed-threshold rule, a random floor) fail, and the other way round?
@@ -117,6 +119,7 @@ The supervisors reviewed `research-docs/docs/blueprint-structure.md` and want to
 #### T0.5: Blueprints for the new families, then the final freeze
 
 - **Goal:** One blueprint per newly collected family, built the same way as blueprints 1-74, then frozen.
+- **Changed in version 5:** new tools follow the machine-aware rule of T0.9 from the start; the final freeze waits until T0.9 is done (its tool changes are part of the frozen version).
 - **Method:** Follow `Blueprint/latency/METHOD.md` (six required parts; decision tool with a verdict line), evidence-first on the T0.1 runs; for each family the T0.3 authoring agent drafts first and its draft is committed unchanged (the AI arm of T8.1), then the expert writes or edits the final blueprint and logs the time spent; run the full false-alarm sweep of the new tools over all runs; then freeze the whole library (blueprints 1-74 and the new ones, selector, agent with the T0.4 mechanism, authoring agent, scorer) as the final tagged version with its manifest. Their numbers are in-sample; the held-out test for the whole final library is T0.6.
 - **Evidence:** new blueprint folders with `RESULTS.md`; sweep table; new tag and manifest.
 - **Done when:** every collected T0.1 family has a blueprint with its own-run hit rate and false-alarm count, and the version is tagged.
@@ -126,7 +129,7 @@ The supervisors reviewed `research-docs/docs/blueprint-structure.md` and want to
 
 - **Goal:** Collect runs that played no part in building any blueprint, so RQ1-RQ7 have held-out numbers.
 - **When:** after T0.5 has tagged the final blueprint version; the held-out set covers every problem in that final library, with enough runs per problem to split into an evolve part and a test part for T9.1.
-- **Method:** Write the collection list into section 8 of `Blueprint/EVALUATION-PROTOCOL.md` and commit it before the first run: per problem and environment, 3 fault runs + 1 healthy twin (v4) or 3 fault runs + the collection's normal runs (apps); same frozen recipes and `kernel_profile.sh` v5; prefer one new setting (new load level or machine). Collect on a fresh GCP VM (`vm_bootstrap.sh`, `run_gate.sh gate01`), move to Trillium, register in `dataset/catalog/runs.csv` with a `heldout` campaign tag. Check every run: fault took effect (verification file) and zero lost kernel events.
+- **Method:** Write the collection list into section 8 of `Blueprint/EVALUATION-PROTOCOL.md` and commit it before the first run: per problem and environment, 3 fault runs + 1 healthy twin (v4) or 3 fault runs + the collection's normal runs (apps); same frozen recipes and `kernel_profile.sh` v5; prefer one new setting (new load level or machine); in version 5, at least one machine shape that no development or portability run used (for example another CPU maker, CPU count or kernel version), named in the list before the first run, so RQ1 can be reported per machine. Collect on a fresh GCP VM (`vm_bootstrap.sh`, `run_gate.sh gate01`), move to Trillium, register in `dataset/catalog/runs.csv` with a `heldout` campaign tag. Check every run: fault took effect (verification file) and zero lost kernel events.
 - **Evidence:** committed collection list; catalog rows; a validity table (fault confirmed, lost events) per run.
 - **Done when:** every listed run is on Trillium, registered, and passes both validity checks or is listed as excluded with the reason.
 - **Files it may change (scope):** `Blueprint/EVALUATION-PROTOCOL.md`, `dataset/catalog/*`, `dataset/preparation/*`, `Blueprint/eval/t0_6/*`
@@ -150,13 +153,22 @@ The supervisors reviewed `research-docs/docs/blueprint-structure.md` and want to
 - **Done when:** each of the 24 families is either collected and registered with passing checks, or recorded as blocked with the measured reason.
 - **Files it may change (scope):** `dataset/preparation/*`, `dataset/catalog/*`, `Blueprint/latency/CANDIDATE-PROBLEMS.md`, `Blueprint/eval/t0_8/*`
 
+#### T0.9: Tools that hold on machines they were not built on [new in version 5]
+
+- **Goal:** The decision tools give the same verdicts on machines of another size, disk, CPU maker or kernel, so the package works where it is handed over (owner, Q-029).
+- **Found before the change:** of about 174 named thresholds in the 75 blueprints' tools, about 45 are relative (shares, rises over the run's own baseline) and about 129 absolute (cores, MB/s, ms waits, minimum counts); all development runs are on one VM shape (12 vCPU, 40 GB, pd-balanced, one kernel).
+- **Method:** (1) Classify every threshold: relative; minimum-evidence floor; hardware-tied. (2) Tools read machine facts from the trace (CPU count from the per-CPU streams or statedump, memory size, the quiet slice's own latency and rates) and state hardware-tied bars per core or relative to that baseline. A tool whose kernel events are missing prints `VERDICT: INCONCLUSIVE: <event> missing` instead of a verdict. (3) Rule in `Blueprint/latency/METHOD.md`: an absolute bar needs a written reason. (4) Portability set, collected before any bar changes: a sample of problems (at least one per category) on 2 other VM shapes (for example 4 and 32 vCPU, a different disk type), 1 fault run + 1 healthy twin each, same recipes and profile; list it before collecting. (5) Run all tools on it; a bar changes only for a named portability run where it broke (rule-history row), and the own-family and full sweep are rerun after each change (dual non-regression). These runs are development data, never held-out.
+- **Evidence:** threshold classification table; portability set list and validity table; per tool, verdicts on the 12-vCPU runs vs the other shapes before and after the change; rule-history rows.
+- **Done when:** every tool has been run on the portability set, every break is fixed or listed with its reason, and the sweeps still pass.
+- **Files it may change (scope):** `Blueprint/latency/*/tools/*`, `Blueprint/latency/*/RESULTS.md`, `Blueprint/latency/METHOD.md`, `Blueprint/latency/sweeps/*`, `Blueprint/eval/t0_9/*`, `dataset/preparation/*`, `dataset/catalog/*`
+
 ### RQ1 (tools and transfer)
 
 #### T1.1: Tool hit rate and false alarms, development and held-out
 
 - **Goal:** How often each blueprint's decision tool fires on its own problem, and on other problems and healthy runs.
 - **Method:** Run the frozen tool sweep jobs (`Blueprint/latency/sweeps/*.sbatch`, unchanged) once over the held-out runs; reuse the existing development sweeps (`latency/sweeps/results/`). Score with `sweep_summary.py`. A person classifies every false alarm (real effect of another fault, or tool error) before any change.
-- **Evidence:** one table per environment: hit rate and false-alarm rate per blueprint, development vs held-out columns; false-alarm classification file.
+- **Evidence:** one table per environment: hit rate and false-alarm rate per blueprint, development vs held-out columns, and (version 5) held-out split per machine shape; false-alarm classification file.
 - **Done when:** the table covers all frozen blueprints with held-out data, and every held-out false alarm has a written class.
 - **Files it may change (scope):** `Blueprint/eval/t1_1/*`
 

@@ -38,6 +38,17 @@ None.
 
 ## Answered or skipped (newest first)
 
+- **Q-029** (needs: owner; asked 2026-12-11 by claude)
+  How do we make the blueprint tools hold on machines we did not build them on (owner concern: the package will run on unknown machines)?
+  _Why it matters:_ All development runs are on one VM shape (12 vCPU, 40 GB, pd-balanced, one kernel). Tools decide with named bars; if bars are tied to that machine, the tools will look poor in the field. Fixing bars after seeing held-out results would contaminate the held-out numbers, so this must be settled before the T0.5 freeze. Needs a plan change.
+  _What was found:_ Of about 174 threshold constants in the 75 blueprints' tools, about 45 are relative (shares, rises over the run's own baseline) and about 129 absolute (cores, MB/s, ms waits, minimum counts). Some are hardware-tied (HEAVY_CORES, MIN_CORES, MIN_MB_S, LONG_WAIT_MS). Most tools also need a quiet slice of the same run as a baseline.
+  _Where it comes from:_ grep of named constants in Blueprint/latency/*/tools/*.py, 12-12-2026; [Blueprint/latency/METHOD.md](../Blueprint/latency/METHOD.md)
+  - option **A full**: (1) tools read machine facts from the trace (CPU count, baseline latency) and state bars per core or relative; METHOD.md rule: absolute bars need a reason; INCONCLUSIVE when an event is missing; (2) a small portability set on 2 other VM shapes before the freeze, fix bars that break; (3) held-out T0.6 on machine shapes never used in development, RQ1 reported per machine. About 2-3 days of tool work plus about 20 VM-hours.
+  - option **B evaluate only**: keep the tools; held-out on other machine shapes and report per machine; fix nothing. Cheap, honest, but weak results are likely on other machines.
+  - option **C new tools only**: apply the rule to the new blueprints (T0.3/T0.5); leave the 75 as they are.
+  _Recommendation:_ A: it answers the concern with evidence (results per machine) and fixes only bars that a measurement shows to break, before the freeze.
+  **Answer:** A, full fix: machine-aware bars read from the trace, a portability set on 2 other VM shapes before the freeze, held-out on unseen machine shapes with results per machine.  
+  _by Yuvraj Sehgal on 2026-12-11T21:46_
 - **Q-028** (needs: owner; asked 2026-12-11 by claude)
   The engine runs one task at a time. Collecting about 24 more families takes several days of VM time. Run collection (T0.8) and the authoring agent (T0.3) side by side, or one after the other?
   _Why it matters:_ Collection is mostly machine time but needs recipe and program code (T0.8 scope); the authoring agent is code in Blueprint/authoring (T0.3 scope). The engine refuses a second active task and refuses file changes outside the active task's scope.

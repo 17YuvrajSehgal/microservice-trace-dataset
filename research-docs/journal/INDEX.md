@@ -116,3 +116,8 @@ One line per entry. Read this first, then open only the entries you need.
 - [0112](0112-2026-12-11-task-t0-2-removed-organized-compact-blueprint-form.md) 2026-12-11 · decision · task T0.2 removed: Organized, compact blueprint format and knowledge graph
 - [0113](0113-2026-12-11-plan-unlocked-for-a-major-change.md) 2026-12-11 · major-change · plan unlocked for a major change
 - [0114](0114-2026-12-11-plan-v4-t0-8-un-parked-and-widened-with-9-kernel-l.md) 2026-12-11 · major-change · Plan v4: T0.8 un-parked and widened with 9 kernel-level problems; runs as a side task next to T0.3; target about 100 blueprints
+- [0115](0115-2026-12-11-g2-approved.md) 2026-12-11 · gate · G2 approved
+- [0116](0116-2026-12-11-moved-to-stage-3-execute.md) 2026-12-11 · stage · moved to stage 3 Execute
+- [0117](0117-2026-12-11-q-029-answered-a-full-fix-machine-aware-bars-read-.md) 2026-12-11 · question · Q-029 answered: A, full fix: machine-aware bars read from the trace, a...
+- [0118](0118-2026-12-11-plan-unlocked-for-a-major-change.md) 2026-12-11 · major-change · plan unlocked for a major change
+- [0119](0119-2026-12-11-plan-v5-new-task-t0-9-tools-that-hold-on-machines-.md) 2026-12-11 · major-change · Plan v5: new task T0.9, tools that hold on machines they were not built on
