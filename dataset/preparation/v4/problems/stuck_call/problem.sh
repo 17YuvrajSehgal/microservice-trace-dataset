@@ -15,6 +15,10 @@ LANGS="c go java python node"
 SHORT=svc
 PROGRAM=svc
 export V4_STUCK="$STUCK_KIND" V4_FIFO=/dev/shm/v4_fifo
+# Node: Ubuntu's nodejs uses the system libuv 1.48, which opens files through io_uring, and an io_uring open of a FIFO
+# with no writer returns at once (measured on the VM 12-12-2026: 2 ms; with io_uring off it waits). Off for this
+# family only, in fault and healthy runs alike. The other languages ignore the variable.
+export UV_USE_IO_URING=0
 FAULT_MODE=stuck_call
 KPI=reqs; KPI_DIR=down; KPI_FACTOR=10
 setup_run() { rm -f $V4_FIFO; mkfifo $V4_FIFO; pkill -f "sleep 1000000" 2> /dev/null; return 0; }
