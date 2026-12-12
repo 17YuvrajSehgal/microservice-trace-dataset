@@ -7,7 +7,7 @@
 #      They come back by themselves after a reboot (restart: always), so every chain runs this first.
 set -uo pipefail
 need=""
-for p in gcc golang-go openjdk-21-jdk-headless nodejs stress-ng pigz hping3 postgresql libpq-dev python3-psycopg2 dmsetup nfs-kernel-server nfs-common auditd; do dpkg -s "$p" > /dev/null 2>&1 || need="$need $p"; done
+for p in gcc golang-go openjdk-21-jdk-headless nodejs stress-ng pigz hping3 postgresql libpq-dev python3-psycopg2 dmsetup nfs-kernel-server nfs-common auditd strace; do dpkg -s "$p" > /dev/null 2>&1 || need="$need $p"; done
 if [[ -n "$need" ]]; then
     echo "[setup] installing:$need"
     sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq > /dev/null
