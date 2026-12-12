@@ -116,3 +116,13 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
   watcher; `close()` removes it). Java is skipped: its `WatchService` watches folders, not files (owner rule: skip a
   language that needs a workaround).
 
+### `V4_WORKSET_MB=<n>` and `V4_TOUCH_KB=<n>` (families mem_high J3, and later mmap_lock J1, direct_reclaim J4; C, Go, Python)
+
+- `V4_WORKSET_MB`: at start the program maps `n` MB of anonymous memory and touches every page once; it holds it for
+  the whole run.
+- `V4_TOUCH_KB`: on every request the SERVER maps `n` KB of anonymous memory, touches every page and unmaps it, so each
+  request makes a fresh memory charge in the kernel (C `mmap`/`munmap`, Go `syscall.Mmap`/`Munmap`, Python `mmap`).
+- No fault word: the faults come from outside (memory.high, a neighbour). Java and Node are skipped: their runtimes
+  keep their own heaps, so a request does not reach the kernel for memory (owner rule: skip a language that needs a
+  workaround).
+

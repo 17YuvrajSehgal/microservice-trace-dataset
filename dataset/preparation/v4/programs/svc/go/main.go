@@ -42,6 +42,8 @@ var semn, lockWaits, semErrs int64
 var watchDir string // T0.8 J6: V4_WATCH_DIR - every 10th request an inotify watch on a new empty file, removed unless inotify_leak
 var inoFd = -1
 var watchn, watchErrs int64
+var touchBytes int  // T0.8 J3/J1/J4: V4_TOUCH_KB - per request, map, touch and unmap that much anonymous memory
+var workset []byte  // V4_WORKSET_MB - anonymous memory mapped and touched once at start, held
 
 func env(k string, d int) int {
 	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
@@ -114,6 +116,14 @@ func work() {
 			atomic.AddInt64(&semErrs, 1)
 		} else if mode.Load().(string) != "sem_leak" {
 			syscall.Syscall(syscall.SYS_SEMCTL, id, 0, 0)
+		}
+	}
+	if touchBytes > 0 {
+		if b, err := syscall.Mmap(-1, 0, touchBytes, syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_PRIVATE|syscall.MAP_ANON); err == nil {
+			for i := 0; i < len(b); i += 4096 {
+				b[i] = 1
+			}
+			syscall.Munmap(b)
 		}
 	}
 	if inoFd >= 0 {
@@ -305,6 +315,15 @@ func main() {
 	tmpDir = os.Getenv("V4_TMP_DIR")
 	sleepMs, sem = env("V4_SERVER_SLEEP_MS", 0), env("V4_SEM", 0) == 1
 	stuck, lockFile = os.Getenv("V4_STUCK"), os.Getenv("V4_LOCK_FILE")
+	touchBytes = env("V4_TOUCH_KB", 0) << 10
+	if mb := env("V4_WORKSET_MB", 0); mb > 0 {
+		if ws, err := syscall.Mmap(-1, 0, mb<<20, syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_PRIVATE|syscall.MAP_ANON); err == nil {
+			for i := 0; i < len(ws); i += 4096 {
+				ws[i] = 1
+			}
+			workset = ws
+		}
+	}
 	if watchDir = os.Getenv("V4_WATCH_DIR"); watchDir != "" {
 		if fd, err := syscall.InotifyInit1(syscall.IN_NONBLOCK | syscall.IN_CLOEXEC); err == nil {
 			inoFd = fd

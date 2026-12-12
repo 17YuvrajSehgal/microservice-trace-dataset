@@ -16,6 +16,7 @@
 #include <string.h>
 #include <sys/inotify.h>
 #include <sys/ipc.h>
+#include <sys/mman.h>
 #include <sys/sem.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -34,6 +35,9 @@ static const char *fifo = "/dev/shm/v4_fifo", *lock_file;
 static atomic_long lock_waits, sem_errs, semn;
 // T0.8 J6: V4_WATCH_DIR - every 10th request an inotify watch on a new empty file there, removed unless inotify_leak
 static const char *watch_dir; static int ino_fd = -1; static atomic_long watch_errs, watchn;
+// T0.8 J3/J1/J4: V4_WORKSET_MB (anonymous memory mapped and touched once at start, held), V4_TOUCH_KB (per request:
+// map, touch and unmap that much anonymous memory, so every request makes a fresh memory charge)
+static size_t touch_bytes; static char *workset;
 static char **files; static int nfiles;                    // file_scan: /usr/share/doc/*/copyright
 static pthread_mutex_t lat_m = PTHREAD_MUTEX_INITIALIZER;
 static double lat[40000];
@@ -80,6 +84,10 @@ static void work(void) {
         int id = semget(IPC_PRIVATE, 1, IPC_CREAT | 0600);
         if (id < 0) atomic_fetch_add(&sem_errs, 1);
         else if (atomic_load(&mode) != SEM_LEAK) semctl(id, 0, IPC_RMID);
+    }
+    if (touch_bytes) {
+        char *b = mmap(NULL, touch_bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (b != MAP_FAILED) { for (size_t i = 0; i < touch_bytes; i += 4096) b[i] = 1; munmap(b, touch_bytes); }
     }
     if (ino_fd >= 0) {
         long n = atomic_fetch_add(&watchn, 1);
@@ -217,6 +225,12 @@ int main(void) {
     if (getenv("V4_FIFO") && *getenv("V4_FIFO")) fifo = getenv("V4_FIFO");
     if (getenv("V4_LOCK_FILE") && *getenv("V4_LOCK_FILE")) lock_file = getenv("V4_LOCK_FILE");
     sem_env = getenv("V4_SEM") && atoi(getenv("V4_SEM"));
+    if (getenv("V4_TOUCH_KB")) touch_bytes = (size_t)atoi(getenv("V4_TOUCH_KB")) << 10;
+    if (getenv("V4_WORKSET_MB") && atoi(getenv("V4_WORKSET_MB")) > 0) {
+        size_t n = (size_t)atoi(getenv("V4_WORKSET_MB")) << 20;
+        workset = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (workset != MAP_FAILED) for (size_t i = 0; i < n; i += 4096) workset[i] = 1;
+    }
     if (getenv("V4_WATCH_DIR") && *getenv("V4_WATCH_DIR")) { watch_dir = getenv("V4_WATCH_DIR"); ino_fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC); }
     DIR *dd = opendir("/usr/share/doc");                   // file_scan's list, built once, in name order
     for (struct dirent *e; dd && (e = readdir(dd));) {

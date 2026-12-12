@@ -1,5 +1,6 @@
 # svc (Python, a thread per connection). See ../README.md.
 import ctypes
+import mmap
 import os
 import random
 import socket
@@ -29,6 +30,11 @@ libc = ctypes.CDLL(None, use_errno=True) if os.environ.get("V4_SEM") == "1" else
 WATCH = os.environ.get("V4_WATCH_DIR") or None       # T0.8 J6: an inotify watch on a new file every 10th request
 ino = ctypes.CDLL(None, use_errno=True) if WATCH else None
 ino_fd = ino.inotify_init1(0o4000 | 0o2000000) if ino else -1   # IN_NONBLOCK | IN_CLOEXEC
+TOUCH = int(os.environ.get("V4_TOUCH_KB") or 0) << 10  # T0.8 J3/J1/J4: per request, map, touch and unmap anonymous memory
+_ws_mb = int(os.environ.get("V4_WORKSET_MB") or 0)     # anonymous memory mapped and touched once at start, held
+WORKSET = mmap.mmap(-1, _ws_mb << 20) if _ws_mb else None
+for _i in range(0, (_ws_mb << 20), 4096):
+    WORKSET[_i] = 1
 mode = ""
 lock = threading.Lock()
 cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0, "opens": 0, "ferrs": 0, "tmpn": 0,
@@ -89,6 +95,11 @@ def work():
             add("semerrs")
         elif m != "sem_leak":
             libc.semctl(i, 0, 0)                 # IPC_RMID; sem_leak keeps the set
+    if TOUCH:
+        b = mmap.mmap(-1, TOUCH)
+        for i in range(0, TOUCH, 4096):
+            b[i] = 1
+        b.close()
     if ino_fd >= 0:
         n = add("watchn") - 1
         if n % 10 == 0:
