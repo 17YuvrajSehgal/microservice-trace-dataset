@@ -201,3 +201,11 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
 - The server answers `y` bytes instead of `x`, at the same speed; the client checks the first byte of every answer and
   counts the wrong ones in a new stats field `bad_answers=<n>` (C only, at the end of the line). A negative control:
   nothing changes in the kernel.
+
+### The word `reexec` (family cold_start, B6; C, Go, Python)
+
+- Every 15 s of its own life, the program replaces itself with a fresh copy of itself (`exec` of `/proc/self/exe`;
+  the process id stays the same, so the collector and the sampler keep following it). The new copy starts from
+  nothing: runtime start, imports, connections. C closes every inherited descriptor above stderr first (its sockets
+  are not close-on-exec); Go and Python sockets are close-on-exec already. Java and Node have no exec of themselves.
+

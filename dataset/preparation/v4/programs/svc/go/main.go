@@ -341,6 +341,7 @@ func client(w, port int, churn, retry bool) {
 }
 
 func main() {
+	tStart := time.Now() // T0.8 B6: this copy's start, for reexec
 	flag := os.Getenv("V4_FLAG")
 	if flag == "" {
 		flag = "/dev/shm/v4_fault"
@@ -488,6 +489,11 @@ func main() {
 			w = strings.TrimSpace(string(b))
 		}
 		mode.Store(w)
+		// T0.8 B6: the word reexec - replace this process with a fresh copy every 15 s (same pid; Go's descriptors are
+		// close-on-exec)
+		if w == "reexec" && time.Since(tStart) >= 15*time.Second {
+			syscall.Exec("/proc/self/exe", os.Args, os.Environ())
+		}
 		if cacheKeys > 0 && w == "cache_flush" && time.Since(lastFlush) >= 5*time.Second { // E4
 			for i := range cache {
 				atomic.StoreInt32(&cache[i], 0)

@@ -28,7 +28,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, CACHE_FLUSH, NEG_DENTRIES, SLOW_LEAK, WRONG_RESULTS, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, SMALL_RCVBUF, CACHE_FLUSH, NEG_DENTRIES, SLOW_LEAK, WRONG_RESULTS, REEXEC, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -338,6 +338,7 @@ static int cmp(const void *x, const void *y) { double a = *(double *)x, b = *(do
 static int strcmp_ptr(const char **a, const char **b) { return strcmp(*a, *b); }
 
 int main(void) {
+    double t_start = now_ms();                             // T0.8 B6: this copy's start, for reexec
     const char *flag = getenv("V4_FLAG") ? getenv("V4_FLAG") : "/dev/shm/v4_fault";
     if (getenv("V4_PORT")) port = atoi(getenv("V4_PORT"));
     if (getenv("V4_WORK_US")) work_us = atoi(getenv("V4_WORK_US"));
@@ -390,7 +391,7 @@ int main(void) {
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf", "cache_flush", "neg_dentries", "slow_leak", "wrong_results"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn", "small_rcvbuf", "cache_flush", "neg_dentries", "slow_leak", "wrong_results", "reexec"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
@@ -398,6 +399,13 @@ int main(void) {
         int m = NONE;
         for (int i = 1; i < NMODES; i++) if (f && !strcmp(w, names[i])) m = i;
         atomic_store(&mode, m);
+        // T0.8 B6: the word reexec - replace this process with a fresh copy every 15 s (same pid: exec, not fork).
+        // Sockets are not close-on-exec here, so every inherited descriptor above stderr is closed first.
+        if (m == REEXEC && now_ms() - t_start >= 15000) {
+            fflush(stdout);
+            for (int fd = 3; fd < 4096; fd++) close(fd);
+            execv("/proc/self/exe", (char *[]){"svc_c", NULL});
+        }
         static double last_flush;                          // E4: empty the client cache every 5 s while the word is on
         if (cache_keys && m == CACHE_FLUSH && now_ms() - last_flush >= 5000) { for (int i = 0; i < cache_keys; i++) atomic_store(&cache[i], 0); last_flush = now_ms(); }
         static int small_on;                               // J7: the receiver's buffer follows the word

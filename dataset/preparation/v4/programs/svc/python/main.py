@@ -5,6 +5,7 @@ import mmap
 import os
 import random
 import socket
+import sys
 import subprocess
 import threading
 import time
@@ -379,6 +380,7 @@ if UDP:
 time.sleep(0.3)
 for i in range(4):
     threading.Thread(target=client, args=(i,), daemon=True).start()
+T_START = time.monotonic()                 # T0.8 B6: this copy's start, for reexec
 tick = 0
 while True:
     time.sleep(0.1)
@@ -394,6 +396,11 @@ while True:
     if udp_rs and (mode == "small_rcvbuf") != small_on:   # J7: the receiver's buffer follows the word
         small_on = mode == "small_rcvbuf"
         udp_rs.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096 if small_on else 106496)
+    # T0.8 B6: the word reexec - replace this process with a fresh copy every 15 s (same pid; Python's sockets are
+    # not inherited across exec)
+    if mode == "reexec" and time.monotonic() - T_START >= 15:
+        sys.stdout.flush()
+        os.execv(sys.executable, [sys.executable] + sys.argv)
     if glibc and (mode == "trim_storm") != trim_on:    # J2: M_MMAP_THRESHOLD -3, M_TRIM_THRESHOLD -1
         trim_on = mode == "trim_storm"
         if trim_on:
