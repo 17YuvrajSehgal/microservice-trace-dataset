@@ -17,6 +17,9 @@ for p in ${PROBLEMS:-deadlock lock_contention priority_inversion cpu_starvation 
     bash $V4/lib/collect_v4.sh $p $l fault 1 > ~/v4log_${p}_${l}_fault_1.log 2>&1
     v=$(verdict $A/v4_${p}_${l}_fault_r1); echo "$(date -u +%H:%M) $p/$l fault r1: $v"
     case "$v" in confirmed*) ;; *) echo "SKIP $p/$l: run 1 is $v"; continue ;; esac
+    # T0.8 (12-12-2026): run 1 must also have lost no events (a flood once made LTTng lose 21-61 million per run)
+    loss=$(python3 -c "import json; print(json.load(open('$A/v4_${p}_${l}_fault_r1/ground_truth.json')).get('event_loss', 'unknown'))" 2> /dev/null)
+    case "$loss" in none|clean|0) ;; *) echo "SKIP $p/$l: run 1 lost events ($loss)"; continue ;; esac
     for r in 2 3; do
       bash $V4/lib/collect_v4.sh $p $l fault $r > ~/v4log_${p}_${l}_fault_$r.log 2>&1
       echo "$(date -u +%H:%M) $p/$l fault r$r: $(verdict $A/v4_${p}_${l}_fault_r$r)"
