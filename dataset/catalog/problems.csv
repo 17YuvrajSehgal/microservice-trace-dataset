@@ -9,7 +9,7 @@ code_spin_loop,A_cpu_sched,A4,a busy-wait inside every (or some) request handler
 rt_hog,A_cpu_sched,A8,a SCHED_FIFO busy loop on the CPU the service runs on,v3:rt_hog;v4:rt_hog,
 priority_inversion,A_cpu_sched,,a high-priority thread waits for a lock held by a low-priority thread that mid-priority threads keep off the CPU,v2:priority_inversion;v4:priority_inversion,
 cpu_starvation,A_cpu_sched,,a periodic task shares its CPU with busy processes,v4:cpu_starvation,close to noisy_neighbor and cpu_weight; kept apart because blueprint 8 treats it alone
-svc_mem_cap,B_memory,,a memory limit below the JVM's need: the service is killed and restarted again and again,v2:svc_mem_cap,split from v4 mem_cap: this one is a kill-and-restart loop (B3 note)
+svc_mem_cap,B_memory,,a memory limit below the JVM's need: the service is killed and restarted again and again,v2:svc_mem_cap;v4:oom_kill,split from v4 mem_cap: this one is a kill-and-restart loop (B3 note)
 mem_cap,B_memory,,a memory limit that pushes the program's file cache out so its reads go to disk,v4:mem_cap,split from v2 svc_mem_cap: this one is page-cache reclaim
 anomaly_mem,B_memory,,host-wide memory pressure (stress-ng --vm),v2:anomaly_mem,
 gc_pause,B_memory,B4,a live set near the heap limit so the garbage collector runs often and long,v4:gc_pause,
@@ -78,3 +78,12 @@ wrong_dns,D_network,D10,a name resolves to an address where nothing answers; con
 bad_port,E_dependency,E12,a client is configured with the wrong port of its dependency; connects are refused,v4:bad_port,
 file_scan,G_security,G6,a service opens and reads many files it never read before,v4:file_scan,
 compound,H_kernel_host,H6,two faults at once: a new connection per request and a CPU quota,v4:compound,compound: category from its candidate id (mixes D and A)
+stuck_call,E_dependency,I1,a thread stuck for ever in one system call on a local object (a pipe with no writer or a child that never exits),v4:stuck_call;v4:stuck_call_child,from the partner's tickets (T0.0)
+slow_network_fs,C_disk_fs,I3,many small file operations on a network file system each wait one network round trip,v4:slow_network_fs,from the partner's tickets (T0.0)
+signal_kill,H_kernel_host,I4,another process kills the worker with a signal and its supervisor restarts it,v4:signal_kill,from the partner's tickets (T0.0)
+short_timeout,E_dependency,I5,a client timeout shorter than the server's normal answer time; no retry,v4:short_timeout,from the partner's tickets (T0.0); also covers E2
+crash_signal,F_code,I6,a worker crashes on a fault signal (SIGSEGV or SIGABRT) again and again,v4:crash_signal,from the partner's tickets (T0.0)
+stale_lock,H_kernel_host,I7,a lock file left by a dead process blocks every later job,v4:stale_lock,from the partner's tickets (T0.0)
+orphan_procs,H_kernel_host,I8,children outlive their killed parent and keep using CPU,v4:orphan_procs,from the partner's tickets (T0.0)
+sem_leak,H_kernel_host,I9,leaked System V semaphore sets reach the kernel limit (semget ENOSPC),v4:sem_leak,from the partner's tickets (T0.0)
+audit_overhead,H_kernel_host,I10,an audit rule makes every file system call slower,v4:audit_overhead,from the partner's tickets (T0.0)

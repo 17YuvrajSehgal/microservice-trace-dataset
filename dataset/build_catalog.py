@@ -28,7 +28,11 @@ RE_LOSS = re.compile(r"(\d+) (?:events? (?:were|was) discarded|packets? (?:were|
 
 V4_BATCH1 = {"deadlock", "lock_contention", "priority_inversion", "cpu_starvation", "slow_consumer", "io_stall"}
 V4_LATER = {**dict.fromkeys(["slow_device", "io_cap", "page_cache_stolen", "swap_thrash", "compound"], "v4-batch3"),
-            **dict.fromkeys(["file_scan", "bad_port", "wrong_dns", "inode_full", "writeback_throttle"], "v4-batch4")}
+            **dict.fromkeys(["file_scan", "bad_port", "wrong_dns", "inode_full", "writeback_throttle"], "v4-batch4"),
+            **dict.fromkeys(["signal_kill", "orphan_procs", "slow_network_fs", "audit_overhead", "oom_kill", "short_timeout",
+                             "stale_lock", "stuck_call", "stuck_call_child", "sem_leak", "crash_signal"], "v4-batch5")}
+# v4 recipes that are one setting of a problem (batch 5): the setting goes into the run id instead of "default"
+V4_SETTING = {"stuck_call": "fifo", "stuck_call_child": "child", "oom_kill": "oom-kill"}
 problems, cat = {}, {}
 for row in csv.DictReader(open(PROBLEMS)):
     cat[row["problem"]] = row["category"]
@@ -85,7 +89,7 @@ for ver, app, rel in TREES:
             f = gt.get("fault", {})
             if ver == "v4":
                 old = f"v4:{m['fam']}"
-                env, lang, setting, mode = f"controlled-{m['lang']}", m["lang"], "default", m["mode"]
+                env, lang, setting, mode = f"controlled-{m['lang']}", m["lang"], V4_SETTING.get(m["fam"], "default"), m["mode"]
                 verdict, target = ver_j.get("verdict", ""), f.get("target_process", "")
                 loss = gt.get("event_loss", "unknown")
             else:
