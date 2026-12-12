@@ -15,9 +15,9 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | J3 `mem_high` | memory.high at 95% of use, no swap | C, Go, Python | memory.high events/s (sampler) | **local pass** (80% froze the program; Python froze at 95% on p99) |
 | J2 `trim_storm` | glibc trim threshold 0 | C, Python | minor faults/s (sampler) | **local pass** |
 | J9 `flock_contention` | flock holder sleeps 5 ms | C, Go, Python | blocked lock requests in /proc/locks | **local pass** (0 -> 3 in all three) |
-| J1 `mmap_lock` | a thread maps/unmaps in a loop | C, Go, Python | voluntary context switches x2 (first guess) | queued; LTTng has no mmap_lock events (the kernel has) |
-| J4 `direct_reclaim` | neighbour fills memory near the low watermark | C, Go, Python | host direct-reclaim stalls/s | queued; may prove not repeatable |
-| J7 `udp_drops` | receiver buffer 4 KB | 5 | host Udp RcvbufErrors/s | queued |
+| J1 `mmap_lock` | a thread maps/unmaps in a loop | C, Go, Python | minor faults x3 (switches missed Go) | rerun queued: churn made heavier (1 MB, all pages), p99 barely moved at 64 KB; LTTng has no mmap_lock events |
+| J4 `direct_reclaim` | neighbour fills memory near the low watermark | C, Go, Python | host direct-reclaim stalls/s, p90 | rerun queued at 4 MB per request (1 MB: only Go confirmed); blocked if not all three confirm |
+| J7 `udp_drops` | receiver buffer 4 KB | 5 | host Udp RcvbufErrors/s | **local pass** (all five, first try) |
 | J5 `accept_herd` | 32 pre-forked epoll children without EPOLLEXCLUSIVE | C, Python | failed accepts/s (shared counters) | queued |
 | E9 `poison_message` | an item retried for ever | C, Go, Python | failed deliveries/s | queued |
 | A6 `timer_slack` | prctl timer slack 50 ms | C, Python | wake-up lateness p99 x4 | queued (Go skipped: runtime timer threads) |
