@@ -121,3 +121,6 @@ One line per entry. Read this first, then open only the entries you need.
 - [0117](0117-2026-12-11-q-029-answered-a-full-fix-machine-aware-bars-read-.md) 2026-12-11 · question · Q-029 answered: A, full fix: machine-aware bars read from the trace, a...
 - [0118](0118-2026-12-11-plan-unlocked-for-a-major-change.md) 2026-12-11 · major-change · plan unlocked for a major change
 - [0119](0119-2026-12-11-plan-v5-new-task-t0-9-tools-that-hold-on-machines-.md) 2026-12-11 · major-change · Plan v5: new task T0.9, tools that hold on machines they were not built on
+- [0120](0120-2026-12-11-g2-approved.md) 2026-12-11 · gate · G2 approved
+- [0121](0121-2026-12-11-moved-to-stage-3-execute.md) 2026-12-11 · stage · moved to stage 3 Execute
+- [0122](0122-2026-12-11-t0-1-stuck-call-node-re-collected-after-a-recipe-f.md) 2026-12-11 · deviation · T0.1: stuck_call Node re-collected after a recipe fix instead of skipped (method step 3)

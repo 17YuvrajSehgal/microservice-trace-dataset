@@ -400,12 +400,12 @@
     "blocking": false,
     "needs": "supervisor",
     "context": "The supervisor suggested compartments (dependencies, definition, KG) but has not seen the current structure. T0.2 locks the format for all 74+ blueprints, so her input must come first.",
-    "status": "open",
+    "status": "answered",
     "asked_at": "2026-12-10T16:27-05:00",
     "asked_by": "claude",
-    "answer": "",
-    "answered_by": "",
-    "answered_at": "",
+    "answer": "I had a discussion with supervisors, they liked the current structure of blueprint - we can leave it as it is.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T20:46-05:00",
     "issue": null,
     "default": "Proposal in research-docs/docs/blueprint-structure.md: keep the six groups, add a fixed category, one shared tool library with declared event dependencies, structured look-alike/handoff links, and a knowledge graph built from all blueprints. T0.2 does not start until she answers.",
     "found": "All 75 blueprint.yaml files share 10 sections (six groups). problem_class is free text (64 values for 75); tools copied per folder (585 files, 92 unique); links between blueprints only in lookalikes text plus handoffs in 13 blueprints.",
@@ -483,12 +483,12 @@
     "blocking": false,
     "needs": "owner",
     "context": "T0.1 is in the locked plan (G2). Replacing its family list is a plan change. Decides what is collected on the next VM campaign.",
-    "status": "open",
+    "status": "answered",
     "asked_at": "2026-12-10T21:58-05:00",
     "asked_by": "claude",
-    "answer": "",
-    "answered_by": "",
-    "answered_at": "",
+    "answer": "Park the 15 synthetic families (do not drop them); T0.1 keeps only the ticket-derived problems; start blueprint work in parallel for the runs already collected.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T20:50-05:00",
     "issue": null,
     "default": "Wait for the full ticket run. Then build the T0.1 list from ticket-supported problems first, keep only the synthetic candidates that tickets support (so far E2 timeouts, E4-like synchronized retries, H1-like audit overhead), and change the locked plan through /major-change.",
     "found": "First 161 shared records (about a third of the run): the tickets come from build, CI and release infrastructure, not from product software on devices. About 20 of 161 describe an OS-level mechanism; most map to blueprints we already have (disk full x9, DNS failure, slow query, DB lock, GC starving a neighbour, OOM kill). New candidates seen: network file system stalls (4 tickets), entropy exhaustion, audit overhead on file deletes, synchronized retries after a restart, timeouts set too short or too long (3 tickets). Even ticket-derived problems must be reproduced on our testbed, since tickets carry no traces.",
@@ -717,6 +717,177 @@
       }
     ],
     "recommend": "A if speed matters most, C if a reviewer-proof agreement number is wanted; the owner has chosen to drop the manual labelling.",
+    "after": ""
+  },
+  {
+    "id": "Q-025",
+    "text": "How do we start the blueprints for the new T0.1 families now, while collection runs: hand-build them, or build the T0.3 authoring agent first so it drafts them as the plan says?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "The locked plan (task T0.5) says: for each new family the T0.3 authoring agent drafts first, its draft is committed unchanged (the AI arm of T8.1 / RQ8), then the expert edits and logs the time. T0.5 also comes after T0.2 (format), which waits for the supervisor (Q-015). Hand-writing the blueprints first would leave no clean AI arm for these families.",
+    "status": "answered",
+    "asked_at": "2026-12-11T20:42-05:00",
+    "asked_by": "claude",
+    "answer": "B: the T0.3 authoring agent drafts the new blueprints first; drafts kept unchanged as the AI arm of RQ8; the expert edits after and logs time.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T20:50-05:00",
+    "issue": null,
+    "default": "Nothing is written on blueprints until the owner answers; collection continues.",
+    "found": "Owner asked on 12-12-2026 to start creating new blueprints in parallel with the T0.1 collection. 4 new families are already on Trillium (signal_kill, orphan_procs, sem_leak, crash_signal); 6 more arrive tonight.",
+    "sources": [
+      "plan section 6, tasks T0.2, T0.3, T0.5, T8.1",
+      "Blueprint/latency/METHOD.md"
+    ],
+    "options": [
+      {
+        "label": "A hand-build now",
+        "tradeoff": "evidence first on the T0.1 runs, decision tool + blueprint in today's format; hide these folders from the authoring agent later; T8.1 becomes two independent arms (AI vs expert) instead of 'expert edits AI draft'. Fastest. Needs a plan change."
+      },
+      {
+        "label": "B authoring agent first",
+        "tradeoff": "build T0.3 now on today's format and let it draft the 10 new families; the expert edits after and logs time, as planned. Keeps RQ8 as designed. Slower to first blueprint. Needs a smaller plan change (T0.3 before T0.2)."
+      },
+      {
+        "label": "C wait",
+        "tradeoff": "keep the plan order; nothing on blueprints until the supervisor answers Q-015."
+      }
+    ],
+    "recommend": "B: it keeps the AI-vs-expert comparison (RQ8) clean, and the agent's leave-one-out test on the 74 existing blueprints can start today.",
+    "after": ""
+  },
+  {
+    "id": "Q-026",
+    "text": "The supervisors want the blueprint structure left as it is (Q-015). What does task T0.2 become: dropped, or kept only for the knowledge graph and a smaller core the agent reads?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "T0.2 as locked restructures all blueprints (a short core read always, other parts on demand, a fixed category, a shared tool library, a knowledge graph). Q-015 says keep the current structure. The authoring agent (T0.3) writes blueprints in the T0.2 format, so this decides what it writes.",
+    "status": "answered",
+    "asked_at": "2026-12-11T20:47-05:00",
+    "asked_by": "claude",
+    "answer": "Drop T0.2; the authoring agent writes today's blueprint format (supervisors: keep the structure).",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T20:50-05:00",
+    "issue": null,
+    "default": "Treat the format as fixed (today's structure) for the authoring agent.",
+    "found": "Q-015 answered 11-12-2026: supervisors liked the current structure, leave it as it is. Partner feedback (Q-006) had asked for smaller, easier-to-maintain blueprints.",
+    "sources": [
+      "answer to Q-015",
+      "research-docs/docs/blueprint-structure.md"
+    ],
+    "options": [
+      {
+        "label": "drop",
+        "tradeoff": "remove T0.2; T0.3 writes today's format. Partner's 'smaller blueprints' wish is not addressed."
+      },
+      {
+        "label": "keep light",
+        "tradeoff": "no change to the sections; only add the knowledge graph from the existing lookalikes and handoffs, and measure blueprint size. About a day."
+      }
+    ],
+    "recommend": "keep light: the structure stays as the supervisors want, and the knowledge graph is cheap and was part of their idea.",
+    "after": ""
+  },
+  {
+    "id": "Q-027",
+    "text": "Which new kernel-level problems from the web search should be added to reach 100 blueprints?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "84 blueprints after the ticket families; T0.8 likely adds 11 (about 95). About 1 in 6 families fails the evidence step (no clear kernel signal), so a few spare candidates are needed. Adding families changes T0.8's goal, so the plan must be unlocked.",
+    "status": "answered",
+    "asked_at": "2026-12-11T21:12-05:00",
+    "asked_by": "claude",
+    "answer": "All 9 new kernel-level problems from the web search are added to T0.8 (plan change needed).",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T21:14-05:00",
+    "issue": null,
+    "default": "Nothing is collected beyond the 15 un-parked families until the owner picks.",
+    "found": "Web search 12-12-2026: nine kernel-visible problems not in our candidate list, each with public reports of real impact (mmap_lock contention, glibc trim/madvise storm, memory.high throttling, direct reclaim stalls, accept thundering herd, inotify watch limit, UDP receive buffer overflow, tracer attached via ptrace, flock contention).",
+    "sources": [
+      "web search 12-12-2026 (LWN, kernel mailing lists, Brendan Gregg, Red Hat, Cloudflare, glibc bug 17195)",
+      "Blueprint/latency/CANDIDATE-PROBLEMS.md"
+    ],
+    "options": [
+      {
+        "label": "all 9",
+        "tradeoff": "gives a margin of about 4 over 100 for families that fail the evidence step"
+      },
+      {
+        "label": "a subset of 5-6",
+        "tradeoff": "exactly enough only if nothing fails"
+      }
+    ],
+    "recommend": "all 9: some will fail the evidence step; collecting a spare costs about 1.5 VM-hours each",
+    "after": ""
+  },
+  {
+    "id": "Q-028",
+    "text": "The engine runs one task at a time. Collecting about 24 more families takes several days of VM time. Run collection (T0.8) and the authoring agent (T0.3) side by side, or one after the other?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "Collection is mostly machine time but needs recipe and program code (T0.8 scope); the authoring agent is code in Blueprint/authoring (T0.3 scope). The engine refuses a second active task and refuses file changes outside the active task's scope.",
+    "status": "answered",
+    "asked_at": "2026-12-11T21:12-05:00",
+    "asked_by": "claude",
+    "answer": "Side by side: add an engine option so one collection task runs next to one build task, each with its own scope.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T21:14-05:00",
+    "issue": null,
+    "default": "Finish T0.1 first; decide the order before starting the next task.",
+    "found": "rengine.py cmd_task: 'Task X is still active. Finish it first: one task at a time.'",
+    "sources": [
+      "C:/workplace/ResearchEngine/plugin/engine/rengine.py (task start)"
+    ],
+    "options": [
+      {
+        "label": "side by side",
+        "tradeoff": "add an engine option for one collection task to run next to one build task, each with its own scope (a small engine change in the ResearchEngine repo)"
+      },
+      {
+        "label": "collection first",
+        "tradeoff": "T0.1, then T0.8 (about 4-6 days), then T0.3"
+      },
+      {
+        "label": "authoring agent first",
+        "tradeoff": "T0.1, then T0.3, then T0.8; VMs stay idle meanwhile"
+      }
+    ],
+    "recommend": "side by side: the VMs can collect while the agent is built; neither waits",
+    "after": ""
+  },
+  {
+    "id": "Q-029",
+    "text": "How do we make the blueprint tools hold on machines we did not build them on (owner concern: the package will run on unknown machines)?",
+    "blocking": false,
+    "needs": "owner",
+    "context": "All development runs are on one VM shape (12 vCPU, 40 GB, pd-balanced, one kernel). Tools decide with named bars; if bars are tied to that machine, the tools will look poor in the field. Fixing bars after seeing held-out results would contaminate the held-out numbers, so this must be settled before the T0.5 freeze. Needs a plan change.",
+    "status": "answered",
+    "asked_at": "2026-12-11T21:42-05:00",
+    "asked_by": "claude",
+    "answer": "A, full fix: machine-aware bars read from the trace, a portability set on 2 other VM shapes before the freeze, held-out on unseen machine shapes with results per machine.",
+    "answered_by": "Yuvraj Sehgal",
+    "answered_at": "2026-12-11T21:46-05:00",
+    "issue": null,
+    "default": "No tool changes; collection continues on the 12-vCPU shape.",
+    "found": "Of about 174 threshold constants in the 75 blueprints' tools, about 45 are relative (shares, rises over the run's own baseline) and about 129 absolute (cores, MB/s, ms waits, minimum counts). Some are hardware-tied (HEAVY_CORES, MIN_CORES, MIN_MB_S, LONG_WAIT_MS). Most tools also need a quiet slice of the same run as a baseline.",
+    "sources": [
+      "grep of named constants in Blueprint/latency/*/tools/*.py, 12-12-2026",
+      "Blueprint/latency/METHOD.md"
+    ],
+    "options": [
+      {
+        "label": "A full",
+        "tradeoff": "(1) tools read machine facts from the trace (CPU count, baseline latency) and state bars per core or relative; METHOD.md rule: absolute bars need a reason; INCONCLUSIVE when an event is missing; (2) a small portability set on 2 other VM shapes before the freeze, fix bars that break; (3) held-out T0.6 on machine shapes never used in development, RQ1 reported per machine. About 2-3 days of tool work plus about 20 VM-hours."
+      },
+      {
+        "label": "B evaluate only",
+        "tradeoff": "keep the tools; held-out on other machine shapes and report per machine; fix nothing. Cheap, honest, but weak results are likely on other machines."
+      },
+      {
+        "label": "C new tools only",
+        "tradeoff": "apply the rule to the new blueprints (T0.3/T0.5); leave the 75 as they are."
+      }
+    ],
+    "recommend": "A: it answers the concern with evidence (results per machine) and fixes only bars that a measurement shows to break, before the freeze.",
     "after": ""
   }
 ]

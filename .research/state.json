@@ -8,7 +8,7 @@
     },
     "G2": {
       "by": "Yuvraj Sehgal",
-      "at": "2026-12-11T13:03-05:00",
+      "at": "2026-12-11T21:49-05:00",
       "how": "typed in chat"
     }
   },
@@ -22,20 +22,6 @@
         "dataset/catalog/*",
         "Blueprint/latency/CANDIDATE-PROBLEMS.md",
         "Blueprint/eval/t0_1/*"
-      ]
-    },
-    "T0.2": {
-      "title": "Organized, compact blueprint format and knowledge graph",
-      "status": "todo",
-      "scope": [
-        "Blueprint/latency/METHOD.md",
-        "Blueprint/latency/*/BLUEPRINT.md",
-        "Blueprint/latency/*/blueprint.yaml",
-        "Blueprint/latency/*/tools/*",
-        "Blueprint/tools/*",
-        "Blueprint/kg/*",
-        "Blueprint/agent/bp_*.py",
-        "Blueprint/eval/t0_2/*"
       ]
     },
     "T1.1": {
@@ -227,13 +213,36 @@
         "how": "typed in chat"
       },
       "done_at": "2026-12-11T13:04-05:00"
+    },
+    "T0.8": {
+      "title": "More problem families to reach about 100 blueprints (15 synthetic + 9 kernel-level)",
+      "status": "todo",
+      "scope": [
+        "dataset/preparation/*",
+        "dataset/catalog/*",
+        "Blueprint/latency/CANDIDATE-PROBLEMS.md",
+        "Blueprint/eval/t0_8/*"
+      ]
+    },
+    "T0.9": {
+      "title": "Tools that hold on machines they were not built on",
+      "status": "todo",
+      "scope": [
+        "Blueprint/latency/*/tools/*",
+        "Blueprint/latency/*/RESULTS.md",
+        "Blueprint/latency/METHOD.md",
+        "Blueprint/latency/sweeps/*",
+        "Blueprint/eval/t0_9/*",
+        "dataset/preparation/*",
+        "dataset/catalog/*"
+      ]
     }
   },
   "active": "T0.1",
-  "next_step": "T0.1: write and pilot the v4 batch 5 recipes. First the five that need no program change (slow_network_fs, audit_overhead, signal_kill, oom_kill, orphan_procs), then the five that need code (short_timeout, crash_signal, stuck_call, stale_lock, sem_leak).",
+  "next_step": "T0.1: finish batch 5 (both VMs), pull the last problems to Trillium and count runs, register all 10 in dataset/catalog, review, G3. Then T0.3 (authoring agent) main + T0.8 (24 families) side; T0.9 (machine portability) before the T0.5 freeze.",
   "plan": {
-    "version": 2,
+    "version": 5,
     "locked": true,
-    "sha": "8b654b730fccab1c48780d6f373b4bd3361502982fddb1f492018cb069f60ddf"
+    "sha": "cfe3e2088b3a8cdf2d53f1c2698b087bfd9ef6375854e8a8ec72f08947f9c28b"
   }
 }

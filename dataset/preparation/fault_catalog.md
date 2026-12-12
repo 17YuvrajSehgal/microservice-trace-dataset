@@ -484,3 +484,23 @@ Look-alikes to rule out when the blueprints are built (predictions): `v4_signal_
 Note added 2026-12-11, before any run: `v4_oom_kill` is registered as a new SETTING of the existing `svc_mem_cap`
 mechanism (a process ended by the OOM killer) in the controlled programs, not as a new family. Its prediction in
 the table above stands. The batch therefore adds nine families and one setting.
+
+### 2026-12-12: v4 batch 5 as collected (amendment written after collection; the registered table above is unchanged)
+
+The recipes were tuned in two pilot rounds (11-12-2026) and some differ from the registered text. The predictions
+above are NOT edited; this list says where the collected recipe differs, so each prediction is scored against the
+recipe that ran. Recipes: `dataset/preparation/v4/problems/<name>/problem.sh` at commits 272693e to 5ffcc13.
+
+| family | registered | as collected | effect on the predictions |
+|---|---|---|---|
+| `v4_stuck_call` | settings `fifo`, `tty`, `child` | `fifo` and `child` only. `tty` was not built: a terminal that never answers needs a pseudo-terminal the collector does not give the program; decided at design time (11-12), not measured. Node runs (both settings) use `UV_USE_IO_URING=0`: measured on the VM, Ubuntu's libuv 1.48 opens a FIFO through io_uring and returns in 2 ms instead of waiting | prediction for `tty` (asleep in `read`) is not tested. Node: the wait is in a libuv thread-pool thread (`openat`), not the main thread |
+| `v4_oom_kill` | a supervisor's 8 workers of 100 MB, 24 with the fault | 8 `stress-ng` memory workers of 100 MB beside the service in its memory group, 16 more with the fault; the service itself is protected from the OOM killer (oom_score_adj -1000); about 120 OOM kills a second | the killed processes are `stress-ng`, not the language program, so the registered language differences (Java heap, Go returning memory late) are not tested; the five languages differ only in the protected service |
+| `v4_slow_network_fs` | 50 small files a second on NFS served from a second network namespace | about 40 temp files a second (every 10th request) on NFS over the loopback interface (`noac`); the 10 ms delay is on port 2049 of `lo` | same calls and waits; the server is on the same host, so its work (nfsd threads) is in the same kernel trace |
+| `v4_signal_kill` | SIGKILL every 5 s | SIGKILL once a second, only to the supervisor's child that runs as the worker (`V4_ROLE=worker`) | more kills per window; the sender is the killer loop's bash |
+| `v4_short_timeout` | healthy client timeout 50 ms | 3 s (the program's normal timeout); 5 ms with the fault. C waits with `poll` (measured: a 5 ms socket timeout ran 8-12 ms) | the timer is `poll` in C; the runtimes use their own timers |
+| `v4_crash_signal` | Go aborts; Java writes an error file first | Go needs `debug.SetTraceback("crash")` before the signal (measured: otherwise exit code 2); Java runs with `-XX:ErrorFile=/dev/null -XX:-CreateCoredumpOnCrash`; core files off for all (core limit 0, `core_pattern=core`) | the Java prediction "error file first" is turned off and not tested |
+| `v4_orphan_procs` | 4 busy children per job, count grows by 4 every 10 s | 2 busy children per job; grows by 2 every 10 s | prediction "grows by 4" is wrong by design; read it as 2 |
+| `v4_audit_overhead` | 400 opens and stats a second; audit logs every file call of the user | about 40 temp files a second; the rule is `-S all` for the uid (every system call of every process of that user, including the collector's scripts and sampler) | kernel-only: in the pilot the service did not move (p99 0.319 -> 0.318 ms); the check is the host's busy CPU; factor 2 (changed from 3 after the first runs, all 20 runs scored at 2, factor-3 scores kept) |
+| `v4_sem_leak` | Java and Node may be left out | left out: Java and Node have no direct System V semaphore call; not measured | C, Go, Python only |
+| `v4_stale_lock` | each job takes a lock file | each of the 4 client workers takes its own lock file before every request, retry every 10 ms | none |
+

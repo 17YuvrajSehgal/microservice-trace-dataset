@@ -1,6 +1,6 @@
 # Candidate problems for the next collection (towards about 100)
 
-**Updated 10-12-2026**, from `dataset/catalog/` (1079 runs, 79 problems; includes v4 batches 3 and 4). The row
+**Updated 12-12-2026**, from `dataset/catalog/` (1291 runs, 88 problems; includes v4 batches 3, 4 and 5). The row
 notes inside tables A to H below were last edited on 08-12: for the 10 candidates of batches 3 and 4, this status
 table and the section "Collected in v4" are the current state. Status of every candidate, in one place:
 
@@ -11,11 +11,12 @@ table and the section "Collected in v4" are the current state. Status of every c
 | parked | 5 | D7, B1, B6, E2, H5 (reasons in "Parked") |
 | removed (cancelled) | 6 | B3, B8, D12, E3, E13, G4 (reasons in "Removed") |
 | left, not started (no data) | 10 | A5, A6, A7, B7, C6, C8, E4, E9, E14, H1 (see "Left") |
-| from the partner's tickets, not started (no data) | 10 | I1 to I10 (section I), registered for v4 batch 5 on 11-12-2026 |
+| from the partner's tickets, collected in v4 batch 5 | 10 | I1 to I10 (section I; 212 runs, all valid; `stuck_call` setting `tty` not built, see the fault catalog's 2026-12-12 amendment) |
+| from a web search, not started (no data) | 9 | J1 to J9 (section J), plan task T0.8 |
 
-So 50 candidates have data and 21 do not (10 left, 5 parked, 6 removed; E3 is counted as removed and its
-replacement `slow_client` as collected). **The 10 left and the 5 parked are the collection list of plan task T0.1**
-(`research-docs/PLAN.md`), together with at most 10 problems from the partner's tickets (task T0.0).
+So 60 candidates have data and 30 do not (10 left, 5 parked, 9 from the web search, 6 removed; E3 is counted as
+removed and its replacement `slow_client` as collected). **The 10 left, the 5 parked and J1-J9 are the collection list
+of plan task T0.8** (`research-docs/PLAN.md`, version 4); the ticket problems were task T0.1.
 
 The 32 collected families have 5 aggressive runs each (Sock Shop, on Trillium) and three of
 them also 3 subtle runs. Rows in the tables are marked with their status.

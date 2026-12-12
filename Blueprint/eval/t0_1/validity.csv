@@ -1,8 +1,8 @@
 run_id,problem,setting,language,mode,repeat,kpi,statistic,before,during,factor,verdict,profile,event_loss,injection_snapshots,valid
-audit_overhead__controlled-c__default__fault__r1,audit_overhead,default,c,fault,1,m:host_busy_cores,median,0.55,1.72,3.0,confirmed,OK,none,4,True
-audit_overhead__controlled-c__default__fault__r2,audit_overhead,default,c,fault,2,m:host_busy_cores,median,0.23,1.39,3.0,confirmed,OK,none,4,True
+audit_overhead__controlled-c__default__fault__r1,audit_overhead,default,c,fault,1,m:host_busy_cores,median,0.55,1.72,2.0,confirmed,OK,none,4,True
+audit_overhead__controlled-c__default__fault__r2,audit_overhead,default,c,fault,2,m:host_busy_cores,median,0.23,1.39,2.0,confirmed,OK,none,4,True
 audit_overhead__controlled-c__default__fault__r3,audit_overhead,default,c,fault,3,m:host_busy_cores,median,0.58,1.72,2.0,confirmed,OK,none,4,True
-audit_overhead__controlled-c__default__healthy__r1,audit_overhead,default,c,healthy,1,m:host_busy_cores,median,0.18,0.19,3.0,quiet,OK,none,3,True
+audit_overhead__controlled-c__default__healthy__r1,audit_overhead,default,c,healthy,1,m:host_busy_cores,median,0.18,0.19,2.0,quiet,OK,none,3,True
 audit_overhead__controlled-go__default__fault__r1,audit_overhead,default,go,fault,1,m:host_busy_cores,median,0.27,1.79,2.0,confirmed,OK,none,4,True
 audit_overhead__controlled-go__default__fault__r2,audit_overhead,default,go,fault,2,m:host_busy_cores,median,0.27,1.8050000000000002,2.0,confirmed,OK,none,4,True
 audit_overhead__controlled-go__default__fault__r3,audit_overhead,default,go,fault,3,m:host_busy_cores,median,0.3,1.8450000000000002,2.0,confirmed,OK,none,4,True
