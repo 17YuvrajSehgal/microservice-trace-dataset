@@ -13,8 +13,8 @@ static item *head, *tail;
 static long qlen;
 static pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t c = PTHREAD_COND_INITIALIZER;
-static atomic_int fault;
-static atomic_long consumed, age_max_ns;
+static atomic_int fault, poison;                 // poison (T0.8 E9): the flag holds the word poison
+static atomic_long consumed, age_max_ns, item_errs;
 
 static long now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000000L + t.tv_nsec; }
 
@@ -41,6 +41,11 @@ static void *consumer(void *a) {
         item *it = head; head = it->next; if (!head) tail = NULL; qlen--;
         pthread_mutex_unlock(&m);
         long age = now_ns() - it->t;
+        while (atomic_load(&poison)) {           // E9: this item always fails and is delivered again at once
+            long t0 = now_ns(); while (now_ns() - t0 < 1000000L) { }
+            fprintf(stderr, "consumer: item %ld failed: bad data, redelivered\n", it->t);
+            atomic_fetch_add(&item_errs, 1);
+        }
         if (atomic_load(&fault)) usleep(3000);
         else { long t0 = now_ns(); while (now_ns() - t0 < 1000000L) { } }
         free(it);
@@ -57,10 +62,13 @@ int main(void) {
     pthread_create(&t, NULL, consumer, NULL); pthread_setname_np(t, "sc_consumer");
     for (int tick = 1;; tick++) {
         usleep(100000);
-        atomic_store(&fault, access(flag, F_OK) == 0);
+        char w[64] = ""; FILE *f = fopen(flag, "r");
+        if (f) { if (!fgets(w, sizeof w, f)) w[0] = 0; fclose(f); w[strcspn(w, "\r\n")] = 0; }
+        atomic_store(&poison, f && !strcmp(w, "poison"));
+        atomic_store(&fault, f && strcmp(w, "poison"));
         if (tick % 10) continue;
         pthread_mutex_lock(&m); long q = qlen; pthread_mutex_unlock(&m);
-        printf("stats consumed=%ld queue_len=%ld item_age_ms=%.3f fault=%d\n", atomic_exchange(&consumed, 0), q, atomic_exchange(&age_max_ns, 0) / 1e6, atomic_load(&fault));
+        printf("stats consumed=%ld queue_len=%ld item_age_ms=%.3f fault=%d item_errs=%ld\n", atomic_exchange(&consumed, 0), q, atomic_exchange(&age_max_ns, 0) / 1e6, atomic_load(&fault), atomic_exchange(&item_errs, 0));
         fflush(stdout);
     }
 }

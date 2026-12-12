@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 	"sync/atomic"
 	"time"
 )
@@ -13,8 +14,8 @@ type item struct {
 	data []byte
 }
 
-var fault int32
-var consumed, ageMax int64
+var fault, poison int32 // poison (T0.8 E9): the flag holds the word poison
+var consumed, ageMax, itemErrs int64
 
 func main() {
 	flag := os.Getenv("V4_FLAG")
@@ -37,6 +38,13 @@ func main() {
 	go func() { // consumer
 		for it := range q {
 			age := int64(time.Since(it.t))
+			for atomic.LoadInt32(&poison) == 1 { // E9: this item always fails and is delivered again at once
+				t0 := time.Now()
+				for time.Since(t0) < time.Millisecond {
+				}
+				fmt.Fprintf(os.Stderr, "consumer: item %d failed: bad data, redelivered\n", it.t.UnixNano())
+				atomic.AddInt64(&itemErrs, 1)
+			}
 			if atomic.LoadInt32(&fault) == 1 {
 				time.Sleep(3 * time.Millisecond)
 			} else {
@@ -55,15 +63,23 @@ func main() {
 	}()
 	for tick := 1; ; tick++ {
 		time.Sleep(100 * time.Millisecond)
-		if _, err := os.Stat(flag); err == nil {
-			atomic.StoreInt32(&fault, 1)
+		if b, err := os.ReadFile(flag); err == nil {
+			p := strings.TrimSpace(string(b)) == "poison"
+			if p {
+				atomic.StoreInt32(&poison, 1)
+				atomic.StoreInt32(&fault, 0)
+			} else {
+				atomic.StoreInt32(&poison, 0)
+				atomic.StoreInt32(&fault, 1)
+			}
 		} else {
 			atomic.StoreInt32(&fault, 0)
+			atomic.StoreInt32(&poison, 0)
 		}
 		if tick%10 != 0 {
 			continue
 		}
-		fmt.Printf("stats consumed=%d queue_len=%d item_age_ms=%.3f fault=%d\n", atomic.SwapInt64(&consumed, 0), len(q),
-			float64(atomic.SwapInt64(&ageMax, 0))/1e6, atomic.LoadInt32(&fault))
+		fmt.Printf("stats consumed=%d queue_len=%d item_age_ms=%.3f fault=%d item_errs=%d\n", atomic.SwapInt64(&consumed, 0), len(q),
+			float64(atomic.SwapInt64(&ageMax, 0))/1e6, atomic.LoadInt32(&fault), atomic.SwapInt64(&itemErrs, 0))
 	}
 }
