@@ -11,8 +11,7 @@ bash $V4/lib/setup_vm.sh > /dev/null 2>&1 || echo "setup_vm reported a problem"
 # first pilot ran an old svc because only problems/inotify_limit was "built")
 PROG=$(sed -n 's/^PROGRAM=//p' $V4/problems/$P/problem.sh); PROG=${PROG:-$P}
 bash $V4/lib/build_all.sh "$PROG" "$P" 2>&1 | grep -v "^built" | grep -iv "warning\|pread\|\^~" | tail -3
-echo "built: $PROG ($(ls $V4/build/$PROG 2> /dev/null | tr '
-' ' '))"
+echo "built: $PROG ($(ls $V4/build/$PROG 2> /dev/null | xargs))"
 export V4_ARCHIVE=~/local_pilot V4_MANIFEST=~/local_pilot/manifest.csv; mkdir -p ~/local_pilot
 for l in $LANGS_; do for mode in fault healthy; do
   R=~/local_pilot/v4_$P/v4_${P}_${l}_${mode}_r1
