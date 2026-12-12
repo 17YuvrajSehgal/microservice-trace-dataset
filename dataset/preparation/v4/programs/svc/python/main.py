@@ -18,6 +18,9 @@ RETRY = os.environ.get("V4_RETRY") == "1"
 READ = os.environ.get("V4_READ_FILE")
 read_fd = os.open(READ, os.O_RDONLY) if READ else None
 read_size = os.lseek(read_fd, 0, os.SEEK_END) if read_fd is not None else 0
+READ_DROP = os.environ.get("V4_READ_DROP") == "1"    # T0.8 C8: drop the read pages after each read
+LOGF = os.environ.get("V4_LOG_FILE")                   # T0.8 C6: one O_SYNC log line per request
+log_fd = os.open(LOGF, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_SYNC, 0o644) if LOGF else None
 BIG = b"x" * (1 << 20)
 HOST = os.environ.get("V4_HOST") or "127.0.0.1"      # looked up on every new connection (batch 4: wrong_dns)
 TMP = os.environ.get("V4_TMP_DIR") or None              # every 10th request: a small temp file (batch 4: inode_full)
@@ -43,7 +46,7 @@ for _i in range(0, (_ws_mb << 20), 4096):
 mode = ""
 lock = threading.Lock()
 cnt = {"reqs": 0, "errs": 0, "calls": 0, "accepted": 0, "open": 0, "nth": 0, "opens": 0, "ferrs": 0, "tmpn": 0,
-       "semn": 0, "lockw": 0, "semerrs": 0, "watchn": 0, "watcherrs": 0, "udplost": 0}
+       "semn": 0, "lockw": 0, "semerrs": 0, "watchn": 0, "watcherrs": 0, "udplost": 0, "readerrs": 0}
 lat = []
 leaked = []
 
@@ -64,7 +67,18 @@ def work():
     add("calls")
     spin_us(WORK_US)
     if read_fd is not None:
-        os.pread(read_fd, 65536, random.randrange(read_size // 65536) * 65536)
+        o = random.randrange(read_size // 65536) * 65536
+        try:
+            os.pread(read_fd, 65536, o)
+        except OSError:
+            add("readerrs")
+        if READ_DROP:
+            os.posix_fadvise(read_fd, o, 65536, os.POSIX_FADV_DONTNEED)
+    if log_fd is not None:
+        try:
+            os.write(log_fd, f"req {cnt['calls']} served\n".encode())
+        except OSError:
+            add("ferrs")
     if TMP:
         n = add("tmpn") - 1
         if n % 10 == 0:
@@ -377,7 +391,7 @@ while True:
         p99 = lat[len(lat) * 99 // 100] if lat else 0.0
         lat.clear()
         r, c, e, a, op, fe = cnt["reqs"], cnt["calls"], cnt["errs"], cnt["accepted"], cnt["opens"], cnt["ferrs"]
-        lw, se, we, ul = cnt["lockw"], cnt["semerrs"], cnt["watcherrs"], cnt["udplost"]
-        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0, lockw=0, semerrs=0, watcherrs=0, udplost=0)
+        lw, se, we, ul, re_ = cnt["lockw"], cnt["semerrs"], cnt["watcherrs"], cnt["udplost"], cnt["readerrs"]
+        cnt.update(reqs=0, calls=0, errs=0, accepted=0, opens=0, ferrs=0, lockw=0, semerrs=0, watcherrs=0, udplost=0, readerrs=0)
         o = cnt["open"]
-    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se} watch_errs={we} udp_lost={ul} herd_misses={herd_delta()}", flush=True)
+    print(f"stats reqs={r} p99_ms={p99:.3f} errs={e} calls={c} calls_per_req={(c / (r + e)) if r + e else 0:.2f} accepted={a} open_conns={o} opens={op} file_errs={fe} lock_waits={lw} sem_errs={se} watch_errs={we} udp_lost={ul} herd_misses={herd_delta()} read_errs={re_}", flush=True)

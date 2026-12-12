@@ -34,6 +34,12 @@ v4_dm_table() {
 
 v4_dm_linear() { v4_dm_table linear "$V4_DM_DEV" 0; }
 
+# v4_dm_raw: load a whole multi-line table from stdin (T0.8 C8: linear segments with an error segment between them)
+v4_dm_raw() {
+    local t; t=$(cat)
+    sudo dmsetup suspend "$V4_DM_NAME" && echo "$t" | sudo dmsetup load "$V4_DM_NAME" && sudo dmsetup resume "$V4_DM_NAME"
+}
+
 v4_dm_down() {
     sudo dmsetup info "$V4_DM_NAME" > /dev/null 2>&1 || return 0
     sudo dmsetup resume "$V4_DM_NAME" 2>/dev/null        # a suspended map would hang the unmount

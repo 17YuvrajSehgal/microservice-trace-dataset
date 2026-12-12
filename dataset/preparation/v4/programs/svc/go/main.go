@@ -48,6 +48,9 @@ var udpLost int64      // T0.8 J7: datagrams missing in the numbered UDP stream 
 var udpConn *net.UDPConn
 var cacheKeys int     // T0.8 E4: V4_CACHE_KEYS - a client cache in front of the server; word cache_flush empties it every 5 s
 var cache []int32
+var logFile *os.File  // T0.8 C6: V4_LOG_FILE - one O_SYNC log line per request
+var readDrop bool     // C8: V4_READ_DROP=1 - drop the read pages after each read
+var readErrs int64
 var flockFile string // T0.8 J9: V4_FLOCK_FILE - flock(LOCK_EX) around each request; word flock_hold sleeps 5 ms inside
 
 func env(k string, d int) int {
@@ -68,7 +71,18 @@ func work() {
 	spin(time.Duration(workUs) * time.Microsecond)
 	if readFile != nil {
 		b := make([]byte, 65536)
-		readFile.ReadAt(b, rand.Int63n(readSize/65536)*65536)
+		o := rand.Int63n(readSize/65536) * 65536
+		if _, err := readFile.ReadAt(b, o); err != nil {
+			atomic.AddInt64(&readErrs, 1)
+		}
+		if readDrop { // posix_fadvise(POSIX_FADV_DONTNEED = 4)
+			syscall.Syscall6(syscall.SYS_FADVISE64, readFile.Fd(), uintptr(o), 65536, 4, 0, 0)
+		}
+	}
+	if logFile != nil {
+		if _, err := logFile.WriteString(fmt.Sprintf("req %d served\n", atomic.LoadInt64(&calls))); err != nil {
+			atomic.AddInt64(&ferrs, 1)
+		}
 	}
 	if tmpDir != "" {
 		if n := atomic.AddInt64(&tmpn, 1) - 1; n%10 == 0 {
@@ -348,6 +362,12 @@ func main() {
 	stuck, lockFile = os.Getenv("V4_STUCK"), os.Getenv("V4_LOCK_FILE")
 	touchBytes = env("V4_TOUCH_KB", 0) << 10
 	flockFile = os.Getenv("V4_FLOCK_FILE")
+	if p := os.Getenv("V4_LOG_FILE"); p != "" {
+		if f, err := os.OpenFile(p, os.O_WRONLY|os.O_APPEND|os.O_CREATE|syscall.O_SYNC, 0644); err == nil {
+			logFile = f
+		}
+	}
+	readDrop = env("V4_READ_DROP", 0) == 1
 	if cacheKeys = env("V4_CACHE_KEYS", 0); cacheKeys > 0 {
 		cache = make([]int32, cacheKeys)
 	}
@@ -482,8 +502,8 @@ func main() {
 		if r+e > 0 {
 			cpr = float64(c) / float64(r+e)
 		}
-		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d sem_errs=%d watch_errs=%d udp_lost=%d\n",
+		fmt.Printf("stats reqs=%d p99_ms=%.3f errs=%d calls=%d calls_per_req=%.2f accepted=%d open_conns=%d opens=%d file_errs=%d lock_waits=%d sem_errs=%d watch_errs=%d udp_lost=%d read_errs=%d\n",
 			r, p99, e, c, cpr, atomic.SwapInt64(&accepted, 0), atomic.LoadInt64(&openConns),
-			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0), atomic.SwapInt64(&lockWaits, 0), atomic.SwapInt64(&semErrs, 0), atomic.SwapInt64(&watchErrs, 0), atomic.SwapInt64(&udpLost, 0))
+			atomic.SwapInt64(&opens, 0), atomic.SwapInt64(&ferrs, 0), atomic.SwapInt64(&lockWaits, 0), atomic.SwapInt64(&semErrs, 0), atomic.SwapInt64(&watchErrs, 0), atomic.SwapInt64(&udpLost, 0), atomic.SwapInt64(&readErrs, 0))
 	}
 }

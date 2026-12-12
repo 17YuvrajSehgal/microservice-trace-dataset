@@ -51,6 +51,10 @@ static const char *flock_file;
 // T0.8 E4: V4_CACHE_KEYS=<n> - the client keeps an n-key cache in front of the server (a hit is answered locally,
 // a miss calls the server and stores the key); the word cache_flush empties it every 5 s
 static int cache_keys; static atomic_char cache[4096];
+// T0.8 C6: V4_LOG_FILE - the server appends one log line per request with O_SYNC; C8: V4_READ_DROP=1 - after each
+// read of V4_READ_FILE the pages are dropped from the cache (so the next read goes to the device); read_errs counts
+// failed reads
+static int log_fd = -1, read_drop; static atomic_long read_errs;
 // T0.8 J1: the word mmap_churn - one extra thread maps, touches and unmaps 64 KB in a tight loop, taking the
 // process's memory-map lock for writing again and again (the workers' own mmap per request: V4_TOUCH_KB)
 // T0.8 J7: V4_UDP=1 - a sender sends 100 numbered 512-byte datagrams every 50 ms to port+2 on 127.0.0.1; a receiver
@@ -102,7 +106,15 @@ static void *forever(void *a) { for (;;) pause(); }
 static void work(void) {
     atomic_fetch_add(&calls, 1);
     spin_us(work_us);
-    if (read_fd >= 0) { static __thread char b[65536]; pread(read_fd, b, sizeof b, (rand() % (read_size / 65536)) * 65536); }
+    if (read_fd >= 0) {
+        static __thread char b[65536]; off_t o = (rand() % (read_size / 65536)) * 65536;
+        if (pread(read_fd, b, sizeof b, o) < 0) atomic_fetch_add(&read_errs, 1);
+        if (read_drop) posix_fadvise(read_fd, o, sizeof b, POSIX_FADV_DONTNEED);
+    }
+    if (log_fd >= 0) {
+        char l[96]; int k = snprintf(l, sizeof l, "req %ld served\n", (long)atomic_load(&calls));
+        if (write(log_fd, l, k) < 0) atomic_fetch_add(&ferrs, 1);
+    }
     if (tmp_dir) {                                          // every 10th request: a small temp file, made and removed
         long n = atomic_fetch_add(&tmpn, 1);
         if (n % 10 == 0) {
@@ -326,6 +338,8 @@ int main(void) {
     if (getenv("V4_PREFORK") && (prefork = atoi(getenv("V4_PREFORK"))) > 0)
         herd_slots = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     udp_on = getenv("V4_UDP") && atoi(getenv("V4_UDP"));
+    if (getenv("V4_LOG_FILE") && *getenv("V4_LOG_FILE")) log_fd = open(getenv("V4_LOG_FILE"), O_WRONLY | O_APPEND | O_CREAT | O_SYNC, 0644);
+    read_drop = getenv("V4_READ_DROP") && atoi(getenv("V4_READ_DROP"));
     if (getenv("V4_CACHE_KEYS")) { cache_keys = atoi(getenv("V4_CACHE_KEYS")); if (cache_keys > 4096) cache_keys = 4096; }
     if (getenv("V4_FLOCK_FILE") && *getenv("V4_FLOCK_FILE")) flock_file = getenv("V4_FLOCK_FILE");
     if (getenv("V4_ALLOC_KB")) alloc_bytes = (size_t)atoi(getenv("V4_ALLOC_KB")) << 10;
@@ -378,10 +392,10 @@ int main(void) {
         double p99 = nlat ? lat[nlat * 99 / 100] : 0; nlat = 0;
         pthread_mutex_unlock(&lat_m);
         long r = atomic_exchange(&reqs, 0), c = atomic_exchange(&calls, 0), e = atomic_exchange(&errs, 0);
-        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld udp_lost=%ld herd_misses=%ld\n",
+        printf("stats reqs=%ld p99_ms=%.3f errs=%ld calls=%ld calls_per_req=%.2f accepted=%ld open_conns=%ld opens=%ld file_errs=%ld lock_waits=%ld sem_errs=%ld watch_errs=%ld udp_lost=%ld herd_misses=%ld read_errs=%ld\n",
                r, p99, e, c, r + e ? (double)c / (r + e) : 0.0, atomic_exchange(&accepted, 0), atomic_load(&open_conns),
                atomic_exchange(&opens, 0), atomic_exchange(&ferrs, 0), atomic_exchange(&lock_waits, 0), atomic_exchange(&sem_errs, 0),
-               atomic_exchange(&watch_errs, 0), atomic_exchange(&udp_lost, 0), herd_delta());
+               atomic_exchange(&watch_errs, 0), atomic_exchange(&udp_lost, 0), herd_delta(), atomic_exchange(&read_errs, 0));
         fflush(stdout);
     }
 }

@@ -179,3 +179,12 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
 - Word `cache_flush`: the main loop empties the cache every 5 s, so after each flush all workers miss at once and the
   server gets a burst of calls.
 
+### `V4_LOG_FILE=<path>` (family slow_log_volume, C6) and `V4_READ_DROP=1` (family disk_read_errors, C8); C, Go, Python
+
+- `V4_LOG_FILE`: the SERVER appends one short line per request to `<path>`, opened `O_APPEND | O_SYNC` (each write
+  waits for the device). A failed write counts in `file_errs`.
+- `V4_READ_DROP=1` (with `V4_READ_FILE`): after each 64 KB read the pages are dropped from the page cache
+  (`posix_fadvise(DONTNEED)`), so every read goes to the device. New stats field `read_errs=<n>` at the end: reads
+  that failed (EIO) in that second.
+- No fault words: both faults are below the file system (device-mapper, `lib/dm.sh`).
+
