@@ -372,6 +372,19 @@ func main() {
 			go conn(c)
 		}
 	}()
+	go func() { // T0.8 J1: word mmap_churn - one OS thread maps, touches and unmaps 64 KB in a tight loop
+		runtime.LockOSThread()
+		for {
+			if mode.Load().(string) != "mmap_churn" {
+				time.Sleep(100 * time.Millisecond)
+				continue
+			}
+			if b, err := syscall.Mmap(-1, 0, 65536, syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_PRIVATE|syscall.MAP_ANON); err == nil {
+				b[0] = 1
+				syscall.Munmap(b)
+			}
+		}
+	}()
 	time.Sleep(300 * time.Millisecond)
 	for i := 0; i < 4; i++ {
 		go client(i, port, env("V4_CHURN", 0) == 1, env("V4_RETRY", 0) == 1)

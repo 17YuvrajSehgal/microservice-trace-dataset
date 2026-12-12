@@ -235,7 +235,18 @@ def client(i):
             lat.append((time.monotonic() - t0) * 1e3)
 
 
+def churner():                            # T0.8 J1: word mmap_churn - map, touch and unmap 64 KB in a tight loop
+    while True:
+        if mode != "mmap_churn":
+            time.sleep(0.1)
+            continue
+        b = mmap.mmap(-1, 65536)
+        b[0] = 1
+        b.close()
+
+
 threading.Thread(target=acceptor, daemon=True).start()
+threading.Thread(target=churner, daemon=True).start()
 time.sleep(0.3)
 for i in range(4):
     threading.Thread(target=client, args=(i,), daemon=True).start()

@@ -25,7 +25,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, MMAP_CHURN, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -46,6 +46,17 @@ static size_t alloc_bytes;
 // T0.8 J9: V4_FLOCK_FILE - every client worker takes flock(LOCK_EX) on that one file around each request; the word
 // flock_hold makes the holder sleep 5 ms inside the lock
 static const char *flock_file;
+// T0.8 J1: the word mmap_churn - one extra thread maps, touches and unmaps 64 KB in a tight loop, taking the
+// process's memory-map lock for writing again and again (the workers' own mmap per request: V4_TOUCH_KB)
+static void *churner(void *a) {
+    (void)a;
+    for (;;) {
+        if (atomic_load(&mode) != MMAP_CHURN) { usleep(100000); continue; }
+        char *b = mmap(NULL, 65536, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (b != MAP_FAILED) { b[0] = 1; munmap(b, 65536); }
+    }
+    return NULL;
+}
 static char **files; static int nfiles;                    // file_scan: /usr/share/doc/*/copyright
 static pthread_mutex_t lat_m = PTHREAD_MUTEX_INITIALIZER;
 static double lat[40000];
@@ -262,10 +273,11 @@ int main(void) {
     memset(big, 'x', sizeof big);
     pthread_t t;
     pthread_create(&t, NULL, acceptor, NULL);
+    pthread_create(&t, NULL, churner, NULL);
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold", "mmap_churn"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");

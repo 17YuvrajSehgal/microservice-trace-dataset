@@ -145,3 +145,11 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
 - Word `flock_hold`: the holder sleeps 5 ms inside the lock, so the other three wait in `flock`.
 - Java (`FileLock` is per process) and Node (no `flock`) are skipped.
 
+### The word `mmap_churn` (family mmap_lock, J1; C, Go, Python)
+
+- One extra thread (started always, idle until the word) maps 64 KB of anonymous memory, touches one page and unmaps
+  it, in a tight loop. Each map and unmap takes the process's memory-map lock for writing.
+- The recipe also sets `V4_TOUCH_KB`, so every request maps and unmaps memory too: the workers then wait for that
+  lock inside their own `mmap`/`munmap` calls. (Since kernel 6.4, page faults mostly use per-VMA locks, so the
+  contention is between the map and unmap calls, not the faults.)
+
