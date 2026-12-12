@@ -17,5 +17,8 @@ PROGRAM=svc
 export V4_PREFORK=32 V4_CHURN=1
 FAULT_MODE=herd
 # the mechanism: accepts that found nothing (EAGAIN), counted by the children in shared memory
-KPI=herd_misses; KPI_DIR=up; KPI_FACTOR=10
+# CHANGED AFTER THE LOCAL PILOT (12-12-2026): EPOLLEXCLUSIVE wakes "one or more", so healthy runs have a few misses
+# (C 4-13/s, Python 0-1/s); a Python twin going 0 -> 1 counted as "moved" because a quiet 0 makes the factor mean "> 0".
+# A floor of 50/s is added (faults: C 268, Python 352).
+KPI=herd_misses; KPI_DIR=up; KPI_FACTOR=10; KPI_MIN=50
 fault_state() { echo "children of the program: $(pgrep -c -P $1); in epoll_wait now: $(for c in $(pgrep -P $1); do cat /proc/$c/wchan 2> /dev/null; echo; done | grep -c ep_poll)"; }

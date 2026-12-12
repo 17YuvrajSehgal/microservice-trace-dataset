@@ -18,9 +18,9 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | J1 `mmap_lock` | a thread maps/unmaps in a loop | C, Go, Python | minor faults x3 (switches missed Go) | rerun queued: churn made heavier (1 MB, all pages), p99 barely moved at 64 KB; LTTng has no mmap_lock events |
 | J4 `direct_reclaim` | neighbour fills memory near the low watermark | C, Go, Python | host direct-reclaim stalls/s, p90 | rerun queued at 4 MB per request (1 MB: only Go confirmed); blocked if not all three confirm |
 | J7 `udp_drops` | receiver buffer 4 KB | 5 | host Udp RcvbufErrors/s | **local pass** (all five, first try) |
-| J5 `accept_herd` | 32 pre-forked epoll children without EPOLLEXCLUSIVE | C, Python | failed accepts/s (shared counters) | queued |
-| E9 `poison_message` | an item retried for ever | C, Go, Python | failed deliveries/s | queued |
-| A6 `timer_slack` | prctl timer slack 50 ms | C, Python | wake-up lateness p99 x4 | queued (Go skipped: runtime timer threads) |
+| J5 `accept_herd` | 32 pre-forked epoll children without EPOLLEXCLUSIVE | C, Python | failed accepts/s (shared counters), floor 50/s | **local pass** (floor added: a twin 0 -> 1 counted as moved) |
+| E9 `poison_message` | an item retried for ever | C, Go, Python | failed deliveries/s | **local pass** (first try) |
+| A6 `timer_slack` | prctl timer slack 50 ms | C, Python | wake-up lateness p99 x4 | **local pass** (0.5 -> 50.4 ms; Go skipped: runtime timer threads) |
 | E4 `cache_stampede` | client cache emptied every 5 s | C, Go, Python | server calls/s, p90 | queued |
 | C6 `slow_log_volume` | O_SYNC log line, dm-delay 20 ms | C, Go, Python | threads in D state | queued |
 | C8 `disk_read_errors` | dm error on the file's second half | C, Go, Python | failed reads/s | queued |

@@ -2,7 +2,11 @@
 # verify_v4.py - did the fault change the program's own stats? (the v4 counterpart of the
 # Prometheus verification of v2 and v3)
 #
-#   verify_v4.py <run_dir> <kpi> <up|down> <factor> [median|p90] [--plot <png>]
+#   verify_v4.py <run_dir> <kpi> <up|down> <factor> [median|p90] [--min <floor>] [--plot <png>]
+#
+# --min (T0.8, 12-12-2026): for an upward check, the value during the fault must ALSO reach this floor. Without it a
+# quiet value of 0 makes the factor meaningless (any value above 0 counts), which fails a count that is small but not
+# zero in healthy runs (accept_herd: 0-13 failed accepts a second without the fault). Default: no floor.
 #
 # Each v4 program prints one line per second with key=value pairs. The KPI's median over the
 # last 40 s before the injection is compared with its median from 20 s after the injection to the
@@ -24,6 +28,11 @@ args = [x for x in sys.argv[1:] if x != "--plot"]
 png = sys.argv[sys.argv.index("--plot") + 1] if "--plot" in sys.argv else None
 if png:
     args.remove(png)
+floor = None
+if "--min" in args:
+    i = args.index("--min")
+    floor = float(args[i + 1])
+    del args[i:i + 2]
 run, kpi, direction, factor = args[0], args[1], args[2], float(args[3])
 stat = args[4] if len(args) > 4 else "median"
 gt = json.load(open(f"{run}/ground_truth.json"))["fault"]
@@ -61,6 +70,9 @@ else:
     pick = statistics.median if stat == "median" else (lambda x: sorted(x)[min(len(x) - 1, int(0.9 * len(x)))])
     mb, md = pick(before), pick(during)
     moved = (md >= factor * max(mb, 1e-9)) if direction == "up" else (md <= max(mb, 1e-9) / factor)
+    if floor is not None and direction == "up":
+        moved = moved and md >= floor
+        res["floor"] = floor
     res.update(before_median=mb, during_median=md)
     res["verdict"] = ("confirmed" if moved else "unconfirmed") if gt["mode"] == "fault" else ("moved" if moved else "quiet")
 print(json.dumps(res, indent=2))
