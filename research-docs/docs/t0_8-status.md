@@ -21,8 +21,8 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | J5 `accept_herd` | 32 pre-forked epoll children without EPOLLEXCLUSIVE | C, Python | failed accepts/s (shared counters), floor 50/s | **local pass** (floor added: a twin 0 -> 1 counted as moved) |
 | E9 `poison_message` | an item retried for ever | C, Go, Python | failed deliveries/s | **local pass** (first try) |
 | A6 `timer_slack` | prctl timer slack 50 ms | C, Python | wake-up lateness p99 x4 | **local pass** (0.5 -> 50.4 ms; Go skipped: runtime timer threads) |
-| E4 `cache_stampede` | client cache emptied every 5 s | C, Go, Python | server calls/s, p90 | queued |
-| C6 `slow_log_volume` | O_SYNC log line, dm-delay 20 ms | C, Go, Python | threads in D state | queued |
+| E4 `cache_stampede` | client cache emptied every 5 s | C, Go, Python | server calls/s, p90 | **local pass** (first try) |
+| C6 `slow_log_volume` | O_SYNC log line, dm-delay 20 ms | C, Go, Python | p99 x3 | **local pass** after a check change (D state was at its top without the fault; runs re-scored) |
 | C8 `disk_read_errors` | dm error on the file's second half | C, Go, Python | failed reads/s | queued |
 | B7 `slab_growth` | negative dentries, memory.high 200 MB | C, Go, Python | memory.high events/s | queued |
 | H1 `kernel_hot_path` | 20,000 netfilter rules | C, Go, Python | p99 x3 (first guess) | queued |
