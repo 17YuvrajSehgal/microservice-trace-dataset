@@ -1,5 +1,7 @@
 # Plan: RCAStudio: Agentic Blueprints for Root Cause Analysis from observability data
 
+Version 3 (12-12-2026, owner decisions Q-018, Q-025, Q-026): T0.1 narrowed to the 10 ticket-derived problems; the 15 synthetic candidate families moved to a new parked task T0.8; T0.2 removed (the supervisors keep today's blueprint structure, Q-015); T0.3 writes today's format and comes right after T0.1; T0.4 adds the one field it needs. Other task numbers are kept so earlier notes still match.
+
 Version 2 (11-12-2026): task T0.0 changed after its review (manual 50-ticket pilot removed, data rule written as practised, labelling by reader agents described). Version 1 was the plan approved at G2 on 10-12-2026. This file is locked after G2. To change it later, the user types `unlock plan`; the change then goes back to the supervisor.
 
 ## 1. Problem and motivation
@@ -25,7 +27,7 @@ Show that kernel-trace expertise can be written as per-problem blueprints (a pro
 - **RQ5 (cost, stability and model dependence):** What does a diagnosis cost (tokens, time, tool calls), how stable are answers across repeated runs, and does the agent perform equally well across 3-4 LLMs (1-2 open-weight, 1-2 commercial)? Do blueprints narrow the gap between strong and weaker models?
 - **RQ6 (other data):** Does adding logs, metrics and source code to the kernel trace improve the diagnosis, and for which problem types does it help, not matter, or mislead?
 - **RQ7 (other agents):** Do the blueprints work unchanged when a different agent uses them (for example GitHub Copilot through the RCA Studio MCP server), or are they tied to our agent?
-- **RQ8 (AI-assisted authoring):** Can an authoring agent that follows our blueprint method draft a blueprint for a new problem that is as good as a hand-written one (hit rate, false alarms, held-out accuracy), and how much expert effort does it save? Does a smaller, modular blueprint format keep accuracy while making blueprints easier to maintain? (Partner feedback, Q-006, Q-014.)
+- **RQ8 (AI-assisted authoring):** Can an authoring agent that follows our blueprint method draft a blueprint for a new problem that is as good as a hand-written one (hit rate, false alarms, held-out accuracy), and how much expert effort does it save? (Partner feedback, Q-006, Q-014. The question on a smaller, modular format was removed in version 3 with T0.2.)
 - **RQ9 (self-evolving blueprints):** When the agent fails on a run, can it add a verified lesson to the blueprint that helps on later runs of the same problem, without breaking runs that already worked?
 
 Each RQ is answered on Sock Shop, Train Ticket and the controlled programs (C, Go, Java, Python, Node.js), reported per environment, with development and held-out numbers in separate columns (`Blueprint/EVALUATION-PROTOCOL.md`). The Ciena line-card traces serve as an industry case study for RQ1-RQ3 (Q-009, Q-012): the company and the problems it faced may be named; card names, ticket ids, internal names and trace data may not.
@@ -65,7 +67,7 @@ Each RQ is broken into tasks. One task = one contract. Work happens one task at 
 
 Rules for every task: blueprints, selector and agent stay frozen at their tagged version (`Blueprint/EVALUATION-PROTOCOL.md` section 7); a fix makes a new version. Development (in-sample) and held-out numbers are always reported in separate columns, per environment. Ground truth of held-out runs is sealed until outputs are committed. Repeated runs and confidence intervals follow T5.2.
 
-**Order of work (user decisions, 10-12-2026).** The shared prerequisites are numbered in the order they run. T0.0 mines the partner's Jira tickets for real problems we have no blueprint for (Q-016). T0.1 collects the missing families, including those from T0.0. T0.2-T0.4 build what changes the blueprints and the agent (compact format, authoring agent, self-evolution mechanism). T0.5 builds the new blueprints and freezes the whole final library once. Only then T0.6 (held-out collection for every problem in that library), T0.7 (indexes), and the evaluation tasks T1-T10. No held-out run is collected before the final freeze.
+**Order of work (user decisions, 10-12-2026).** The shared prerequisites are numbered in the order they run. T0.0 mines the partner's Jira tickets for real problems we have no blueprint for (Q-016). T0.1 collects the problems picked in T0.0. T0.3-T0.4 build what changes the blueprints and the agent (authoring agent, self-evolution mechanism); T0.2 (a new format) was removed in version 3. The 15 synthetic candidate families are parked in T0.8. T0.5 builds the new blueprints and freezes the whole final library once. Only then T0.6 (held-out collection for every problem in that library), T0.7 (indexes), and the evaluation tasks T1-T10. No held-out run is collected before the final freeze.
 
 ### Shared prerequisites (in the order they run)
 
@@ -79,27 +81,25 @@ Rules for every task: blueprints, selector and agent stay frozen at their tagged
 - **Done when:** every filtered ticket has a record or is listed as unreadable, the coverage table is generated by one script, the picked problems are in the candidate list with their predictions registered, and the limits above are written in the result document.
 - **Files it may change (scope):** `Blueprint/ticket-mining/*` (code only; data and outputs are git-ignored), `Blueprint/latency/CANDIDATE-PROBLEMS.md`, `dataset/preparation/fault_catalog.md`, `.gitignore`, `Blueprint/eval/t0_0/*`. Result documents are in `research-docs/docs/`.
 
-#### T0.1: Collect the missing problem families (Q-013, Q-016)
+#### T0.1: Collect the problems found in the partner's tickets (Q-016, Q-023) [changed in version 3]
 
-- **Goal:** Data for the problems picked in T0.0 (at most 10), plus the 10 candidates never collected (A5 interrupt storm, A6 timer jitter, A7 CPU frequency drop, B7 kernel slab growth, C6 blocking log writes, C8 disk read errors, E4 cache stampede, E9 poison message, E14 wrong results, H1 kernel hot path) and the 5 parked ones (D7 conntrack full, B1 slow memory leak, B6 cold start, E2 wrong timeout, H5 clock step), as listed in `Blueprint/latency/CANDIDATE-PROBLEMS.md`.
-- **Method:** Per family, in this order: (1) add it to `dataset/preparation/fault_catalog.md` through the section 7 amendment log with its predicted modality, before collecting; (2) fix its blocker first: A5 traffic from a second machine, A7 a VM that allows frequency changes, H1 kernel function timing added to the shared `kernel_profile.sh` (one place, never per collector), E4 a cache in the app, E14 a correctness check in the load generator, D7 and B6 a setting that does not crash-loop the front-end, B1 runs of 10+ minutes, E2 a run-time timeout change, H5 a design that cannot corrupt the run's own timestamps; (3) calibrate, then collect 5 aggressive + 3 subtle runs on the app where it fits, else in the controlled programs (all languages that support it); (4) check the fault took effect and no events were lost. These runs are development data for new blueprints, never held-out data. T0.1 runs first.
+- **Goal:** Data for the 10 problems picked in T0.0 (section I of `Blueprint/latency/CANDIDATE-PROBLEMS.md`): nine new families (stuck_call, slow_network_fs, signal_kill, short_timeout, crash_signal, stale_lock, orphan_procs, sem_leak, audit_overhead) and oom_kill as a setting of svc_mem_cap.
+- **Method as collected (v4 controlled tier, batch 5):** (1) register each in `dataset/preparation/fault_catalog.md` section 7 before collecting (done 11-12-2026); (2) pilot one fault and one healthy run in C, fix, repeat until both pass; (3) per language the program supports (C, Go, Java, Python, Node; sem_leak C, Go, Python): 3 fault runs and 1 healthy twin, run 1 checked first and the language skipped if it is not confirmed; (4) per run: the fault took effect (`verify_v4.py`), the full kernel profile (`check_profile`), no lost events; (5) move to Trillium, count the runs inside each archive, register in `dataset/catalog/`. Any change to a check after seeing a result is written in `RUNLOG.md` with the old score kept. These runs are development data for new blueprints, never held-out data.
+- **Changed in version 3:** the 15 synthetic candidate families moved to T0.8 (owner, Q-018: parked, not dropped). The app runs (5 aggressive + 3 subtle) of the version-2 method are not made for these problems; they are controlled-tier only.
+- **Version-2 method, kept for T0.8:** Per family, in this order: (1) add it to `dataset/preparation/fault_catalog.md` through the section 7 amendment log with its predicted modality, before collecting; (2) fix its blocker first: A5 traffic from a second machine, A7 a VM that allows frequency changes, H1 kernel function timing added to the shared `kernel_profile.sh` (one place, never per collector), E4 a cache in the app, E14 a correctness check in the load generator, D7 and B6 a setting that does not crash-loop the front-end, B1 runs of 10+ minutes, E2 a run-time timeout change, H5 a design that cannot corrupt the run's own timestamps; (3) calibrate, then collect 5 aggressive + 3 subtle runs on the app where it fits, else in the controlled programs (all languages that support it); (4) check the fault took effect and no events were lost. These runs are development data for new blueprints, never held-out data. T0.1 runs first.
 - **Evidence:** amendment-log entries; per-family calibration note; catalog rows; validity table; a per-family status (collected / still blocked, with the reason).
-- **Done when:** every one of the 15 families and the T0.0 picks is either collected and registered with passing validity checks, or recorded as blocked with the measured reason (as `io_cap` and `inode_full` were).
+- **Done when:** each of the 10 problems is either collected, on Trillium and registered with passing validity checks (per language), or recorded as not collected for a language with the measured reason.
 - **Files it may change (scope):** `dataset/preparation/*`, `dataset/catalog/*`, `Blueprint/latency/CANDIDATE-PROBLEMS.md`, `Blueprint/eval/t0_1/*`
 
-#### T0.2: Organized, compact blueprint format and knowledge graph
+#### T0.2: [removed in version 3]
 
-- **Goal:** Blueprints that are organized into fixed compartments, small and easy to maintain (partner feedback, Q-006; supervisor's compartment idea, Q-015), linked in a knowledge graph, without losing accuracy.
-- **Starts after:** the supervisor's answer to Q-015 on the proposal in `research-docs/docs/blueprint-structure.md`.
-- **Method:** Define the format in `Blueprint/latency/METHOD.md`, starting from the six groups of today's `blueprint.yaml` (identity, background, dependencies, procedure, report, limits): a short core the agent always reads (identity, steps, verdict, report) and separate parts read on demand (background, look-alikes, limits, evidence, and a "lessons" part for T0.4). Add a fixed category and sub-category; move the tools into one shared tool library, with each blueprint declaring the tools and trace events it depends on; make look-alikes and handoffs structured links; generate the knowledge graph (blueprint, category, look-alike, handoff, tool, event, evidence runs) from all blueprints by script, and check it in `bp_check.py`. Convert blueprints 0-74 with a script plus a review of each; tool logic does not change (a shared-library tool must print the same verdict lines on the sweep runs as the copy it replaces). Check on a fixed development sample (2 runs per problem, correct-blueprint arm, primary model) that accuracy is not worse than with the current format (paired test, non-inferiority margin 5 points, set before the runs).
-- **Evidence:** format spec; size per blueprint before and after (tokens, lines); paired accuracy table.
-- **Done when:** every blueprint is in the new format and the non-inferiority check passes, or the failing blueprints are listed and fixed.
-- **Files it may change (scope):** `Blueprint/latency/METHOD.md`, `Blueprint/latency/*/BLUEPRINT.md`, `Blueprint/latency/*/blueprint.yaml`, `Blueprint/latency/*/tools/*`, `Blueprint/tools/*`, `Blueprint/kg/*`, `Blueprint/agent/bp_*.py`, `Blueprint/eval/t0_2/*`
+The supervisors reviewed `research-docs/docs/blueprint-structure.md` and want today's structure kept (Q-015); the owner removed the task (Q-026). Consequence, stated where it matters: the partner's wish for smaller blueprints (Q-006) is not addressed by a format change, and there is no knowledge graph or shared tool library. RQ8 reports blueprint size as it is.
 
 #### T0.3: Blueprint authoring agent
 
 - **Goal:** An agent that drafts a new blueprint (text and decision tool) the way we make them by hand, so an engineer does not have to write everything.
-- **Method:** Build it on the existing agent framework, with `METHOD.md` as its procedure. Input: a short problem description, fault and healthy runs, the shared tool library. Steps: find the signal on the data (evidence first); write the decision tool with a verdict line; run it on its own runs and the false-alarm sweep; write the blueprint in the T0.2 format; stop and report if a check fails. Develop it by leave-one-out on existing families: hide the blueprint of a sample of families (at least one per category), regenerate it, and compare with the hand-written one.
+- **Starts:** right after T0.1 (version 3; owner, Q-025: the agent drafts the new blueprints first).
+- **Method:** Build it on the existing agent framework, with `METHOD.md` as its procedure. Input: a short problem description, fault and healthy runs, and the tools of the existing blueprints (read-only, for reuse). Steps: find the signal on the data (evidence first); write the decision tool with a verdict line; run it on its own runs and the false-alarm sweep; write the blueprint in today's format (`blueprint.yaml`, rendered to `BLUEPRINT.md`, checked by `bp_check.py`); stop and report if a check fails. Develop it by leave-one-out on existing families: hide the blueprint of a sample of families (at least one per category), regenerate it, and compare with the hand-written one.
 - **Evidence:** authoring agent code and prompt; leave-one-out table (hit rate, false alarms, agent accuracy: AI draft vs hand-written).
 - **Done when:** the agent produces a complete, checked draft for every leave-one-out family, and the table is generated by one script.
 - **Files it may change (scope):** `Blueprint/authoring/*`, `Blueprint/eval/t0_3/*`
@@ -107,10 +107,10 @@ Rules for every task: blueprints, selector and agent stay frozen at their tagged
 #### T0.4: Self-evolution mechanism and agent update
 
 - **Goal:** After a failed diagnosis, the agent proposes a lesson for the blueprint; the lesson is kept only if it breaks nothing.
-- **Method:** Failure signal: the ground-truth label, standing in for an engineer's review. A reflection step reads the failed transcript and proposes one change to the blueprint's "lessons" part (a tool threshold change is flagged separately). A gate accepts it only if all earlier passing own-runs still pass and the false-alarm sweep gains no new alarm (dual non-regression, as in `notes/self-evolving-rca-harness.md`). Each accepted change makes a new blueprint revision with its history. The agent is updated to read the lessons part.
+- **Method:** Failure signal: the ground-truth label, standing in for an engineer's review. A reflection step reads the failed transcript and proposes one change to the blueprint's "lessons" part (a tool threshold change is flagged separately). With T0.2 removed (version 3), this task adds that part itself: one optional `lessons` list in `blueprint.yaml`, empty in every blueprint until a lesson is accepted, and rendered at the end of `BLUEPRINT.md`. No other section changes. A gate accepts it only if all earlier passing own-runs still pass and the false-alarm sweep gains no new alarm (dual non-regression, as in `notes/self-evolving-rca-harness.md`). Each accepted change makes a new blueprint revision with its history. The agent is updated to read the lessons part.
 - **Evidence:** mechanism code; a small dry run on development runs showing accepted and rejected edits.
 - **Done when:** the loop runs end to end on development runs and every accepted edit can be reproduced from its log.
-- **Files it may change (scope):** `Blueprint/agent/*`, `Blueprint/evolve/*`, `Blueprint/eval/t0_4/*`
+- **Files it may change (scope):** `Blueprint/agent/*`, `Blueprint/evolve/*`, `Blueprint/eval/t0_4/*`, `Blueprint/latency/METHOD.md` (the `lessons` field only)
 
 #### T0.5: Blueprints for the new families, then the final freeze
 
@@ -136,6 +136,13 @@ Rules for every task: blueprints, selector and agent stay frozen at their tagged
 - **Evidence:** index manifest (`make_index_manifest.sh`) with one row per run.
 - **Done when:** the manifest covers 100% of runs in the agent test lists, or lists each missing run with the reason.
 - **Files it may change (scope):** `Blueprint/eval/t0_7/*`, `Blueprint/eval/build_indexes.sbatch`, `Blueprint/eval/make_index_manifest.sh`
+
+#### T0.8: The 15 synthetic candidate families [parked; new in version 3]
+
+- **Goal:** Data for the 10 candidates never collected (A5 interrupt storm, A6 timer jitter, A7 CPU frequency drop, B7 kernel slab growth, C6 blocking log writes, C8 disk read errors, E4 cache stampede, E9 poison message, E14 wrong results, H1 kernel hot path) and the 5 parked ones (D7 conntrack full, B1 slow memory leak, B6 cold start, E2 wrong timeout, H5 clock step), as listed in `Blueprint/latency/CANDIDATE-PROBLEMS.md`.
+- **Status:** parked by the owner (Q-018), not dropped. It starts only when the owner un-parks it. If it is collected before T0.5's freeze, its families get blueprints in T0.5 like the others; if not, they are future work and are not in this paper's library. Open design questions: Q-017.
+- **Method:** the version-2 method of T0.1 (kept there), with designs in `research-docs/docs/t0_1-recipe-designs.md`.
+- **Evidence, done when, scope:** as in T0.1, with evaluation files in `Blueprint/eval/t0_8/*`.
 
 ### RQ1 (tools and transfer)
 
@@ -268,7 +275,7 @@ Rules for every task: blueprints, selector and agent stay frozen at their tagged
 #### T8.1: AI-drafted vs hand-written blueprints
 
 - **Goal:** Is an AI draft as good as an expert's blueprint, and how much effort does it save?
-- **Method:** For the new families (T0.5) and the leave-one-out families (T0.3), compare three versions on the held-out runs: the AI draft as committed, the expert's final blueprint, and no blueprint. Same agent, model and scoring (T2.1 arms). Measure tool hit rate and false alarms (T1.1 method), agent accuracy, and expert effort (time logged, size of the expert's edit to the draft). The compact format's size and accuracy from T0.2 are reported here too.
+- **Method:** For the new families (T0.5) and the leave-one-out families (T0.3), compare three versions on the held-out runs: the AI draft as committed, the expert's final blueprint, and no blueprint. Same agent, model and scoring (T2.1 arms). Measure tool hit rate and false alarms (T1.1 method), agent accuracy, and expert effort (time logged, size of the expert's edit to the draft). Blueprint size (lines, tokens) is reported for each version; there is no format comparison (T0.2 removed in version 3).
 - **Evidence:** per-family table of the three versions, with CIs; effort table; list of edit types (what the expert had to fix).
 - **Done when:** every new and leave-one-out family has all three versions scored.
 - **Files it may change (scope):** `Blueprint/eval/t8_1/*`

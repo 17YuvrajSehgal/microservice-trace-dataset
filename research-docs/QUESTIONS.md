@@ -18,28 +18,12 @@ None.
   _What was found:_ inject_defects.py lines 335-339: 'while (Date.now() < _t) {}' for 40 ms; DrAsync (ICSE'22) defines await-in-loop as the loop idling while I/O happens one call at a time.
   _Where it comes from:_ [dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py](../dataset/preparation/microservice-lttng-data-collection-scripts/faults/code-defects/inject_defects.py); [research-docs/notes/drasync-2022.md](notes/drasync-2022.md); [Blueprint/latency/17_event_loop_block/RESULTS.md](../Blueprint/latency/17_event_loop_block/RESULTS.md)
   _Deferred. Default for now:_ Keep the runs; in the paper describe code_serial_awaits as a blocking variant of event_loop_block and do not claim it as a serialized-await problem. Log it in CAMPAIGN-ISSUES.md.
-- **Q-015** (needs: supervisor; asked 2026-12-10 by claude)
-  Which blueprint compartments does the supervisor want (definition, dependencies, knowledge graph), before the format is locked in T0.2?
-  _Why it matters:_ The supervisor suggested compartments (dependencies, definition, KG) but has not seen the current structure. T0.2 locks the format for all 74+ blueprints, so her input must come first.
-  _What was found:_ All 75 blueprint.yaml files share 10 sections (six groups). problem_class is free text (64 values for 75); tools copied per folder (585 files, 92 unique); links between blueprints only in lookalikes text plus handoffs in 13 blueprints.
-  _Where it comes from:_ [research-docs/docs/blueprint-structure.md](docs/blueprint-structure.md); [Blueprint/latency/METHOD.md](../Blueprint/latency/METHOD.md)
-  _Deferred. Default for now:_ Proposal in research-docs/docs/blueprint-structure.md: keep the six groups, add a fixed category, one shared tool library with declared event dependencies, structured look-alike/handoff links, and a knowledge graph built from all blueprints. T0.2 does not start until she answers.
 - **Q-017** (needs: owner; asked 2026-12-10 by claude)
   T0.1 recipe designs: accept the proposals for the 3 duplicate candidates (A6, C6, E2), E14 as a negative control, and A7/H5 recorded as blocked?
   _Why it matters:_ Decides which of the 15 families are really collected in T0.1 and how.
   _What was found:_ A6 as written is the same recipe as v4 cpu_starvation; C6 repeats slow_device or fsync_storm; E2 repeats retry_storm. All 15 fit the v4 controlled tier. A7 needs a CPU frequency driver that a GCP VM normally lacks; H5 corrupts the run's own timestamps.
   _Where it comes from:_ [research-docs/docs/t0_1-recipe-designs.md](docs/t0_1-recipe-designs.md); [dataset/preparation/v4/README.md](../dataset/preparation/v4/README.md); [Blueprint/latency/CANDIDATE-PROBLEMS.md](../Blueprint/latency/CANDIDATE-PROBLEMS.md)
   _Deferred. Default for now:_ Follow the proposals in research-docs/docs/t0_1-recipe-designs.md: A6 redesigned as timer slack, C6 as a slow log volume, E2 as a no-retry short timeout, E14 kept as a negative control, A7 and H5 recorded as blocked if the checks confirm it.
-- **Q-018** (needs: owner; asked 2026-12-10 by claude)
-  Replace the 15 synthetic candidate families of T0.1 with problems found in the partner's tickets?
-  _Why it matters:_ T0.1 is in the locked plan (G2). Replacing its family list is a plan change. Decides what is collected on the next VM campaign.
-  _What was found:_ First 161 shared records (about a third of the run): the tickets come from build, CI and release infrastructure, not from product software on devices. About 20 of 161 describe an OS-level mechanism; most map to blueprints we already have (disk full x9, DNS failure, slow query, DB lock, GC starving a neighbour, OOM kill). New candidates seen: network file system stalls (4 tickets), entropy exhaustion, audit overhead on file deletes, synchronized retries after a restart, timeouts set too short or too long (3 tickets). Even ticket-derived problems must be reproduced on our testbed, since tickets carry no traces.
-  _Where it comes from:_ [Blueprint/ticket-mining/out/records_shareable.jsonl](../Blueprint/ticket-mining/out/records_shareable.jsonl); [research-docs/docs/t0_1-recipe-designs.md](docs/t0_1-recipe-designs.md)
-  - option **A**: replace all 15 with ticket problems
-  - option **B**: ticket problems first, keep only ticket-supported synthetic candidates
-  - option **C**: keep the 15 and add ticket problems (current plan)
-  _Recommendation:_ B, decided after the full run, because the first third of the tickets yields few new kernel-visible problems.
-  _Deferred. Default for now:_ Wait for the full ticket run. Then build the T0.1 list from ticket-supported problems first, keep only the synthetic candidates that tickets support (so far E2 timeouts, E4-like synchronized retries, H1-like audit overhead), and change the locked plan through /major-change.
 - **Q-020** (needs: owner; asked 2026-12-10 by claude)
   Ticket mining follow-up: mine the 12,019 tickets the keyword filter dropped, and what to do with the 236 records still blocked by the leak check?
   _Why it matters:_ Decides whether more GPU time goes into this ticket set, and how complete the coverage number for the paper can be.
@@ -54,6 +38,27 @@ None.
 
 ## Answered or skipped (newest first)
 
+- **Q-026** (needs: owner; asked 2026-12-11 by claude)
+  The supervisors want the blueprint structure left as it is (Q-015). What does task T0.2 become: dropped, or kept only for the knowledge graph and a smaller core the agent reads?
+  _Why it matters:_ T0.2 as locked restructures all blueprints (a short core read always, other parts on demand, a fixed category, a shared tool library, a knowledge graph). Q-015 says keep the current structure. The authoring agent (T0.3) writes blueprints in the T0.2 format, so this decides what it writes.
+  _What was found:_ Q-015 answered 11-12-2026: supervisors liked the current structure, leave it as it is. Partner feedback (Q-006) had asked for smaller, easier-to-maintain blueprints.
+  _Where it comes from:_ answer to Q-015; [research-docs/docs/blueprint-structure.md](docs/blueprint-structure.md)
+  - option **drop**: remove T0.2; T0.3 writes today's format. Partner's 'smaller blueprints' wish is not addressed.
+  - option **keep light**: no change to the sections; only add the knowledge graph from the existing lookalikes and handoffs, and measure blueprint size. About a day.
+  _Recommendation:_ keep light: the structure stays as the supervisors want, and the knowledge graph is cheap and was part of their idea.
+  **Answer:** Drop T0.2; the authoring agent writes today's blueprint format (supervisors: keep the structure).  
+  _by Yuvraj Sehgal on 2026-12-11T20:50_
+- **Q-025** (needs: owner; asked 2026-12-11 by claude)
+  How do we start the blueprints for the new T0.1 families now, while collection runs: hand-build them, or build the T0.3 authoring agent first so it drafts them as the plan says?
+  _Why it matters:_ The locked plan (task T0.5) says: for each new family the T0.3 authoring agent drafts first, its draft is committed unchanged (the AI arm of T8.1 / RQ8), then the expert edits and logs the time. T0.5 also comes after T0.2 (format), which waits for the supervisor (Q-015). Hand-writing the blueprints first would leave no clean AI arm for these families.
+  _What was found:_ Owner asked on 12-12-2026 to start creating new blueprints in parallel with the T0.1 collection. 4 new families are already on Trillium (signal_kill, orphan_procs, sem_leak, crash_signal); 6 more arrive tonight.
+  _Where it comes from:_ plan section 6, tasks T0.2, T0.3, T0.5, T8.1; [Blueprint/latency/METHOD.md](../Blueprint/latency/METHOD.md)
+  - option **A hand-build now**: evidence first on the T0.1 runs, decision tool + blueprint in today's format; hide these folders from the authoring agent later; T8.1 becomes two independent arms (AI vs expert) instead of 'expert edits AI draft'. Fastest. Needs a plan change.
+  - option **B authoring agent first**: build T0.3 now on today's format and let it draft the 10 new families; the expert edits after and logs time, as planned. Keeps RQ8 as designed. Slower to first blueprint. Needs a smaller plan change (T0.3 before T0.2).
+  - option **C wait**: keep the plan order; nothing on blueprints until the supervisor answers Q-015.
+  _Recommendation:_ B: it keeps the AI-vs-expert comparison (RQ8) clean, and the agent's leave-one-out test on the 74 existing blueprints can start today.
+  **Answer:** B: the T0.3 authoring agent drafts the new blueprints first; drafts kept unchanged as the AI arm of RQ8; the expert edits after and logs time.  
+  _by Yuvraj Sehgal on 2026-12-11T20:50_
 - **Q-024** [blocking] (needs: owner; asked 2026-12-11 by claude)
   Unlock the plan to change task T0.0: remove the owner's 50-ticket manual labelling pilot, state that labels come from one model reading, and write the data rule as it was practised?
   _Why it matters:_ The plan is locked since G2. The review of T0.0 found the pilot skipped; the owner decided on 11-12-2026 that the manual labelling is not needed. A locked plan can only be changed after the owner types 'unlock plan'; then the change goes back through G2.
@@ -105,6 +110,17 @@ None.
   _Recommendation:_ C: fast and complete, and the careful pass goes where it matters.
   **Answer:** A: thinking off for all tickets for now.  
   _by Yuvraj Sehgal on 2026-12-10T22:46_
+- **Q-018** (needs: owner; asked 2026-12-10 by claude)
+  Replace the 15 synthetic candidate families of T0.1 with problems found in the partner's tickets?
+  _Why it matters:_ T0.1 is in the locked plan (G2). Replacing its family list is a plan change. Decides what is collected on the next VM campaign.
+  _What was found:_ First 161 shared records (about a third of the run): the tickets come from build, CI and release infrastructure, not from product software on devices. About 20 of 161 describe an OS-level mechanism; most map to blueprints we already have (disk full x9, DNS failure, slow query, DB lock, GC starving a neighbour, OOM kill). New candidates seen: network file system stalls (4 tickets), entropy exhaustion, audit overhead on file deletes, synchronized retries after a restart, timeouts set too short or too long (3 tickets). Even ticket-derived problems must be reproduced on our testbed, since tickets carry no traces.
+  _Where it comes from:_ [Blueprint/ticket-mining/out/records_shareable.jsonl](../Blueprint/ticket-mining/out/records_shareable.jsonl); [research-docs/docs/t0_1-recipe-designs.md](docs/t0_1-recipe-designs.md)
+  - option **A**: replace all 15 with ticket problems
+  - option **B**: ticket problems first, keep only ticket-supported synthetic candidates
+  - option **C**: keep the 15 and add ticket problems (current plan)
+  _Recommendation:_ B, decided after the full run, because the first third of the tickets yields few new kernel-visible problems.
+  **Answer:** Park the 15 synthetic families (do not drop them); T0.1 keeps only the ticket-derived problems; start blueprint work in parallel for the runs already collected.  
+  _by Yuvraj Sehgal on 2026-12-11T20:50_
 - **Q-016** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Jira ticket mining for new blueprints: is it part of this paper's plan (before the final freeze), and where may the NDA ticket data be processed?
   _Why it matters:_ Decides whether a mining task is added before T0.1 (it changes how many families are collected) and which machine and model may read the tickets.
@@ -116,6 +132,13 @@ None.
   _Recommendation:_ A with a cap of about 10 uncovered problems.
   **Answer:** A: in this plan, capped, before T0.1. Machine: laptop if its performance is enough, otherwise Nibi.  
   _by Yuvraj Sehgal on 2026-12-10T17:29_
+- **Q-015** (needs: supervisor; asked 2026-12-10 by claude)
+  Which blueprint compartments does the supervisor want (definition, dependencies, knowledge graph), before the format is locked in T0.2?
+  _Why it matters:_ The supervisor suggested compartments (dependencies, definition, KG) but has not seen the current structure. T0.2 locks the format for all 74+ blueprints, so her input must come first.
+  _What was found:_ All 75 blueprint.yaml files share 10 sections (six groups). problem_class is free text (64 values for 75); tools copied per folder (585 files, 92 unique); links between blueprints only in lookalikes text plus handoffs in 13 blueprints.
+  _Where it comes from:_ [research-docs/docs/blueprint-structure.md](docs/blueprint-structure.md); [Blueprint/latency/METHOD.md](../Blueprint/latency/METHOD.md)
+  **Answer:** I had a discussion with supervisors, they liked the current structure of blueprint - we can leave it as it is.  
+  _by Yuvraj Sehgal on 2026-12-11T20:46_
 - **Q-014** [blocking] (needs: owner; asked 2026-12-10 by claude)
   Where do AI-assisted blueprint authoring and self-evolving blueprints (Q-006 feedback) go: this method paper or a follow-up?
   _Why it matters:_ Decides the RQs and tasks before G2, and the evaluation design (self-evolution changes blueprints, so it needs its own fair test).
