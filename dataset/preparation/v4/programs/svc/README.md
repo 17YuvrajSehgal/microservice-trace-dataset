@@ -137,3 +137,11 @@ that implement them: `lock_waits=<n>` (all five), `sem_errs=<n>` (C, Go, Python)
 - Python: `bytearray(n)` is above pymalloc's limit, so it comes from glibc `malloc`; `mallopt` through `ctypes`.
   Go, Java and Node use their own allocators (skipped).
 
+### `V4_FLOCK_FILE=<path>` and the word `flock_hold` (family flock_contention, J9; C, Go, Python)
+
+- Setting (healthy runs too): every CLIENT worker opens `<path>` once and takes `flock(LOCK_EX)` on it before each
+  request (after the stale-lock file, before the latency clock starts) and `flock(LOCK_UN)` after it. Held for
+  microseconds, so the workers seldom wait.
+- Word `flock_hold`: the holder sleeps 5 ms inside the lock, so the other three wait in `flock`.
+- Java (`FileLock` is per process) and Node (no `flock`) are skipped.
+

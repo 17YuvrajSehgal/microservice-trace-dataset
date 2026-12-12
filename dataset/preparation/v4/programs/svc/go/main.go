@@ -44,6 +44,7 @@ var inoFd = -1
 var watchn, watchErrs int64
 var touchBytes int  // T0.8 J3/J1/J4: V4_TOUCH_KB - per request, map, touch and unmap that much anonymous memory
 var workset []byte  // V4_WORKSET_MB - anonymous memory mapped and touched once at start, held
+var flockFile string // T0.8 J9: V4_FLOCK_FILE - flock(LOCK_EX) around each request; word flock_hold sleeps 5 ms inside
 
 func env(k string, d int) int {
 	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
@@ -202,6 +203,12 @@ func client(w, port int, churn, retry bool) {
 	timeout := base
 	wasStuck := false // stuck_call: block once per time the word is switched on
 	lock := lockFile + "." + strconv.Itoa(w)
+	flk := -1
+	if flockFile != "" { // J9: one open file per worker
+		if fd, err := syscall.Open(flockFile, syscall.O_RDWR|syscall.O_CREAT, 0644); err == nil {
+			flk = fd
+		}
+	}
 	one := func(to int) bool {
 		if c == nil {
 			var err error
@@ -255,6 +262,12 @@ func client(w, port int, churn, retry bool) {
 			atomic.AddInt64(&lockWaits, 1)
 			time.Sleep(10 * time.Millisecond)
 		}
+		if flk >= 0 {
+			syscall.Flock(flk, syscall.LOCK_EX)
+			if mode.Load().(string) == "flock_hold" {
+				time.Sleep(5 * time.Millisecond)
+			}
+		}
 		t0 := time.Now()
 		ok := false
 		// bad_port: a client set to the wrong port drops its connection and dials one where nothing listens
@@ -279,6 +292,9 @@ func client(w, port int, churn, retry bool) {
 		}
 		if lockFile != "" {
 			os.Remove(lock)
+		}
+		if flk >= 0 {
+			syscall.Flock(flk, syscall.LOCK_UN)
 		}
 		if (churn || mode.Load().(string) == "conn_churn") && c != nil {
 			c.Close()
@@ -316,6 +332,7 @@ func main() {
 	sleepMs, sem = env("V4_SERVER_SLEEP_MS", 0), env("V4_SEM", 0) == 1
 	stuck, lockFile = os.Getenv("V4_STUCK"), os.Getenv("V4_LOCK_FILE")
 	touchBytes = env("V4_TOUCH_KB", 0) << 10
+	flockFile = os.Getenv("V4_FLOCK_FILE")
 	if mb := env("V4_WORKSET_MB", 0); mb > 0 {
 		if ws, err := syscall.Mmap(-1, 0, mb<<20, syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_PRIVATE|syscall.MAP_ANON); err == nil {
 			for i := 0; i < len(ws); i += 4096 {

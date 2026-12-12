@@ -1,5 +1,6 @@
 # svc (Python, a thread per connection). See ../README.md.
 import ctypes
+import fcntl
 import mmap
 import os
 import random
@@ -36,6 +37,7 @@ WORKSET = mmap.mmap(-1, _ws_mb << 20) if _ws_mb else None
 ALLOC = int(os.environ.get("V4_ALLOC_KB") or 0) << 10  # T0.8 J2: per request a buffer from malloc, touched and freed
 glibc = ctypes.CDLL(None) if ALLOC else None             # the word trim_storm sets the trim threshold to 0 (mallopt)
 trim_on = False
+FLOCKF = os.environ.get("V4_FLOCK_FILE") or None      # T0.8 J9: flock around each request; flock_hold sleeps 5 ms inside
 for _i in range(0, (_ws_mb << 20), 4096):
     WORKSET[_i] = 1
 mode = ""
@@ -163,6 +165,7 @@ def client(i):
     c = None
     stuck = False                         # this worker already blocked for the current stuck_call
     nxt = time.monotonic()
+    flk = os.open(FLOCKF, os.O_RDWR | os.O_CREAT, 0o644) if FLOCKF else None   # J9: one open file per worker
     while True:
         nxt += 0.01
         d = nxt - time.monotonic()
@@ -188,6 +191,10 @@ def client(i):
             except FileExistsError:       # somebody holds the lock: wait for ever
                 add("lockw")
                 time.sleep(0.01)
+        if flk is not None:
+            fcntl.flock(flk, fcntl.LOCK_EX)
+            if mode == "flock_hold":
+                time.sleep(0.005)
         t0 = time.monotonic()
         ok = False
         short = mode == "short_timeout"   # 5 ms per call, one attempt
@@ -218,6 +225,8 @@ def client(i):
             c = None
         if LOCKF:
             os.unlink(f"{LOCKF}.{i}")
+        if flk is not None:
+            fcntl.flock(flk, fcntl.LOCK_UN)
         if not ok:
             add("errs")
             continue

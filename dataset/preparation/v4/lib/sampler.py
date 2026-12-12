@@ -36,6 +36,20 @@ def minflt():
         return int(f.read().rsplit(")", 1)[1].split()[7])
 
 
+def flock_waiters():
+    """how many of the program's lock requests are BLOCKED right now (lines with '->' in /proc/locks; T0.8 J9)"""
+    n = 0
+    try:
+        with open("/proc/locks") as f:
+            for line in f:
+                p = line.split()
+                if len(p) > 5 and p[1] == "->" and p[5] == str(pid):
+                    n += 1
+    except OSError:
+        pass
+    return n
+
+
 def tasks():
     states = {"R": 0, "S": 0, "D": 0}
     vol = inv = 0
@@ -127,7 +141,7 @@ def host_busy():
     return sum(v) - v[3] - v[4], sum(v)
 
 
-print("utc,cpu_cores,threads,running,sleeping,dstate,fds,rss_mb,vol_cs_per_s,invol_cs_per_s,host_busy_cores,load1,zombies,syncookies_per_s,rsts_per_s,read_mb_per_s,majflt_per_s,cg_oom_kills_per_s,cg_high_per_s,minflt_per_s", flush=True)
+print("utc,cpu_cores,threads,running,sleeping,dstate,fds,rss_mb,vol_cs_per_s,invol_cs_per_s,host_busy_cores,load1,zombies,syncookies_per_s,rsts_per_s,read_mb_per_s,majflt_per_s,cg_oom_kills_per_s,cg_high_per_s,minflt_per_s,flock_waiters", flush=True)
 ncpu = os.cpu_count()
 last = None
 while True:
@@ -149,7 +163,7 @@ while True:
             dt = t - last[0]
             print(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t))},{(c - last[1]) / dt:.3f},{sum(st.values())},{st['R']},{st['S']},"
                   f"{st['D']},{fds},{rss_mb():.1f},{(vol - last[2]) / dt:.0f},{(inv - last[3]) / dt:.0f},"
-                  f"{(hb - last[4]) / max(1, ht - last[5]) * ncpu:.2f},{load1},{zombies()},{(ck - last[6]) / dt:.0f},{(rs - last[7]) / dt:.0f},{(rd - last[8]) / dt / 1048576:.2f},{(mf - last[9]) / dt:.0f},{max(0, ok - last[10]) / dt:.1f},{max(0, hi - last[11]) / dt:.1f},{(mn - last[12]) / dt:.0f}", flush=True)
+                  f"{(hb - last[4]) / max(1, ht - last[5]) * ncpu:.2f},{load1},{zombies()},{(ck - last[6]) / dt:.0f},{(rs - last[7]) / dt:.0f},{(rd - last[8]) / dt / 1048576:.2f},{(mf - last[9]) / dt:.0f},{max(0, ok - last[10]) / dt:.1f},{max(0, hi - last[11]) / dt:.1f},{(mn - last[12]) / dt:.0f},{flock_waiters()}", flush=True)
         last = (t, c, vol, inv, hb, ht, ck, rs, rd, mf, ok, hi, mn)
     except (OSError, ValueError):
         break

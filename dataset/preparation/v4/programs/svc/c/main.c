@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
 #include <sys/inotify.h>
 #include <sys/ipc.h>
 #include <sys/mman.h>
@@ -24,7 +25,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, NMODES };
+enum { NONE, SPIN, FD, ZOMBIE, THREAD, CHURN, SLOW_ACCEPT, SLOW_SERVER, FILE_SCAN, BAD_PORT, SHORT_TIMEOUT, STUCK_CALL, SEM_LEAK, INOTIFY_LEAK, TRIM_STORM, FLOCK_HOLD, NMODES };
 static atomic_int mode;
 static int port = 9100, backlog = 128, churn_env, retry_env, read_fd = -1, work_us = 100;
 static off_t read_size;
@@ -42,6 +43,9 @@ static size_t touch_bytes; static char *workset;
 // T0.8 J2: V4_ALLOC_KB - per request malloc, touch and free that much; the word trim_storm sets glibc's trim threshold
 // to 0 (and keeps such blocks out of mmap), so every free hands the memory back and the next request faults it in
 static size_t alloc_bytes;
+// T0.8 J9: V4_FLOCK_FILE - every client worker takes flock(LOCK_EX) on that one file around each request; the word
+// flock_hold makes the holder sleep 5 ms inside the lock
+static const char *flock_file;
 static char **files; static int nfiles;                    // file_scan: /usr/share/doc/*/copyright
 static pthread_mutex_t lat_m = PTHREAD_MUTEX_INITIALIZER;
 static double lat[40000];
@@ -179,6 +183,7 @@ static void *client(void *a) {
     int fd = -1, tmo = retry_env ? 20 : 3000, stuck_done = 0;
     char lock[600] = "";
     if (lock_file) snprintf(lock, sizeof lock, "%s.%d", lock_file, (int)(long)a);
+    int flk = flock_file ? open(flock_file, O_RDWR | O_CREAT, 0644) : -1;   // J9: one open file per worker
     double next = now_ms();
     for (;;) {
         next += 10;
@@ -201,6 +206,7 @@ static void *client(void *a) {
             while ((lf = open(lock, O_WRONLY | O_CREAT | O_EXCL, 0644)) < 0 && errno == EEXIST) { atomic_fetch_add(&lock_waits, 1); usleep(10000); }
             if (lf >= 0) close(lf);
         }
+        if (flk >= 0) { flock(flk, LOCK_EX); if (atomic_load(&mode) == FLOCK_HOLD) usleep(5000); }
         double t0 = now_ms();
         int ok = 0;
         // bad_port: a client set to the wrong port - it drops its connection and dials one where nothing listens
@@ -208,6 +214,7 @@ static void *client(void *a) {
         if (bad && fd >= 0) { close(fd); fd = -1; }
         for (int i = 0; i < (retry_env && !st ? 4 : 1) && !ok; i++) ok = one_request(&fd, tmo, bad ? port + 1 : port) == 0;
         if (*lock) unlink(lock);
+        if (flk >= 0) flock(flk, LOCK_UN);
         if (churn_env || atomic_load(&mode) == CHURN) { if (fd >= 0) close(fd); fd = -1; }
         if (!ok) { atomic_fetch_add(&errs, 1); continue; }
         atomic_fetch_add(&reqs, 1);
@@ -233,6 +240,7 @@ int main(void) {
     if (getenv("V4_FIFO") && *getenv("V4_FIFO")) fifo = getenv("V4_FIFO");
     if (getenv("V4_LOCK_FILE") && *getenv("V4_LOCK_FILE")) lock_file = getenv("V4_LOCK_FILE");
     sem_env = getenv("V4_SEM") && atoi(getenv("V4_SEM"));
+    if (getenv("V4_FLOCK_FILE") && *getenv("V4_FLOCK_FILE")) flock_file = getenv("V4_FLOCK_FILE");
     if (getenv("V4_ALLOC_KB")) alloc_bytes = (size_t)atoi(getenv("V4_ALLOC_KB")) << 10;
     if (getenv("V4_TOUCH_KB")) touch_bytes = (size_t)atoi(getenv("V4_TOUCH_KB")) << 10;
     if (getenv("V4_WORKSET_MB") && atoi(getenv("V4_WORKSET_MB")) > 0) {
@@ -257,7 +265,7 @@ int main(void) {
     usleep(300000);
     for (int i = 0; i < 4; i++) pthread_create(&t, NULL, client, (void *)(long)i);
     const char *names[] = {"", "spin_loop", "fd_leak", "zombie_procs", "thread_leak", "conn_churn", "slow_accept", "slow_server",
-                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm"};
+                           "file_scan", "bad_port", "short_timeout", "stuck_call", "sem_leak", "inotify_leak", "trim_storm", "flock_hold"};
     for (int tick = 1;; tick++) {
         usleep(100000);
         char w[64] = ""; FILE *f = fopen(flag, "r");
