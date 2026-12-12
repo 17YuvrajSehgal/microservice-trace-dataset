@@ -16,7 +16,7 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | J2 `trim_storm` | glibc trim threshold 0 | C, Python | minor faults/s (sampler) | **local pass** |
 | J9 `flock_contention` | flock holder sleeps 5 ms | C, Go, Python | blocked lock requests in /proc/locks | **local pass** (0 -> 3 in all three) |
 | J1 `mmap_lock` | a thread maps/unmaps 1 MB in a loop | C, Go, Python | minor faults x3 | **blocked**: the churn runs (faults x29-x55) but the request threads do not wait (p99 x0.8-x1.4) even at 1 MB; per-VMA locks (kernel 6.4+) remove the contention. Not re-scoped: it would duplicate J2 |
-| J4 `direct_reclaim` | neighbour near the low watermark, 4 MB per request | C, Go, Python | host direct-reclaim stalls/s, p90 | **local pass** on the rerun (1 MB: only Go confirmed) |
+| J4 `direct_reclaim` | neighbour near the low watermark, 4 MB per request | C, Go, Python | host direct-reclaim stalls/s, p90 | **blocked on the collection machine**: passed on the 4-vCPU laptop VM, but on the 12-vCPU GCP VM kswapd keeps up (C: 89 stalls in 90 s, per-second 0); all three gate runs unconfirmed. Local runs kept (T0.9 case) |
 | J7 `udp_drops` | receiver buffer 4 KB | 5 | host Udp RcvbufErrors/s | **local pass** (all five, first try) |
 | J5 `accept_herd` | 32 pre-forked epoll children without EPOLLEXCLUSIVE | C, Python | failed accepts/s (shared counters), floor 50/s | **local pass** (floor added: a twin 0 -> 1 counted as moved) |
 | E9 `poison_message` | an item retried for ever | C, Go, Python | failed deliveries/s | **local pass** (first try) |
@@ -35,6 +35,6 @@ possible (sampler columns), not the program's own latency, which differs by lang
 | D7 `conntrack_full` | - | - | - | **blocked** (nf_conntrack_max is host-wide: a full table cuts the whole host, the collector's SSH included; measured 25-11-2026) |
 | E2 `wrong_timeout` | - | - | - | **covered** by `short_timeout` (T0.1) |
 
-Count towards 100: 75 + 9 (T0.1) + the families above that pass the evidence step at T0.5. Collectable here: 18
-(J2-J9, A5, A6, B1, B7, C6, C8, E4, E9, H1, E14; J1 blocked); E14 is a control and gets no blueprint, so at most 17
-new blueprints: 101 if all pass, about 98-99 if 2-3 fail. B6 (deferred) would add one.
+Count towards 100: 75 + 9 (T0.1) + the families above that pass the evidence step at T0.5. Collectable here: 17
+(J2, J3, J5-J9, A5, A6, B1, B7, C6, C8, E4, E9, H1, E14; J1 and J4 blocked); E14 is a control and gets no
+blueprint, so at most 16 new blueprints: 100 if all pass, about 97-98 if 2-3 fail. B6 (deferred) would add one.
