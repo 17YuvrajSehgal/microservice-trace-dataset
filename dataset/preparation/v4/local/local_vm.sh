@@ -57,6 +57,14 @@ fetch)
     # re-score) overwrite the older copy; nothing is ever deleted here
     running || { echo "[local] start the VM first"; exit 1; }
     mkdir -p $D/runs
+    # a run of the same name may be a NEW run (a re-pilot after the VM copy was pruned): compare the injection time and
+    # move the older copy here aside first, so two runs are never mixed in one folder
+    $SSH 'cd ~/local_pilot 2> /dev/null && for g in v4_*/v4_*_r[0-9]*/ground_truth.json; do [ -f "$g" ] && echo "$(dirname $g) $(grep -o "injection_start_utc\": \"[^\"]*" $g | cut -d\" -f3)"; done' |     while read -r r t; do
+        old="$D/runs/$r/ground_truth.json"
+        if [ -f "$old" ] && [ -n "$t" ] && ! grep -q "$t" "$old"; then
+            mv "$D/runs/$r" "$D/runs/${r}_$(date -u -r "$old" +%Y%m%dT%H%M%S)"; echo "[local] older copy of $r moved aside"
+        fi
+    done
     $SSH 'cd ~/local_pilot 2> /dev/null && tar cf - .' | tar xf - -C $D/runs || { echo "[local] fetch FAILED"; exit 1; }
     date -u +%FT%TZ > $D/runs/.fetched
     echo "[local] runs in $D/runs: $(find $D/runs -mindepth 2 -maxdepth 2 -type d -name 'v4_*_r*' | wc -l) run folders, $(du -sh $D/runs | cut -f1)"
